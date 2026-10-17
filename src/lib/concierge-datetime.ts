@@ -60,7 +60,32 @@ function padTime(hours: number, minutes = 0) {
 }
 
 export function parseClock(text: string) {
-  const lower = speechAfterSelfCorrection(text).toLowerCase();
+  // Accent-fold + common typos ("3 de la atre" → tarde, manana kept as manana).
+  const lower = speechAfterSelfCorrection(text)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\batre\b/g, "tarde");
+  // "12 y media", "las 4 y media de la tarde", "12 y media mañana"
+  const yMedia = lower.match(
+    /\b(?:a\s+las\s+|las\s+)?(\d{1,2})\s+y\s+media(?:\s+(?:de\s+la\s+)?(manana|tarde|noche))?\b/,
+  );
+  if (yMedia) {
+    let hours = Number(yMedia[1]);
+    const period = yMedia[2] || "";
+    if (period && /tarde|noche/.test(period)) {
+      if (hours === 12) hours = 12;
+      else if (hours < 12) hours += 12;
+    } else if (period && /manana/.test(period)) {
+      if (hours === 12) hours = 12; // mediodía / 12:30
+      else if (hours >= 1 && hours <= 11) {
+        /* keep morning hour */
+      }
+    } else if (!period && hours >= 1 && hours <= 7) {
+      hours += 12; // bare "4 y media" → afternoon in business hours
+    }
+    if (hours >= 0 && hours <= 23) return padTime(hours, 30);
+  }
   const hmAmpm = lower.match(/\b(\d{1,2}):(\d{2})\s*(a\.?\s*m\.?|p\.?\s*m\.?|am|pm)\b/);
   if (hmAmpm) {
     let hours = Number(hmAmpm[1]);
@@ -84,14 +109,25 @@ export function parseClock(text: string) {
     else if (afternoon) hours += 12;
     if (hours >= 0 && hours <= 23) return padTime(hours);
   }
-  const morningClock = lower.match(/\b(?:a\s+las\s+|las\s+)?(\d{1,2})(?::(\d{2}))?\s+de\s+la\s+ma[ñn]ana\b/);
+  const afternoonClock = lower.match(
+    /\b(?:a\s+las\s+|las\s+)?(\d{1,2})(?::(\d{2}))?\s+de\s+la\s+tarde\b/,
+  );
+  if (afternoonClock) {
+    let hours = Number(afternoonClock[1]);
+    const minutes = Number(afternoonClock[2] || 0);
+    if (hours >= 1 && hours < 12) hours += 12;
+    if (hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) return padTime(hours, minutes);
+  }
+  const morningClock = lower.match(/\b(?:a\s+las\s+|las\s+)?(\d{1,2})(?::(\d{2}))?\s+de\s+la\s+manana\b/);
   if (morningClock) {
     const hours = Number(morningClock[1]);
     const minutes = Number(morningClock[2] || 0);
     if (hours >= 1 && hours <= 12 && minutes >= 0 && minutes <= 59) {
-      return padTime(hours === 12 ? 0 : hours, minutes);
+      return padTime(hours === 12 ? 12 : hours, minutes);
     }
   }
+  if (/\bmediodia\b/.test(lower)) return padTime(12, 0);
+  if (/\bmedianoche\b/.test(lower)) return padTime(0, 0);
   const las = lower.match(/\b(?:como|tipo|alrededor de|a eso de)?\s*(?:a\s+)?las\s+(\d{1,2})\b/);
   if (las) {
     let hours = Number(las[1]);

@@ -174,7 +174,11 @@ export function syncServiceRequestFromState(
   if (!row) return false;
   db.prepare(
     `UPDATE service_requests
-     SET updated_at = ?, name = ?, phone = ?, email = ?, property = ?, service = ?, message = ?, facts_json = ?
+     SET updated_at = ?, name = ?, phone = ?, email = ?, property = ?, service = ?, message = ?, facts_json = ?,
+         conversation_id = CASE
+           WHEN COALESCE(conversation_id, '') = '' AND ? != '' THEN ?
+           ELSE conversation_id
+         END
      WHERE public_id = ?`,
   ).run(
     new Date().toISOString(),
@@ -185,6 +189,8 @@ export function syncServiceRequestFromState(
     payload.service,
     payload.message,
     payload.factsJson,
+    conversationId,
+    conversationId,
     publicId,
   );
   if (payload.phone && classifyPhone(payload.phone).status === "VALID") {
@@ -228,6 +234,7 @@ async function createEarlyRequest(input: {
     utmJson: JSON.stringify(input.utm || {}),
     hsRef: parsedUtm.hsRef,
     isTest: isTestHandoff(input.state, input.utm || {}),
+    conversationId: input.conversationId,
   });
   copyConciergePhotosToRequest(input.conversationId, saved.publicId);
   ingestCanonicalLead({

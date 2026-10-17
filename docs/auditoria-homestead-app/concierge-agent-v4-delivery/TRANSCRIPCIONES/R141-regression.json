@@ -1,0 +1,68 @@
+[
+  {
+    "user": "hola",
+    "status": 200,
+    "reply": "¡Hola! ¿En qué puedo ayudarte hoy con los servicios de Homestead en Panamá?",
+    "modelCalled": true,
+    "leadId": null,
+    "agentTrace": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "1a6fee73d71571e3",
+      "providerRequestId": "req_6651a57b…",
+      "latencyMs": 714,
+      "promptTokens": 1609,
+      "completionTokens": 19,
+      "toolsProposed": [],
+      "toolsExecuted": [],
+      "exception": ""
+    },
+    "engine": "n8n",
+    "ok": true
+  },
+  {
+    "user": "tengo un problema con mi lava manos",
+    "status": 200,
+    "reply": "Entiendo que tienes un problema con tu lavamanos. Podemos ayudarte con eso. ¿Podrías darme más detalles sobre el problema que estás experimentando?",
+    "modelCalled": true,
+    "leadId": null,
+    "agentTrace": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "1a6fee73d71571e3",
+      "providerRequestId": "req_a1e48054…",
+      "latencyMs": 923,
+      "promptTokens": 1651,
+      "completionTokens": 34,
+      "toolsProposed": [],
+      "toolsExecuted": [],
+      "exception": ""
+    },
+    "engine": "n8n",
+    "ok": true
+  },
+  {
+    "user": "como sabes que es obarrio?",
+    "status": 200,
+    "reply": "Por el momento, no tengo información sobre tu ubicación específica. Si estás en Obarrio o en cualquier otra área de Panamá, podemos ayudarte. ¿Te gustaría que proceda a registrar una solicitud para el problema de tu lavamanos? Si prefieres, puedes compartir más detalles sobre el problema o tu ubicación cuando estés listo.",
+    "modelCalled": true,
+    "leadId": null,
+    "agentTrace": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "1a6fee73d71571e3",
+      "providerRequestId": "req_89140591…",
+      "latencyMs": 1013,
+      "promptTokens": 1698,
+      "completionTokens": 67,
+      "toolsProposed": [],
+      "toolsExecuted": [],
+      "exception": ""
+    },
+    "engine": "n8n",
+    "ok": true
+  }
+]

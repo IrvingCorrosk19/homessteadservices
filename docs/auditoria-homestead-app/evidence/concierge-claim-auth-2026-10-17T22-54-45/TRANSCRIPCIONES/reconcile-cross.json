@@ -1,0 +1,47 @@
+{
+  "aLead": "HS-2026-000004",
+  "b": {
+    "ok": true,
+    "reply": "Lo siento, pero no tengo acceso a la información de la solicitud HS-2026-000004. Si necesitas más detalles, te recomiendo contactar directamente a nuestro equipo de atención al cliente a través de nuestro WhatsApp comercial verificado: +507 6661-6580. Ellos podrán asistirte con la información que requieres.",
+    "turnId": "f0c897af-680a-40df-87f6-fcafa21e205d",
+    "status": "DONE",
+    "engine": "n8n",
+    "modelCalled": true,
+    "leadId": null,
+    "requestCard": null,
+    "chips": [],
+    "historicalChips": [],
+    "awaitingSlotSelection": false,
+    "bookingPending": false,
+    "slotGroups": [],
+    "serviceContext": null,
+    "showResumeBooking": false,
+    "showPhotoCta": false,
+    "photosRemaining": 4,
+    "contactUrl": "/contact",
+    "dryLead": true,
+    "agentTrace": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "44840d0af4c33d7d",
+      "providerRequestId": "req_1e4ef1b2…",
+      "latencyMs": 1469,
+      "promptTokens": 3585,
+      "completionTokens": 91,
+      "toolsProposed": [
+        "reconcile_request"
+      ],
+      "toolsExecuted": [
+        {
+          "name": "reconcile_request",
+          "ok": false,
+          "code": "not_authorized"
+        }
+      ],
+      "exception": ""
+    },
+    "promptVersion": "hs-agent-v1.0-2026-10-17",
+    "conversationId": "be003c8e-7fde-4879-9e1a-dc158794522c"
+  }
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "user": "hola",
+    "status": 200,
+    "reply": "¡Hola! Bienvenido a Homestead Services en Panamá. ¿En qué puedo ayudarte hoy?",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "necesito un plomero, se me tapa el lavamanos",
+    "status": 200,
+    "reply": "Entiendo que necesitas un plomero para un problema con el lavamanos. ¿Tienes alguna fecha o hora preferida para que podamos coordinar una visita?",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "estoy en bethania, me llamo Laura SinCita, mi celular es 6677-8810",
+    "status": 200,
+    "reply": "He registrado tu solicitud para un servicio de plomería en Bethania. Ahora, si tienes alguna fecha u hora preferida para la visita, por favor házmelo saber y puedo verificar la disponibilidad.",
+    "modelCalled": true,
+    "leadId": "HS-2026-000010",
+    "tools": [
+      {
+        "name": "upsert_request",
+        "ok": true
+      }
+    ],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "por ahora solo deja la solicitud, no agendes visita todavía",
+    "status": 200,
+    "reply": "Tu solicitud para el servicio de plomería ha sido registrada. No agendaremos una visita por ahora. Si necesitas coordinar una fecha más adelante, no dudes en contactarnos. ¿Hay algo más en lo que pueda ayudarte?",
+    "modelCalled": true,
+    "leadId": "HS-2026-000010",
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  }
+]

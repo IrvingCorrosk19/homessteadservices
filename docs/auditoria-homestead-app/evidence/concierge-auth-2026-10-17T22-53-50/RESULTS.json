@@ -1,0 +1,91 @@
+{
+  "ok": true,
+  "assertions": 21,
+  "failures": [],
+  "details": [
+    {
+      "ok": true,
+      "msg": "sí affirms"
+    },
+    {
+      "ok": true,
+      "msg": "si affirms"
+    },
+    {
+      "ok": true,
+      "msg": "no denies"
+    },
+    {
+      "ok": true,
+      "msg": "no does not affirm"
+    },
+    {
+      "ok": true,
+      "msg": "no confirmo denies"
+    },
+    {
+      "ok": true,
+      "msg": "no confirmo not affirm"
+    },
+    {
+      "ok": true,
+      "msg": "sí pero no canceles denies"
+    },
+    {
+      "ok": true,
+      "msg": "sí pero no canceles not affirm"
+    },
+    {
+      "ok": true,
+      "msg": "confirmo hora not cancel"
+    },
+    {
+      "ok": true,
+      "msg": "bare confirmo ambiguous"
+    },
+    {
+      "ok": true,
+      "msg": "explicit cancel affirm"
+    },
+    {
+      "ok": true,
+      "msg": "sí confirms pending"
+    },
+    {
+      "ok": true,
+      "msg": "no confirmo rejects pending"
+    },
+    {
+      "ok": true,
+      "msg": "target change blocks"
+    },
+    {
+      "ok": true,
+      "msg": "consumed blocks replay"
+    },
+    {
+      "ok": true,
+      "msg": "expired blocks"
+    },
+    {
+      "ok": true,
+      "msg": "no selection without client pick"
+    },
+    {
+      "ok": true,
+      "msg": "explicit time selects"
+    },
+    {
+      "ok": true,
+      "msg": "non-offered slot rejected"
+    },
+    {
+      "ok": true,
+      "msg": "own request visible"
+    },
+    {
+      "ok": true,
+      "msg": "foreign request hidden"
+    }
+  ]
+}

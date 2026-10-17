@@ -12,11 +12,36 @@ export function answerOperationsQuestion(text: string): { handled: boolean; repl
     const contact = formatBusinessContactReply();
     return { handled: true, reply: contact.reply };
   }
+  if (
+    /\b(qu[eé]\s+servicios?(?:\s+ofrecen)?|servicios?\s+ofrecen|qu[eé]\s+hacen|en\s+qu[eé]\s+me\s+pueden\s+ayudar|cat[aá]logo)\b/i.test(
+      text,
+    )
+  ) {
+    return {
+      handled: true,
+      reply:
+        "En Homestead atendemos aire acondicionado, plomería, pintura, electricidad, cerrajería, reparaciones generales y pequeñas remodelaciones en Panamá.",
+    };
+  }
   if (/\b(cu[aá]nto cuesta|precio|vale|tarifa|cotiz|costo)\b/i.test(text)) {
     return {
       handled: true,
       reply:
         "El costo depende del diagnóstico en sitio; no hay una tarifa publicada. El técnico te confirma el alcance antes de trabajar.",
+    };
+  }
+  // Meta / location purpose — including typos like "obarrio"
+  if (
+    /\b(c[oó]mo\s+sabes|por\s+qu[eé]\s+(me\s+)?pregunt|para\s+qu[eé]\s+(me\s+)?pregunt|qu[eé]\s+es\s+(un\s+)?(barrio|zona|sector)|es\s+(el\s+)?(o?barrio|zona))\b/i.test(
+      text,
+    ) ||
+    (/\b(barrio|obarrio|zona|sector|ph)\b/i.test(text) &&
+      /\b(c[oó]mo|por\s+qu[eé]|para\s+qu[eé]|sabes|pregunt)/i.test(text))
+  ) {
+    return {
+      handled: true,
+      reply:
+        "Pregunto por la zona, barrio, sector o PH para orientar la visita y la cobertura del equipo. No asumo un barrio concreto: puedes decirme el que te quede más claro.",
     };
   }
   const hoursFrame =

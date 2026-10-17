@@ -1,0 +1,62 @@
+[
+  {
+    "user": "hola",
+    "status": 200,
+    "reply": "¡Hola! ¿En qué puedo ayudarte hoy? ¿Tienes algún servicio específico en mente o alguna consulta sobre nuestros servicios?",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "tengo fuga en el lavamanos",
+    "status": 200,
+    "reply": "Entiendo que tienes una fuga en el lavamanos. Podemos ayudarte con eso. ¿Podrías indicarme en qué área de Panamá te encuentras para verificar la disponibilidad de nuestros técnicos?",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "estoy en san francisco, me llamo Pedro Dos, mi celular es 6677-8811",
+    "status": 200,
+    "reply": "He registrado tu solicitud para atender la fuga en el lavamanos en San Francisco. Un miembro de nuestro equipo se pondrá en contacto contigo pronto para coordinar los detalles.\n\nSi tienes alguna preferencia de fecha y hora para la visita, por favor házmelo saber y verificaré la disponibilidad.",
+    "modelCalled": true,
+    "leadId": "HS-2026-000008",
+    "tools": [
+      {
+        "name": "upsert_request",
+        "ok": true
+      }
+    ],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "también necesito pintura en una pared después",
+    "status": 200,
+    "reply": "He anotado que también necesitas pintura en una pared después de resolver el problema de plomería. Podemos coordinar ambos servicios.\n\n¿Te gustaría que verifique la disponibilidad para agendar una visita para la fuga en el lavamanos? Si tienes alguna preferencia de fecha y hora, por favor indícamela.",
+    "modelCalled": true,
+    "leadId": "HS-2026-000008",
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "quiero cancelar solo la de pintura si se abrió, y conservar la de plomería",
+    "status": 200,
+    "reply": "No hay una solicitud activa para el servicio de pintura, así que no hay necesidad de cancelar nada en ese aspecto. Conservaremos la solicitud para el servicio de plomería.\n\nSi necesitas algo más o quieres coordinar la visita para la plomería, por favor házmelo saber.",
+    "modelCalled": true,
+    "leadId": "HS-2026-000008",
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "no",
+    "status": 429,
+    "tools": []
+  }
+]

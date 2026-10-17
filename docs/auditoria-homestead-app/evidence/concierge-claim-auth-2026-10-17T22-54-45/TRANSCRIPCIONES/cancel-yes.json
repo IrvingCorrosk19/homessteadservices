@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "reply": "Para poder coordinar la visita, necesito que me indiques la fecha y hora que prefieres. Por favor, dime cuándo te gustaría que se realice la visita para el servicio de plomería.",
+  "turnId": "8e07f888-4c31-4f52-ac5d-763b2c3fcb6b",
+  "status": "DONE",
+  "engine": "n8n",
+  "modelCalled": true,
+  "leadId": "HS-2026-000003",
+  "requestCard": {
+    "publicId": "HS-2026-000003",
+    "serviceLabel": "Plomería",
+    "status": "open",
+    "when": ""
+  },
+  "chips": [],
+  "historicalChips": [],
+  "awaitingSlotSelection": false,
+  "bookingPending": false,
+  "slotGroups": [],
+  "serviceContext": "Plomería",
+  "showResumeBooking": false,
+  "showPhotoCta": false,
+  "photosRemaining": 4,
+  "contactUrl": "/contact",
+  "dryLead": true,
+  "agentTrace": {
+    "modelCalled": true,
+    "model": "gpt-4o",
+    "promptVersion": "hs-agent-v1.0-2026-10-17",
+    "promptHash": "44840d0af4c33d7d",
+    "providerRequestId": "req_29c3f0f1…",
+    "latencyMs": 849,
+    "promptTokens": 2058,
+    "completionTokens": 42,
+    "toolsProposed": [],
+    "toolsExecuted": [],
+    "exception": ""
+  },
+  "promptVersion": "hs-agent-v1.0-2026-10-17",
+  "conversationId": "ec8149d5-db55-45bc-99d7-1953b9368c99"
+}

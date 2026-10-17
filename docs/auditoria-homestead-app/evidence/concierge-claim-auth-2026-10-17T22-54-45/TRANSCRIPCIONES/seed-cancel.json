@@ -1,0 +1,29 @@
+{
+  "conversationId": "ec8149d5-db55-45bc-99d7-1953b9368c99",
+  "leadId": "HS-2026-000003",
+  "transcript": [
+    {
+      "user": "hola",
+      "leadId": null,
+      "tools": [],
+      "reply": "¡Hola! ¿En qué puedo ayudarte hoy? Si necesitas asistencia con servicios de mantenimiento o reparación, estoy aquí para ayudarte a coordinarlo."
+    },
+    {
+      "user": "se me tapa el lavamanos",
+      "leadId": null,
+      "tools": [],
+      "reply": "Entiendo que tienes un problema de plomería con el lavamanos. Para poder ayudarte mejor, ¿podrías decirme en qué área de Panamá te encuentras? Esto nos ayudará a coordinar el servicio más adecuado para ti."
+    },
+    {
+      "user": "estoy en san miguelito, me llamo Ana Auth, mi celular es 6677-8801",
+      "leadId": "HS-2026-000003",
+      "tools": [
+        {
+          "name": "upsert_request",
+          "ok": true
+        }
+      ],
+      "reply": "He registrado tu solicitud para el servicio de plomería en San Miguelito. Un especialista se pondrá en contacto contigo para coordinar los detalles específicos y evaluar el problema del lavamanos tapado.\n\nSi tienes alguna preferencia de fecha y hora para la visita, por favor házmelo saber para verificar la disponibilidad."
+    }
+  ]
+}

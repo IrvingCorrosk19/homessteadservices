@@ -78,9 +78,11 @@ function normalizeNameMarkers(text: string) {
 function trimNameAtBoundary(raw: string) {
   let name = raw.trim();
   const stop = name.match(
-    /^(.+?)(?:\s*,|\s+(?:casa|apartamento|apto|ph|ll[aá]mame|llamame|en la|mi n[uú]mero|al)\b)/i,
+    /^(.+?)(?:\s*,|\s+(?:casa|apartamento|apto|ph|ll[aá]mame|llamame|en la|mi n[uú]mero|tel[eé]fono|whats?app|al)\b)/i,
   );
   if (stop?.[1]) name = stop[1].trim();
+  // "Luz Probe telefono 6555…" — drop trailing contact tokens even without comma.
+  name = name.replace(/\s+(?:tel[eé]fono|tel\.?|whats?app|n[uú]mero)\b.*$/i, "").trim();
   return name.slice(0, 80);
 }
 
@@ -676,20 +678,32 @@ export function applyPackedExtraction(state: ConversationState, text: string): C
     : detectServices(text);
   next.detectedServices = mergeDetectedServices(next.detectedServices || [], detected);
   const previousPrimary = next.primaryService || next.service || "";
-  if (!intent.informationalOnly && !existingOp.blocksRequestCreation && newWorkText) {
-    next.primaryService = choosePrimary(next.detectedServices, previousPrimary, newWorkText);
-    if (previousPrimary && next.primaryService && previousPrimary !== next.primaryService) {
-      next.facts = {
-        ...(next.facts || {}),
-        serviceRefinedFrom: previousPrimary,
-        serviceRefinedTo: next.primaryService,
-      };
+  // Once an HS folio is active, do not silently retarget its trade from memory/packed text.
+  // Second-service / explicit new-request flows use dedicated tools, not silent overwrite.
+  const serviceLockedByActiveRequest = Boolean(next.activeLeadId && !next.activeLeadId.startsWith("DRY-"));
+  if (
+    !serviceLockedByActiveRequest &&
+    !intent.informationalOnly &&
+    !existingOp.blocksRequestCreation &&
+    newWorkText
+  ) {
+    const chosen = choosePrimary(next.detectedServices, previousPrimary, newWorkText);
+    // Never wipe an established service when this turn has no new trade signal.
+    if (chosen) {
+      next.primaryService = chosen;
+      next.service = chosen;
+      if (previousPrimary && chosen !== previousPrimary) {
+        next.facts = {
+          ...(next.facts || {}),
+          serviceRefinedFrom: previousPrimary,
+          serviceRefinedTo: chosen,
+        };
+      }
     }
-    if (next.primaryService) next.service = next.primaryService;
   } else if (intent.informationalOnly) {
     next.facts = { ...(next.facts || {}), catalogInquiry: "1" };
   }
-  next.secondaryServices = next.detectedServices.filter((id) => id !== next.primaryService);
+  next.secondaryServices = (next.detectedServices || []).filter((id) => id !== (next.primaryService || next.service));
 
   const playbook = getPlaybook(next.primaryService || next.service);
   next.bookingStrategy = playbook.bookingStrategy;
@@ -703,18 +717,23 @@ export function applyPackedExtraction(state: ConversationState, text: string): C
     next.bookingIntent = true;
   }
 
+  const contactDump =
+    /\b(soy|me llamo|mi nombre es|tel[eé]fono|mi n[uú]mero|whats?app)\b/i.test(text) &&
+    !/\b(fuga|gote|plomer|el[eé]ctric|aire|pintur|cerradur|tapad|no enfr|lavamanos|fregad)\b/i.test(text);
   if (
+    !contactDump &&
     (intent.createServiceRequest || intent.actionability === "POSSIBLE") &&
     !existingOp.blocksRequestCreation &&
     text.trim().length > 8 &&
     !/^te envi[eé] una foto/i.test(text)
   ) {
     const intentFromMessage = resolvePrimaryFromMessage(speechTextForNewWork(text) || text);
-    if (intent.createServiceRequest && (intentFromMessage || !next.problem)) {
+    if (!next.problem && intent.createServiceRequest && (intentFromMessage || true)) {
       next.problem = text.trim().slice(0, 500);
     } else if (!next.problem && intent.actionability === "POSSIBLE") {
       next.problem = text.trim().slice(0, 500);
     }
+    // If we already have a problem, keep it — do not replace with a later contact dump.
   }
   if (next.facts.symptom && !next.facts.need) next.facts.need = next.facts.symptom;
 

@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "reply": "¿Confirmas que deseas cancelar la solicitud HS-2026-000003? Por favor, responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+  "turnId": "358a68c8-b32f-4a46-8b03-8a51cad8da5e",
+  "status": "DONE",
+  "engine": "n8n",
+  "modelCalled": true,
+  "leadId": "HS-2026-000003",
+  "requestCard": {
+    "publicId": "HS-2026-000003",
+    "serviceLabel": "Plomería",
+    "status": "open",
+    "when": ""
+  },
+  "chips": [],
+  "historicalChips": [],
+  "awaitingSlotSelection": false,
+  "bookingPending": false,
+  "slotGroups": [],
+  "serviceContext": "Plomería",
+  "showResumeBooking": false,
+  "showPhotoCta": false,
+  "photosRemaining": 4,
+  "contactUrl": "/contact",
+  "dryLead": true,
+  "agentTrace": {
+    "modelCalled": true,
+    "model": "gpt-4o",
+    "promptVersion": "hs-agent-v1.0-2026-10-17",
+    "promptHash": "44840d0af4c33d7d",
+    "providerRequestId": "req_e1d949f6…",
+    "latencyMs": 1630,
+    "promptTokens": 4111,
+    "completionTokens": 77,
+    "toolsProposed": [
+      "prepare_cancel"
+    ],
+    "toolsExecuted": [
+      {
+        "name": "prepare_cancel",
+        "ok": true
+      }
+    ],
+    "exception": ""
+  },
+  "promptVersion": "hs-agent-v1.0-2026-10-17",
+  "conversationId": "ec8149d5-db55-45bc-99d7-1953b9368c99"
+}

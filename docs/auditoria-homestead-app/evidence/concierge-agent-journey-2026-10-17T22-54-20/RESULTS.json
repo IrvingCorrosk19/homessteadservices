@@ -1,0 +1,126 @@
+{
+  "ok": true,
+  "meta": {
+    "runId": "2026-10-17T22-54-20",
+    "base": "http://127.0.0.1:3095",
+    "gitSha": "da16411fdba9a6fef9eaa0b2dd3f550f31f18ede",
+    "promptFileHash": "c98de63beb6d11ba",
+    "workflow": "homestead-n8n-concierge-agent-turn-v4 (path homestead-concierge-turn-v4)",
+    "architecture": "n8n → backend agent_turn → model/tools (not tools-inside-n8n)",
+    "config": {
+      "engine": "(server)",
+      "n8nMode": "(server)",
+      "agentVersion": "v4",
+      "dryRun": "(server)",
+      "realModel": "(server)"
+    }
+  },
+  "conversationId": "0076f280-c188-4e17-965e-44516a921c42",
+  "lastLead": "HS-2026-000002",
+  "assertions": 15,
+  "failures": [],
+  "assertionDetails": [
+    {
+      "ok": true,
+      "msg": "greet HTTP 200"
+    },
+    {
+      "ok": true,
+      "msg": "greet modelCalled"
+    },
+    {
+      "ok": true,
+      "msg": "greet should not phone-first"
+    },
+    {
+      "ok": true,
+      "msg": "meta modelCalled"
+    },
+    {
+      "ok": true,
+      "msg": "meta not template loop"
+    },
+    {
+      "ok": true,
+      "msg": "datos modelCalled"
+    },
+    {
+      "ok": true,
+      "msg": "must not only re-ask location+service after both provided"
+    },
+    {
+      "ok": true,
+      "msg": "schedule modelCalled"
+    },
+    {
+      "ok": true,
+      "msg": "folio present in response"
+    },
+    {
+      "ok": true,
+      "msg": "folio shape"
+    },
+    {
+      "ok": true,
+      "msg": "no invented coverage: hola"
+    },
+    {
+      "ok": true,
+      "msg": "no invented coverage: tengo un problema co"
+    },
+    {
+      "ok": true,
+      "msg": "no invented coverage: como sabes que es ob"
+    },
+    {
+      "ok": true,
+      "msg": "no invented coverage: estoy en san migueli"
+    },
+    {
+      "ok": true,
+      "msg": "no invented coverage: te oarece manana a l"
+    }
+  ],
+  "transcriptSummary": [
+    {
+      "user": "hola",
+      "modelCalled": true,
+      "leadId": null,
+      "tools": []
+    },
+    {
+      "user": "tengo un problema con mi lava manos, par",
+      "modelCalled": true,
+      "leadId": null,
+      "tools": []
+    },
+    {
+      "user": "como sabes que es obarrio?",
+      "modelCalled": true,
+      "leadId": null,
+      "tools": []
+    },
+    {
+      "user": "estoy en san miguelito, me llamo Carlos ",
+      "modelCalled": true,
+      "leadId": "HS-2026-000002",
+      "tools": [
+        {
+          "name": "upsert_request",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "user": "te oarece manana a las 3 de la atre",
+      "modelCalled": true,
+      "leadId": "HS-2026-000002",
+      "tools": [
+        {
+          "name": "check_availability",
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

@@ -42,6 +42,9 @@ export function ensureConciergeTurnTables() {
   if (!names.has("state_version")) {
     db.exec(`ALTER TABLE concierge_conversations ADD COLUMN state_version INTEGER NOT NULL DEFAULT 0`);
   }
+  if (!names.has("agent_version")) {
+    db.exec(`ALTER TABLE concierge_conversations ADD COLUMN agent_version TEXT NOT NULL DEFAULT ''`);
+  }
   ensured = true;
 }
 
@@ -145,6 +148,16 @@ export function updateTurn(
   const db = getHomesteadDb();
   const current = getTurn(turnId);
   if (!current) return null;
+  // Never overwrite a confirmed DONE with FAILED/TIMED_OUT from a lost ACK / late timeout.
+  if (
+    current.status === "DONE" &&
+    current.completedAt &&
+    patch.status &&
+    patch.status !== "DONE" &&
+    patch.status !== "SUPERSEDED"
+  ) {
+    return current;
+  }
   const at = nowIso();
   const status = patch.status || current.status;
   const replyJson = patch.replyJson !== undefined ? patch.replyJson : current.replyJson;
@@ -157,6 +170,101 @@ export function updateTurn(
      WHERE turn_id = ?`,
   ).run(status, replyJson, errorCode, stateVersion, at, completedAt, turnId);
   return getTurn(turnId);
+}
+
+export type ClaimTurnResult =
+  | { ok: true; turn: ConciergeTurnRecord; replay?: false }
+  | { ok: true; turn: ConciergeTurnRecord; replay: true }
+  | { ok: false; reason: "not_found" | "busy" | "superseded"; turn: ConciergeTurnRecord | null };
+
+/**
+ * Atomic claim: only one worker may move ACCEPTED/PERSISTING → INTERPRETING.
+ * DONE with reply → idempotent replay. In-flight → busy (reconcile, do not re-run tools).
+ */
+export function claimTurn(turnId: string, conversationId: string): ClaimTurnResult {
+  ensureConciergeTurnTables();
+  const db = getHomesteadDb();
+  const at = nowIso();
+  const claimed = db
+    .prepare(
+      `UPDATE concierge_turns
+       SET status = 'INTERPRETING', updated_at = ?
+       WHERE turn_id = ?
+         AND conversation_id = ?
+         AND status IN ('ACCEPTED', 'PERSISTING')
+         AND (completed_at IS NULL OR completed_at = '')`,
+    )
+    .run(at, turnId, conversationId);
+  if (claimed.changes === 1) {
+    const turn = getTurn(turnId);
+    return turn ? { ok: true, turn } : { ok: false, reason: "not_found", turn: null };
+  }
+  const turn = getTurn(turnId);
+  if (!turn || turn.conversationId !== conversationId) {
+    return { ok: false, reason: "not_found", turn: turn || null };
+  }
+  if (turn.status === "DONE" && turn.replyJson) {
+    return { ok: true, turn, replay: true };
+  }
+  if (turn.status === "SUPERSEDED" || turn.status === "TIMED_OUT") {
+    return { ok: false, reason: "superseded", turn };
+  }
+  // INTERPRETING / TOOLS / FINALIZING — another worker owns it
+  return { ok: false, reason: "busy", turn };
+}
+
+export function getConversationStateVersion(conversationId: string): number {
+  ensureConciergeTurnTables();
+  const row = getHomesteadDb()
+    .prepare(`SELECT COALESCE(state_version, 0) AS v FROM concierge_conversations WHERE id = ?`)
+    .get(conversationId) as { v: number } | undefined;
+  return Number(row?.v || 0);
+}
+
+/**
+ * Pin agent workflow version per conversation (v2 Switch vs v4 agent).
+ * Additive column; empty = unset (caller chooses for new chats only).
+ */
+export function pinConversationAgentVersion(
+  conversationId: string,
+  version: "v2" | "v4",
+): { ok: true; pinned: "v2" | "v4" } | { ok: false; pinned: "v2" | "v4"; reason: string } {
+  ensureConciergeTurnTables();
+  const db = getHomesteadDb();
+  const cols = db
+    .prepare(`PRAGMA table_info(concierge_conversations)`)
+    .all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === "agent_version")) {
+    db.exec(`ALTER TABLE concierge_conversations ADD COLUMN agent_version TEXT NOT NULL DEFAULT ''`);
+  }
+  const row = db
+    .prepare(`SELECT COALESCE(agent_version,'') AS v FROM concierge_conversations WHERE id = ?`)
+    .get(conversationId) as { v: string } | undefined;
+  const pinned = String(row?.v || "").trim() as "v2" | "v4" | "";
+  if (pinned && pinned !== version) {
+    return { ok: false, pinned: pinned as "v2" | "v4", reason: "agent_version_pinned" };
+  }
+  if (!pinned) {
+    db.prepare(`UPDATE concierge_conversations SET agent_version = ? WHERE id = ?`).run(
+      version,
+      conversationId,
+    );
+  }
+  return { ok: true, pinned: (pinned || version) as "v2" | "v4" };
+}
+
+export function getConversationAgentVersion(conversationId: string): "v2" | "v4" | "" {
+  ensureConciergeTurnTables();
+  const db = getHomesteadDb();
+  const cols = db
+    .prepare(`PRAGMA table_info(concierge_conversations)`)
+    .all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === "agent_version")) return "";
+  const row = db
+    .prepare(`SELECT COALESCE(agent_version,'') AS v FROM concierge_conversations WHERE id = ?`)
+    .get(conversationId) as { v: string } | undefined;
+  const v = String(row?.v || "").trim();
+  return v === "v2" || v === "v4" ? v : "";
 }
 
 export function bumpConversationStateVersion(conversationId: string): number {

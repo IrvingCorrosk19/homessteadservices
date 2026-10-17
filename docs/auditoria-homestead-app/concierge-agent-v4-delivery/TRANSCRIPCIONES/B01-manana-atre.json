@@ -1,0 +1,54 @@
+[
+  {
+    "user": "hola, se me tapa el lavamanos en San Miguelito, mi teléfono es 6000-1111, me llamo Ana Prueba",
+    "status": 200,
+    "reply": "Parece que el número de teléfono proporcionado no es válido. Por favor, verifica el número y vuelve a intentarlo. Si prefieres, podemos continuar sin el teléfono por ahora y coordinar los detalles más adelante. ¿Te gustaría proceder de esa manera?",
+    "modelCalled": true,
+    "leadId": null,
+    "agentTrace": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "1a6fee73d71571e3",
+      "providerRequestId": "req_1ce25299…",
+      "latencyMs": 2042,
+      "promptTokens": 3471,
+      "completionTokens": 98,
+      "toolsProposed": [
+        "save_facts"
+      ],
+      "toolsExecuted": [
+        {
+          "name": "save_facts",
+          "ok": false,
+          "code": "invalid_phone"
+        }
+      ],
+      "exception": ""
+    },
+    "engine": "n8n",
+    "ok": true
+  },
+  {
+    "user": "te oarece manana a las 3 de la atre",
+    "status": 200,
+    "reply": "Podemos intentar coordinar una cita para mañana a las 3 de la tarde. Antes de avanzar, necesito confirmar algunos detalles:\n\n1. ¿El servicio que necesitas es de plomería para destapar el lavamanos?\n2. ¿Podrías confirmar si la ubicación es San Miguelito?\n\nUna vez que tenga esta información, podré verificar la disponibilidad para la cita.",
+    "modelCalled": true,
+    "leadId": null,
+    "agentTrace": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "1a6fee73d71571e3",
+      "providerRequestId": "req_0c8667b1…",
+      "latencyMs": 1552,
+      "promptTokens": 1714,
+      "completionTokens": 78,
+      "toolsProposed": [],
+      "toolsExecuted": [],
+      "exception": ""
+    },
+    "engine": "n8n",
+    "ok": true
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "ok": false,
+  "meta": {
+    "runId": "2026-10-17T23-01-51",
+    "base": "http://127.0.0.1:3095",
+    "gitSha": "da16411fdba9a6fef9eaa0b2dd3f550f31f18ede",
+    "promptFileHash": "c98de63beb6d11ba",
+    "architecture": "n8n → backend agent_turn → model/tools",
+    "workflow": "homestead-concierge-turn-v4 (lab/canary)",
+    "a06Physical": "NO PROBADO"
+  },
+  "failures": [
+    "B: all turns modelCalled"
+  ],
+  "assertions": 4,
+  "assertionDetails": [
+    {
+      "ok": true,
+      "msg": "A: HS created without requiring appointment"
+    },
+    {
+      "ok": true,
+      "msg": "A: no book_appointment when client deferred visit"
+    },
+    {
+      "ok": false,
+      "msg": "B: all turns modelCalled"
+    },
+    {
+      "ok": true,
+      "msg": "C: no successful confirm_cancel on 'no confirmo'"
+    }
+  ],
+  "leads": {
+    "A": "HS-2026-000007"
+  }
+}

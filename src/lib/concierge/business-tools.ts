@@ -27,7 +27,13 @@ import { checkAvailability } from "@/lib/concierge-availability";
 import { executeConciergeTool, type ToolContext } from "@/lib/concierge-tools";
 import { cancelServiceRequest } from "@/lib/service-request-cancellation";
 import { getHomesteadDb, getRequestByPublicId } from "@/lib/service-requests";
-import { bumpConversationStateVersion, getTurn, updateTurn, shouldAcceptTurnResult } from "@/lib/concierge/turn-store";
+import {
+  bumpConversationStateVersion,
+  getConversationStateVersion,
+  getTurn,
+  updateTurn,
+  shouldAcceptTurnResult,
+} from "@/lib/concierge/turn-store";
 import type { StructuredIntent, ToolResultEnvelope, TurnReplyPayload } from "@/lib/concierge/turn-protocol";
 import { detectLockoutIntent } from "@/lib/service-requirements";
 import { detectDigitalLockPurchaseIntent } from "@/lib/concierge/digital-lock-intent";
@@ -39,7 +45,18 @@ import {
   detectPhoneDeferral,
   buildStructuredContext,
   detectNewFactsForAck,
+  hasActionableNeed,
 } from "@/lib/concierge/compose-conversational-ask";
+import { maybeLogContactBeforeNeed } from "@/lib/concierge/supervised-improvement";
+import {
+  clientSelectedOfferedSlot,
+  createPendingCancelAuth,
+  requestVisibleToConversation,
+  serializePendingCancelAuth,
+  verifyCancelConfirmation,
+  clientDeniesCancellation,
+} from "@/lib/concierge/operation-auth";
+import { hasRescheduleSignal } from "@/lib/concierge/canonical-state";
 
 export function verifyInternalAuth(headerValue: string | null | undefined): boolean {
   const expected = conciergeInternalSecret();
@@ -131,7 +148,7 @@ export function toolInterpret(conversationId: string, text: string): ToolResultE
   if (!state.location?.trim()) missing.push("location");
   if (!(state.primaryService || state.service || services[0])) missing.push("service");
   const turnAck = detectNewFactsForAck(priorState, state, text);
-  const facts = {
+  const facts: Record<string, string> = {
     ...(state.facts || {}),
     lastUserText: text.slice(0, 500),
     turnAckFacts: turnAck.join("|").slice(0, 240),
@@ -343,21 +360,36 @@ export async function toolCheckAvailability(
 
 export async function toolBookAppointment(
   conversationId: string,
-  args: { date: string; time: string; idempotencyKey?: string },
+  args: { date: string; time: string; idempotencyKey?: string; userText?: string },
 ): Promise<ToolResultEnvelope> {
   const conv = getConversation(conversationId);
   if (!conv) return fail("book_appointment", "not_found", "Conversación no encontrada");
   if (!args.date || !args.time) return fail("book_appointment", "missing_slot", "Falta fecha u hora");
+  const userText = String(args.userText || conv.state.facts?.lastUserText || "");
+  const selection = clientSelectedOfferedSlot(conv.state, args.date, args.time, userText);
+  if (!selection.ok) {
+    return fail("book_appointment", selection.code, selection.message);
+  }
+  // Persist selection evidence for the underlying tool gate (never trust model booleans).
+  const withSelection = {
+    ...conv.state,
+    facts: { ...(conv.state.facts || {}), selectedSlot: `${args.date}T${args.time}` },
+  };
+  touchConversation(conversationId, { state: withSelection });
   const toolResult = await executeConciergeTool(
     "create_appointment",
     {
       date: args.date,
       time: args.time,
+      // Authorization is server-derived from offered slot + client selection evidence.
       customerConfirmed: true,
       conversation_id: conversationId,
       idempotency_key: args.idempotencyKey || `book:${conversationId}:${args.date}:${args.time}`,
     },
-    toolContext(conversationId, conv.state, conv.state.activeLeadId || conv.leadPublicId || ""),
+    {
+      ...toolContext(conversationId, withSelection, withSelection.activeLeadId || conv.leadPublicId || ""),
+      userText,
+    },
   );
   touchConversation(conversationId, { state: toolResult.state, leadPublicId: toolResult.leadId || "" });
   const parsed = (toolResult.result || {}) as Record<string, unknown>;
@@ -391,15 +423,36 @@ export async function toolBookAppointment(
 
 export async function toolReschedule(
   conversationId: string,
-  args: { date: string; time: string },
+  args: { date: string; time: string; userText?: string },
 ): Promise<ToolResultEnvelope> {
   const conv = getConversation(conversationId);
   if (!conv) return fail("reschedule", "not_found", "Conversación no encontrada");
   const priorAppointmentId = conv.state.appointmentId || "";
+  if (!priorAppointmentId) {
+    return fail("reschedule", "no_appointment", "No hay cita activa para reprogramar");
+  }
+  const userText = String(args.userText || conv.state.facts?.lastUserText || "");
+  const wantsReschedule =
+    hasRescheduleSignal(userText) ||
+    conv.state.facts?.pendingConfirmation === "RESCHEDULE" ||
+    Boolean(conv.state.offeredSlots?.length && clientSelectedOfferedSlot(conv.state, args.date, args.time, userText).ok);
+  if (!wantsReschedule) {
+    return fail(
+      "reschedule",
+      "not_requested",
+      "El cliente no pidió reprogramar en este contexto; no ejecuto el cambio",
+    );
+  }
+  if (conv.state.offeredSlots?.length) {
+    const selection = clientSelectedOfferedSlot(conv.state, args.date, args.time, userText);
+    if (!selection.ok) {
+      return fail("reschedule", selection.code, selection.message);
+    }
+  }
   const toolResult = await executeConciergeTool(
     "reschedule_appointment",
     { date: args.date, time: args.time, conversation_id: conversationId, customerConfirmed: true },
-    toolContext(conversationId, conv.state, conv.state.activeLeadId || ""),
+    { ...toolContext(conversationId, conv.state, conv.state.activeLeadId || ""), userText },
   );
   const parsed = (toolResult.result || {}) as Record<string, unknown>;
   if (parsed.ok === false) {
@@ -427,38 +480,113 @@ export async function toolCancel(
   conversationId: string,
   scope: "request" | "appointment",
   confirm: boolean,
+  opts?: { userText?: string; turnId?: string },
 ): Promise<ToolResultEnvelope> {
   const conv = getConversation(conversationId);
   if (!conv) return fail("cancel", "not_found", "Conversación no encontrada");
+  const userText = String(opts?.userText || conv.state.facts?.lastUserText || "");
+  const turnId = String(opts?.turnId || "");
+
   if (!confirm) {
+    const targetId =
+      scope === "appointment"
+        ? conv.state.appointmentId || ""
+        : conv.state.activeLeadId || conv.leadPublicId || "";
+    if (!targetId || targetId.startsWith("DRY-")) {
+      return fail("cancel", "no_target", scope === "appointment" ? "No hay cita activa" : "No hay solicitud activa");
+    }
+    const prepared = createPendingCancelAuth({
+      action: scope === "appointment" ? "CANCEL_APPOINTMENT" : "CANCEL_REQUEST",
+      targetId,
+      conversationId,
+      preparedTurnId: turnId || `prep:${Date.now()}`,
+      stateVersion: getConversationStateVersion(conversationId),
+    });
     touchConversation(conversationId, {
       state: {
         ...conv.state,
         facts: {
           ...(conv.state.facts || {}),
-          pendingConfirmation: scope === "request" ? "CANCEL_REQUEST" : "CANCEL_APPOINTMENT",
+          pendingConfirmation: prepared.auth.action,
+          pendingCancelAuth: serializePendingCancelAuth(prepared.auth),
+          // Never store the plain token in state — only hash lives server-side.
         },
       },
     });
-    return ok("cancel", { awaitingConfirmation: true, scope });
+    bumpConversationStateVersion(conversationId);
+    return ok("cancel", {
+      awaitingConfirmation: true,
+      scope,
+      targetId,
+      reply: prepared.clientPrompt,
+      preparedTurnId: prepared.auth.preparedTurnId,
+      expiresAt: prepared.auth.expiresAt,
+    });
   }
-  if (scope === "appointment") {
+
+  // Confirm path: require structured pending auth + client affirmation (not model boolean).
+  if (clientDeniesCancellation(userText)) {
+    const cleared = { ...(conv.state.facts || {}) };
+    delete cleared.pendingCancelAuth;
+    cleared.pendingConfirmation = "";
+    touchConversation(conversationId, { state: { ...conv.state, facts: cleared } });
+    return ok("cancel", { cancelled: false, denied: true, reply: "Entendido, no cancelo nada." });
+  }
+  const verified = verifyCancelConfirmation({
+    conversationId,
+    userText,
+    state: conv.state,
+    stateVersion: getConversationStateVersion(conversationId),
+  });
+  if (!verified.ok) {
+    return fail("cancel", verified.code, verified.message);
+  }
+  // Same-turn prepare+confirm without client seeing prompt: preparedTurnId === current turnId
+  if (turnId && verified.auth.preparedTurnId === turnId) {
+    return fail(
+      "cancel",
+      "same_turn_prepare_confirm",
+      "Debo presentar la confirmación al cliente en un turno anterior antes de ejecutarla",
+    );
+  }
+
+  // Consume auth before mutating (single use)
+  const consumed = {
+    ...verified.auth,
+    consumedAt: new Date().toISOString(),
+  };
+  touchConversation(conversationId, {
+    state: {
+      ...conv.state,
+      facts: {
+        ...(conv.state.facts || {}),
+        pendingCancelAuth: serializePendingCancelAuth(consumed),
+        pendingConfirmation: "",
+      },
+    },
+  });
+
+  if (verified.auth.action === "CANCEL_APPOINTMENT" || scope === "appointment") {
+    const fresh = getConversation(conversationId) || conv;
     const toolResult = await executeConciergeTool(
       "cancel_appointment",
-      { conversation_id: conversationId, confirm: true },
-      toolContext(conversationId, conv.state, conv.state.activeLeadId || ""),
+      { conversation_id: conversationId, confirm: true, customerConfirmed: true },
+      { ...toolContext(conversationId, fresh.state, fresh.state.activeLeadId || ""), userText },
     );
-    touchConversation(conversationId, { state: toolResult.state });
+    const clearedFacts = { ...(toolResult.state.facts || {}) };
+    delete clearedFacts.pendingCancelAuth;
+    clearedFacts.pendingConfirmation = "";
+    touchConversation(conversationId, {
+      state: { ...toolResult.state, facts: clearedFacts },
+    });
     bumpConversationStateVersion(conversationId);
     const parsed = (toolResult.result || {}) as Record<string, unknown>;
     return parsed.ok === false
       ? fail("cancel", "cancel_appt_failed", String(parsed.message || "No se pudo cancelar la cita"))
-      : ok("cancel", { ...parsed, scope });
+      : ok("cancel", { ...parsed, scope: "appointment", targetId: verified.auth.targetId });
   }
-  const requestId = conv.state.activeLeadId || conv.leadPublicId;
-  if (!requestId || requestId.startsWith("DRY-")) {
-    return fail("cancel", "no_request", "No hay solicitud activa para cancelar");
-  }
+
+  const requestId = verified.auth.targetId;
   const result = cancelServiceRequest({
     requestId,
     reason: "customer_chat",
@@ -470,12 +598,18 @@ export async function toolCancel(
   if (!result.success && !result.alreadyCancelled) {
     return fail("cancel", result.errorCode || "cancel_failed", "No se pudo cancelar la solicitud");
   }
+  const after = getConversation(conversationId) || conv;
   touchConversation(conversationId, {
     state: {
-      ...conv.state,
+      ...after.state,
       activeLeadId: "",
       appointmentId: "",
-      facts: { ...(conv.state.facts || {}), pendingConfirmation: "", lastCancelledRequestId: requestId },
+      facts: {
+        ...(after.state.facts || {}),
+        pendingConfirmation: "",
+        pendingCancelAuth: "",
+        lastCancelledRequestId: requestId,
+      },
     },
     leadPublicId: "",
   });
@@ -519,13 +653,27 @@ export function toolListServices(): ToolResultEnvelope {
   });
 }
 
-/** Verify request still exists (reconcile after lost response). */
-export function toolReconcileRequest(publicId: string): ToolResultEnvelope {
-  if (!publicId || publicId.startsWith("DRY-")) return fail("reconcile", "invalid_id", "ID inválido");
+/**
+ * Reconcile a request after lost response — only for IDs authorized to this conversation.
+ * Unauthorized / unknown → same opaque denial (no existence leak).
+ */
+export function toolReconcileRequest(conversationId: string, publicId: string): ToolResultEnvelope {
+  const opaque = fail("reconcile", "not_authorized", "No hay información disponible para ese identificador");
+  if (!conversationId || !publicId || publicId.startsWith("DRY-")) return opaque;
+  const conv = getConversation(conversationId);
+  if (!conv) return opaque;
   const row = getHomesteadDb()
-    .prepare(`SELECT public_id, status, phone, service FROM service_requests WHERE public_id = ?`)
-    .get(publicId) as { public_id: string; status: string; phone: string; service: string } | undefined;
-  if (!row) return fail("reconcile", "missing", "Solicitud no encontrada");
+    .prepare(
+      `SELECT public_id, status, phone, service, COALESCE(conversation_id,'') AS conversation_id
+       FROM service_requests WHERE public_id = ?`,
+    )
+    .get(publicId) as
+    | { public_id: string; status: string; phone: string; service: string; conversation_id: string }
+    | undefined;
+  if (!row) return opaque;
+  if (!requestVisibleToConversation(conversationId, publicId, conv.state, row.conversation_id)) {
+    return opaque;
+  }
   return ok("reconcile", {
     publicId: row.public_id,
     status: row.status,
@@ -572,16 +720,23 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
   touchConversation(conversationId, { state });
   const intent = classifyActionableServiceIntent(text, state);
   const pending = state.facts?.pendingConfirmation || "";
+  // Note: JS \b is ASCII-only — "sí" (í) must not rely on \b after the accented letter.
   const affirms =
-    /^(s[ií]|ok|okay|dale|confirmo|afirmativo|de acuerdo|procede)([\s!.?]|$)/i.test(text.trim()) ||
-    /\b(s[ií],?\s*cancel)/i.test(text.trim());
-  const wantsSlots = /\b(horario|disponib|cita|agendar|mañana|pasado\s+mañana)/i.test(text);
+    /^(s[ií]|ok|okay|dale|confirmo|afirmativo|de acuerdo|procede)([\s!.?]*)$/i.test(text.trim()) ||
+    /\b(s[ií],?\s*(confirm|cancel|procede|dale|ok))\b/i.test(text.trim()) ||
+    /\b(confirm[oa]|confirmo)\b/i.test(text.trim());
+  // Accent-fold: manana / mañana / pasado manana all qualify as scheduling intent.
+  const wantsSlots = /\b(horario|disponib|cita|agendar|ma[nñ]ana|pasado\s+ma[nñ]ana|a\s+las\s+\d)/i.test(
+    text,
+  );
+  // Ordinal may appear mid-sentence ("me sirve el primero", "el de las 2").
   const ordinal =
     state.offeredSlots?.length &&
-    (/^\s*(el\s+)?(primero|1|1o|uno)\b/i.test(text) ||
-      /^\s*(el\s+)?(segundo|2|2o|dos)\b/i.test(text) ||
-      /^\s*(el\s+)?(tercero|3|3o|tres)\b/i.test(text) ||
-      /^\s*(el\s+)?(cuarto|4|4o|cuatro)\b/i.test(text));
+    (/\b(el\s+)?(primero|1ro|1º|uno)\b/i.test(text) ||
+      /\b(el\s+)?(segundo|2do|2º|dos)\b/i.test(text) ||
+      /\b(el\s+)?(tercero|3ro|3º|tres)\b/i.test(text) ||
+      /\b(el\s+)?(cuarto|4to|4º|cuatro)\b/i.test(text) ||
+      /\b(opci[oó]n|horario)\s*(1|2|3|4)\b/i.test(text));
   let slotPick = text.match(/\b(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\b/);
   // Bare HH:MM only when no a.m./p.m. follows (otherwise 12:00 a. m. ≠ 12:00).
   if (!slotPick && state.offeredSlots?.length && !/(\d{1,2}:\d{2})\s*[ap]\.?\s*m\.?/i.test(text)) {
@@ -598,11 +753,11 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
     }
   }
   if (!slotPick && ordinal && state.offeredSlots?.length) {
-    const idx = /^\s*(el\s+)?(segundo|2)/i.test(text)
+    const idx = /\b(el\s+)?(segundo|2do|2º|dos)\b/i.test(text) || /\b(opci[oó]n|horario)\s*2\b/i.test(text)
       ? 1
-      : /^\s*(el\s+)?(tercero|3)/i.test(text)
+      : /\b(el\s+)?(tercero|3ro|3º|tres)\b/i.test(text) || /\b(opci[oó]n|horario)\s*3\b/i.test(text)
         ? 2
-        : /^\s*(el\s+)?(cuarto|4)/i.test(text)
+        : /\b(el\s+)?(cuarto|4to|4º|cuatro)\b/i.test(text) || /\b(opci[oó]n|horario)\s*4\b/i.test(text)
           ? 3
           : 0;
     const chosen = state.offeredSlots[Math.min(idx, state.offeredSlots.length - 1)];
@@ -672,19 +827,41 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
     | "CHECK_AVAILABILITY"
     | "HUMAN"
     | "ASK_MISSING"
+    | "GREET"
     | "DIGITAL_LOCK"
     | "LOCKOUT" = "ASK_MISSING";
 
+  const greetingOnly =
+    /^(hola|buenas|buenos\s+d[ií]as|buenas\s+tardes|buenas\s+noches|hey|saludos)([\s!.?]*)$/i.test(
+      text.trim(),
+    ) &&
+    !intent.createServiceRequest &&
+    !state.problem &&
+    !state.activeLeadId;
+
+  // Spanish conjugations only — do not match bare English/name token "Cancel".
+  const cancelVerb =
+    /\b(cancelar|cancela|cancelo|cancele|cancelamos|cancelen|cancelando|anular|anula|anulo|anule|anulamos|anulando)\b/i.test(
+      text,
+    );
+  const cancelApptIntent =
+    cancelVerb &&
+    /\b(cita|visita|horario)\b/i.test(text) &&
+    !/\b(solicitud|pedido)\b/i.test(text);
+  const cancelRequestIntent =
+    (cancelVerb && /\b(solicitud|pedido|todo)\b/i.test(text)) ||
+    (cancelVerb && !cancelApptIntent && !/\b(soy|me llamo|mi nombre)\b/i.test(text));
+
   if (isBusinessContactQuestion(text)) nextAction = "BUSINESS_CONTACT";
   else if (pending === "CANCEL_ALL" && affirms) nextAction = "CANCEL_ALL_CONFIRM";
+  else if (
+    (pending === "CANCEL_REQUEST" || pending === "CANCEL_APPOINTMENT") &&
+    (affirms || /\bconfirm/i.test(text))
+  )
+    nextAction = "CANCEL_CONFIRM";
   else if (pending && affirms) nextAction = "CANCEL_CONFIRM";
   else if (cancelAll) nextAction = "CANCEL_ALL_ASK";
-  else if (
-    (/\b(cancel|cancelar|anular)\b/i.test(text) && /\b(solicitud|pedido|todo)\b/i.test(text)) ||
-    (/\b(cancel|cancelar)\b/i.test(text) && /\b(cita|visita|horario)\b/i.test(text)) ||
-    /\bcancel/i.test(text)
-  )
-    nextAction = "CANCEL_ASK";
+  else if (cancelApptIntent || cancelRequestIntent) nextAction = "CANCEL_ASK";
   else if (/\b(reprogram\w*|cambiar\s+(la\s+)?(cita|hora|fecha))\b/i.test(text)) nextAction = "RESCHEDULE";
   else if (secondService) nextAction = "SECOND_SERVICE_ASK";
   else if (digitalLock) nextAction = "DIGITAL_LOCK";
@@ -692,17 +869,37 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
   else if (slotPick && state.offeredSlots?.length) nextAction = "BOOK";
   else if (wantsSlots && state.contactStatus === "VALID") nextAction = "CHECK_AVAILABILITY";
   else if (/\b(humano|asesor|persona)\b/i.test(text)) nextAction = "HUMAN";
+  else if (greetingOnly) nextAction = "GREET";
   else if (intent.createServiceRequest || state.activeLeadId || state.contactStatus === "VALID")
     nextAction = "UPSERT_AND_CONTINUE";
 
+  // Contact/location only gate create/upsert — not open conversation.
+  const actionableNeed = Boolean(
+    state.activeLeadId ||
+      state.problem?.trim() ||
+      (state.primaryService || state.service) ||
+      intent.createServiceRequest,
+  );
   const missing: string[] = [];
-  if (state.contactStatus !== "VALID") missing.push("phone");
-  if (!state.location?.trim()) missing.push("location");
+  if (actionableNeed && state.contactStatus !== "VALID") missing.push("phone");
+  if (actionableNeed && !state.location?.trim()) missing.push("location");
+  if (!actionableNeed && !greetingOnly && nextAction === "UPSERT_AND_CONTINUE") {
+    nextAction = "ASK_MISSING";
+  }
 
   // Do not force upsert while required fields are still missing (unless HS already exists).
   if (nextAction === "UPSERT_AND_CONTINUE" && missing.length && !state.activeLeadId) {
     nextAction = "ASK_MISSING";
   }
+
+  const cancelScope =
+    pending === "CANCEL_APPOINTMENT" || cancelApptIntent
+      ? "appointment"
+      : pending === "CANCEL_REQUEST" || cancelRequestIntent
+        ? "request"
+        : state.appointmentId && cancelApptIntent
+          ? "appointment"
+          : "request";
 
   // Persist conversational markers (phone deferral, last text) without gating conversation.
   // Prefer this route's ack; if empty (interpret already applied facts), keep prior turnAckFacts.
@@ -710,7 +907,7 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
     turnAck.length > 0
       ? turnAck.join("|")
       : String(conv.state.facts?.turnAckFacts || state.facts?.turnAckFacts || "");
-  const routeFacts = {
+  const routeFacts: Record<string, string> = {
     ...(state.facts || {}),
     lastUserText: text.slice(0, 500),
     turnAckFacts: ackMerged.slice(0, 240),
@@ -734,6 +931,7 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
     createServiceRequest: intent.createServiceRequest,
     primaryIntent: intent.primaryIntent,
     contactDeferred: routeFacts.contactDeferred === "1",
+    cancelScope,
     context: buildStructuredContext(state, text) as unknown as Record<string, unknown>,
     modelCalled: false,
     // Hint for n8n book node
@@ -1003,6 +1201,17 @@ export function toolComposeAsk(
   touchConversation(conversationId, { state: patched });
   bumpConversationStateVersion(conversationId);
 
+  try {
+    maybeLogContactBeforeNeed({
+      branch: composed.branch,
+      conversationId,
+      lastUserText: text,
+      hasNeed: hasActionableNeed(patched),
+    });
+  } catch {
+    /* supervised logging must never break compose */
+  }
+
   return ok("compose_ask", {
     reply: composed.reply,
     missing: composed.missing,
@@ -1035,7 +1244,8 @@ export type BusinessToolName =
   | "cancel_all_ask"
   | "cancel_all_confirm"
   | "finalize_turn"
-  | "compose_ask";
+  | "compose_ask"
+  | "agent_turn";
 
 export async function dispatchBusinessTool(
   tool: BusinessToolName,
@@ -1054,11 +1264,25 @@ export async function dispatchBusinessTool(
     case "check_availability":
       return toolCheckAvailability(conversationId, body as never);
     case "book_appointment":
-      return toolBookAppointment(conversationId, body as never);
+      return toolBookAppointment(conversationId, {
+        date: String(body.date || ""),
+        time: String(body.time || ""),
+        idempotencyKey: body.idempotencyKey ? String(body.idempotencyKey) : undefined,
+        userText: String(body.text || body.userText || ""),
+      });
     case "reschedule":
-      return toolReschedule(conversationId, body as never);
+      return toolReschedule(conversationId, {
+        date: String(body.date || ""),
+        time: String(body.time || ""),
+        userText: String(body.text || body.userText || ""),
+      });
     case "cancel":
-      return toolCancel(conversationId, body.scope === "appointment" ? "appointment" : "request", Boolean(body.confirm));
+      return toolCancel(
+        conversationId,
+        body.scope === "appointment" ? "appointment" : "request",
+        Boolean(body.confirm),
+        { userText: String(body.text || body.userText || ""), turnId: String(body.turnId || "") },
+      );
     case "business_contact":
       return toolBusinessContact();
     case "human_handoff":
@@ -1066,7 +1290,7 @@ export async function dispatchBusinessTool(
     case "list_services":
       return toolListServices();
     case "reconcile_request":
-      return toolReconcileRequest(String(body.publicId || ""));
+      return toolReconcileRequest(conversationId, String(body.publicId || ""));
     case "route_decision":
       return toolRouteDecision(conversationId, String(body.text || ""));
     case "second_service":
@@ -1090,6 +1314,25 @@ export async function dispatchBusinessTool(
         body.toolData as Record<string, unknown> | undefined,
         String(body.text || body.lastUserText || ""),
       );
+    case "agent_turn": {
+      const { runConciergeAgentTurn } = await import("@/lib/concierge/agent-turn");
+      const turnId = String(body.turnId || "");
+      const text = String(body.text || "");
+      const result = await runConciergeAgentTurn({
+        conversationId,
+        turnId,
+        userText: text,
+        utm: body.utm as Record<string, string> | undefined,
+        n8nExecutionId: String(body.n8nExecutionId || body.executionId || ""),
+      });
+      return {
+        ok: Boolean(result.ok),
+        tool: "agent_turn",
+        code: result.ok ? "ok" : result.error || "agent_failed",
+        message: result.ok ? "" : result.reply,
+        data: result as unknown as Record<string, unknown>,
+      };
+    }
     default:
       return fail(String(tool), "unknown_tool", "Herramienta no permitida");
   }

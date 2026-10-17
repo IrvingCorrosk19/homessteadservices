@@ -57,6 +57,17 @@ export function detectExitIntent(text: string): boolean {
   return EXIT_RE.test(text);
 }
 
+/** Contact/location are only "missing for action" once there is a real service need. */
+export function hasActionableNeed(state: ConversationState): boolean {
+  const serviceId = String(state.primaryService || state.service || "").trim();
+  const problem = String(state.problem || state.facts?.symptom || state.facts?.need || "").trim();
+  return Boolean(
+    state.activeLeadId ||
+      (serviceId && serviceId !== "unknown" && serviceId !== "other") ||
+      problem.length >= 8,
+  );
+}
+
 export function buildStructuredContext(state: ConversationState, lastUserText = "") {
   const serviceId = state.primaryService || state.service || "";
   const playbook = getPlaybook(serviceId);
@@ -67,9 +78,15 @@ export function buildStructuredContext(state: ConversationState, lastUserText = 
     (/\blavamanos|fregador|fregad|ba[nñ]o|cocina|tuber/i.test(state.problem || lastUserText)
       ? extractProblemLocation(state.problem || lastUserText)
       : "");
+  const actionable = hasActionableNeed(state);
   const missing: string[] = [];
-  if (state.contactStatus !== "VALID") missing.push("teléfono");
-  if (!state.location?.trim()) missing.push("zona");
+  // Without a need, asking for phone is form-behavior — ask for the need first.
+  if (!actionable) {
+    missing.push("necesidad");
+  } else {
+    if (state.contactStatus !== "VALID") missing.push("teléfono");
+    if (!state.location?.trim()) missing.push("zona");
+  }
   const contactDeferred =
     state.facts?.contactDeferred === "1" || detectPhoneDeferral(lastUserText);
 
@@ -85,9 +102,11 @@ export function buildStructuredContext(state: ConversationState, lastUserText = 
     datosFaltantes: missing,
     accionPendiente: state.activeLeadId
       ? "continuar_solicitud"
-      : missing.includes("teléfono") || missing.includes("zona")
-        ? "recopilar_datos"
-        : "crear_solicitud",
+      : !actionable
+        ? "comprender_necesidad"
+        : missing.includes("teléfono") || missing.includes("zona")
+          ? "recopilar_datos"
+          : "crear_solicitud",
     contactDeferred,
     folio: state.activeLeadId || "",
   };
@@ -171,18 +190,30 @@ function chooseNextQuestion(
   ctx: ReturnType<typeof buildStructuredContext>,
   lastUserText: string,
 ): { field: string; question: string; branch: string } {
-  if (detectExitIntent(lastUserText)) {
+  if (
+    detectExitIntent(lastUserText) ||
+    /\b(solo\s+estaba\s+consultando|solo\s+consultaba|era\s+solo\s+una\s+consulta|gracias,?\s*eso\s+es\s+todo)\b/i.test(
+      lastUserText,
+    )
+  ) {
     return {
       field: "exit",
       question:
-        "Sin problema. Si más adelante quieres retomar, escribe por aquí o usa el formulario de contacto en el sitio. Quedo atento.",
+        "Con gusto. Si más adelante quieres coordinar un servicio, aquí estoy. No dejo ninguna solicitud abierta solo por esta consulta.",
       branch: "exit_offer",
     };
   }
 
   const ops = answerOperationsQuestion(lastUserText);
   if (ops.handled) {
-    // Price / hours answered first; then one useful follow-up that isn't hammering phone.
+    // Informational answer first — do not force contact when still exploring.
+    if (!hasActionableNeed(state)) {
+      return {
+        field: "none",
+        question: `${ops.reply} Si quieres, cuéntame el caso concreto y te ayudo a coordinarlo.`,
+        branch: "ops_catalog_orient",
+      };
+    }
     if (ctx.datosFaltantes.includes("zona") && lastAskedField(state) !== "location") {
       return {
         field: "location",
@@ -201,6 +232,27 @@ function chooseNextQuestion(
       field: "phone",
       question: `${ops.reply} Si quieres que el equipo te contacte para cotizar en sitio, ¿me dejas un teléfono? Si prefieres después, también está bien.`,
       branch: "ops_then_soft_phone",
+    };
+  }
+
+  // No actionable need yet → understand first (not contact capture).
+  if (!hasActionableNeed(state)) {
+    if (
+      /^(hola|buenas|buenos\s+d[ií]as|buenas\s+tardes|buenas\s+noches|hey|saludos)([\s!.?]*)$/i.test(
+        lastUserText.trim(),
+      )
+    ) {
+      return {
+        field: "service",
+        question: "Hola, soy el asesor virtual de Homestead. ¿En qué servicio te puedo ayudar hoy?",
+        branch: "greet_open",
+      };
+    }
+    return {
+      field: "service",
+      question:
+        "Cuéntame qué está pasando en tu hogar o propiedad: una reparación, un mantenimiento o algo que quieras instalar.",
+      branch: "ask_need_before_contact",
     };
   }
 
@@ -281,9 +333,16 @@ function chooseNextQuestion(
       branch: "folio_ask_slot_or_contact",
     };
   }
+  if (!ctx.datosFaltantes.includes("teléfono") && !ctx.datosFaltantes.includes("zona")) {
+    return {
+      field: "confirm_create",
+      question: "Con lo que ya me diste puedo registrar la solicitud. ¿La dejo creada?",
+      branch: "ready_to_create",
+    };
+  }
   return {
     field: "none",
-    question: "¿Quieres indicar un horario de visita, o seguimos cuando tengas el teléfono y la zona?",
+    question: "¿Quieres indicar un horario de visita, o seguimos con los datos que faltan?",
     branch: "advance_or_slot",
   };
 }
@@ -332,6 +391,17 @@ export function composeConversationalAsk(input: {
       ? detectNewFactsForAck(input.priorState, input.state, lastUserText)
       : [];
 
+  if (input.kind === "greet" || input.kind === "GREET") {
+    return {
+      reply: "Hola, soy el asesor virtual de Homestead. ¿En qué servicio te puedo ayudar hoy?",
+      missing,
+      nextQuestion: "service",
+      acknowledged,
+      contactDeferred: ctx.contactDeferred,
+      usedModel: false,
+      branch: "greet_only",
+    };
+  }
   if (input.kind === "lockout") {
     return {
       reply:
@@ -367,9 +437,15 @@ export function composeConversationalAsk(input: {
       folioIntro(String(input.state.activeLeadId || ""), ctx.servicio);
     body = [intro, ack, chosen.question].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
   } else if (input.kind === "missing" || !input.kind) {
-    // Gathering phase — never imply a saved request.
+    // Gathering note only while capturing facts for an actionable case — not catalog/FAQ turns.
+    const informationalBranch = /ops_catalog|ops_respect|exit_|greet_|ask_need_before/i.test(
+      chosen.branch,
+    );
     const gatheringNote =
-      !input.state.activeLeadId && (acknowledged.length > 0 || lastUserText.length > 20)
+      !informationalBranch &&
+      !input.state.activeLeadId &&
+      hasActionableNeed(input.state) &&
+      (acknowledged.length > 0 || lastUserText.length > 20)
         ? "Voy recopilando los datos para coordinar."
         : "";
     body = [ack, gatheringNote, chosen.question]

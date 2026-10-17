@@ -1,0 +1,77 @@
+[
+  {
+    "user": "hola",
+    "status": 200,
+    "reply": "¡Hola! ¿En qué puedo ayudarte hoy? Si tienes alguna necesidad de servicio como aire acondicionado, plomería, pintura, electricidad, cerrajería, reparaciones o remodelaciones, estaré encantado de asistirte.",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "chips": [],
+    "promptHash": "44840d0af4c33d7d",
+    "ok": true
+  },
+  {
+    "user": "tengo un problema con mi lava manos, parece que se tapa",
+    "status": 200,
+    "reply": "Entiendo que tienes un problema de plomería con tu lavamanos que parece estar tapado. ¿Podrías decirme en qué zona o barrio te encuentras para poder avanzar con la solicitud?",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "chips": [],
+    "promptHash": "44840d0af4c33d7d",
+    "ok": true
+  },
+  {
+    "user": "como sabes que es obarrio?",
+    "status": 200,
+    "reply": "Pregunto por la zona, barrio, sector o PH para orientar la visita y la cobertura del equipo. No asumo un barrio concreto: puedes decirme el que te quede más claro.",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "chips": [],
+    "promptHash": "44840d0af4c33d7d",
+    "ok": true
+  },
+  {
+    "user": "estoy en san miguelito, me llamo Carlos Prueba, mi celular es 6677-8899",
+    "status": 200,
+    "reply": "He registrado tu solicitud de plomería para el problema con tu lavamanos en San Miguelito. El número de referencia de tu solicitud es HS-2026-000006. \n\nSi tienes alguna preferencia de fecha y hora para la visita, por favor házmelo saber para que pueda verificar la disponibilidad.",
+    "modelCalled": true,
+    "leadId": "HS-2026-000006",
+    "tools": [
+      {
+        "name": "upsert_request",
+        "ok": true
+      }
+    ],
+    "awaitingSlotSelection": false,
+    "chips": [],
+    "promptHash": "44840d0af4c33d7d",
+    "ok": true
+  },
+  {
+    "user": "te oarece manana a las 3 de la atre",
+    "status": 200,
+    "reply": "Para mañana, 18 de octubre, tengo disponibilidad a las siguientes horas:\n\n- 8:00 a. m.\n- 10:00 a. m.\n- 12:00 p. m.\n- 2:00 p. m.\n\nLamentablemente, no tengo un espacio disponible exactamente a las 3:00 p. m. ¿Alguna de estas opciones te funciona?",
+    "modelCalled": true,
+    "leadId": "HS-2026-000006",
+    "tools": [
+      {
+        "name": "check_availability",
+        "ok": true
+      }
+    ],
+    "awaitingSlotSelection": true,
+    "chips": [
+      "domingo, 18 oct, 8:00 a. m.",
+      "domingo, 18 oct, 10:00 a. m.",
+      "domingo, 18 oct, 12:00 p. m.",
+      "domingo, 18 oct, 2:00 p. m."
+    ],
+    "promptHash": "44840d0af4c33d7d",
+    "ok": true
+  }
+]

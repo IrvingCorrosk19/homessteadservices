@@ -43,11 +43,11 @@ export function conciergeKnowledge() {
   };
 }
 
-/** Lineage: hs-concierge-v3.1-he */
-export const CONCIERGE_PROMPT_VERSION = "hs-concierge-v3.3-n8n";
+/** Lineage: hs-concierge-v3.1-he → v3.3-n8n → v4.0-agent */
+export const CONCIERGE_PROMPT_VERSION = "hs-concierge-v4.0-agent";
 
-/** Build marker for production deploy verification (no secrets). Local natural-conversation engine. */
-export const CONCIERGE_BUILD_MARKER = "v3.3-n8n";
+/** Build marker for production deploy verification (no secrets). Real model+tools agent. */
+export const CONCIERGE_BUILD_MARKER = "v4.0-agent";
 
 function personaPrompt(brand: string, region: string) {
   return `PERSONA

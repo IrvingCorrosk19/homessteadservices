@@ -87,4 +87,9 @@ export type TurnReplyPayload = {
   nextAction?: string;
   error?: string;
   engine?: string;
+  /** True only when OpenAI chat.completions was invoked this turn. */
+  modelCalled?: boolean;
+  promptVersion?: string;
+  agentTrace?: Record<string, unknown>;
+  n8nExecutionId?: string;
 };

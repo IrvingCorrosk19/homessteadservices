@@ -10,7 +10,11 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..", "..");
 const userFolder = join(root, "data", "n8n-isolated");
-const wfPath = join(root, "n8n", "homestead-n8n-concierge-turn.json");
+const wfPath = join(
+  root,
+  "n8n",
+  process.env.N8N_IMPORT_WORKFLOW || "homestead-n8n-concierge-agent-turn-v4-canary.json",
+);
 mkdirSync(userFolder, { recursive: true });
 
 const portableNode = join(userFolder, "node-v22", "node-v22.14.0-win-x64", "node.exe");
@@ -68,18 +72,39 @@ writeFileSync(importPath, JSON.stringify([raw]));
 
 run(["import:workflow", `--input=${importPath}`]);
 const listOut = run(["list:workflow"]);
-// list format: id|name
-const lines = listOut.split(/\r?\n/).filter(Boolean);
+// list format: id|name — ignore n8n log noise lines
+const lines = listOut
+  .split(/\r?\n/)
+  .map((l) => l.trim())
+  .filter((l) => /^[A-Za-z0-9_-]+\|.+/.test(l));
+const preferLab = /lab/i.test(wfPath);
+const preferV4 = /v4|agent/i.test(wfPath);
 const hit =
+  (preferLab && lines.find((l) => /v4 lab/i.test(l))) ||
+  (preferV4 && lines.find((l) => /v4 canary/i.test(l))) ||
+  (preferV4 && lines.find((l) => /v4|agent/i.test(l))) ||
   lines.find((l) => /concierge/i.test(l)) ||
   lines.find((l) => /homestead/i.test(l)) ||
   lines[lines.length - 1];
 if (!hit) {
-  console.error("No workflow id found after import");
+  console.error("No workflow id found after import. lines=", lines);
   process.exit(1);
 }
 const id = hit.split("|")[0].trim();
+if (!/^[A-Za-z0-9_-]+$/.test(id)) {
+  console.error("Invalid workflow id parsed:", id);
+  process.exit(1);
+}
 console.log("WORKFLOW_ID", id);
+for (const line of lines) {
+  const otherId = line.split("|")[0].trim();
+  if (otherId && otherId !== id && /^[A-Za-z0-9_-]+$/.test(otherId)) {
+    run(["update:workflow", `--id=${otherId}`, "--active=false"]);
+  }
+}
 run(["update:workflow", `--id=${id}`, "--active=true"]);
 console.log("ACTIVATED", id);
-console.log("WEBHOOK http://127.0.0.1:5679/webhook/homestead-concierge-turn");
+const pathHint = preferV4 || preferLab ? "homestead-concierge-turn-v4" : "homestead-concierge-turn";
+console.log(`WEBHOOK http://127.0.0.1:5679/webhook/${pathHint}`);
+console.log("IMPORTED_FROM", wfPath);
+console.log("NOTE: restart n8n if it was already running for activation to take effect");

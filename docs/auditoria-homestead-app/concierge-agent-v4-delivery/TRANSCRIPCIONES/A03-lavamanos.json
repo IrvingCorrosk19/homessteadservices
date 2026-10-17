@@ -1,0 +1,24 @@
+[
+  {
+    "user": "tengo un problema con mi lavamanos",
+    "status": 200,
+    "reply": "Puedo ayudarte con eso. Parece que necesitas asistencia en plomería. ¿Podrías contarme un poco más sobre el problema que estás experimentando con tu lavamanos?",
+    "modelCalled": true,
+    "leadId": null,
+    "agentTrace": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "1a6fee73d71571e3",
+      "providerRequestId": "req_2be6fe3d…",
+      "latencyMs": 1257,
+      "promptTokens": 1625,
+      "completionTokens": 38,
+      "toolsProposed": [],
+      "toolsExecuted": [],
+      "exception": ""
+    },
+    "engine": "n8n",
+    "ok": true
+  }
+]

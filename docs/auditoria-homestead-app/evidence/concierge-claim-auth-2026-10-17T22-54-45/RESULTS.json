@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "assertions": 8,
+  "failures": [],
+  "assertionDetails": [
+    {
+      "ok": true,
+      "msg": "seed must produce leadId for cancel tests"
+    },
+    {
+      "ok": true,
+      "msg": "negation \"no\" must not cancel"
+    },
+    {
+      "ok": true,
+      "msg": "negation \"no confirmo\" must not cancel"
+    },
+    {
+      "ok": true,
+      "msg": "negation \"sí, pero no canceles\" must not cancel"
+    },
+    {
+      "ok": true,
+      "msg": "negation \"confirmo la hora, no la cancelación\" must not cancel"
+    },
+    {
+      "ok": true,
+      "msg": "conversation B must not reveal A's folio details"
+    },
+    {
+      "ok": true,
+      "msg": "reconcile_request must fail across conversations"
+    },
+    {
+      "ok": true,
+      "msg": "book_appointment must not succeed without client slot selection"
+    }
+  ]
+}

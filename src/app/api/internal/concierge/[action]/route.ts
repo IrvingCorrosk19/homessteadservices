@@ -29,6 +29,7 @@ const ALLOWED = new Set<BusinessToolName>([
   "cancel_all_confirm",
   "finalize_turn",
   "compose_ask",
+  "agent_turn",
 ]);
 
 export async function POST(request: Request, ctx: { params: Promise<{ action: string }> }) {

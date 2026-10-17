@@ -1,0 +1,150 @@
+{
+  "name": "HOMESTEAD — Concierge Agent Turn (v4 canary)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "homestead-concierge-turn-v4",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "agent-webhook-v4",
+      "name": "Webhook Turn v4",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "webhookId": "homestead-concierge-turn-v4",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "turnId",
+              "name": "turnId",
+              "value": "={{ $json.body?.turnId || $json.turnId }}",
+              "type": "string"
+            },
+            {
+              "id": "conversationId",
+              "name": "conversationId",
+              "value": "={{ $json.body?.conversationId || $json.conversationId }}",
+              "type": "string"
+            },
+            {
+              "id": "executionId",
+              "name": "executionId",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "agentVersion",
+              "name": "agentVersion",
+              "value": "v4",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "agent-normalize-v4",
+      "name": "Normalize Turn",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [420, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://host.docker.internal:3095').replace(/\\/$/, '') }}/api/internal/concierge/agent_turn",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $json.turnId, conversationId: $json.conversationId, n8nExecutionId: $json.executionId, executionId: $json.executionId, agentVersion: 'v4' } }}",
+        "options": {
+          "timeout": 90000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "agent-run-v4",
+      "name": "Tool agent_turn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const norm = $('Normalize Turn').item.json;\nconst tool = $input.first().json || {};\nconst data = tool.data || tool;\nreturn [{\n  json: {\n    ok: tool.ok !== false && data.ok !== false,\n    executionId: norm.executionId,\n    turnId: norm.turnId,\n    conversationId: norm.conversationId,\n    agentVersion: 'v4',\n    modelCalled: Boolean(data.modelCalled),\n    folio: data.leadId || data.folio || '',\n    status: data.status || (tool.ok === false ? 'FAILED' : 'DONE'),\n  }\n}];"
+      },
+      "id": "agent-shape-v4",
+      "name": "Shape Ack",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "agent-ack-v4",
+      "name": "Ack",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1140, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Turn v4": {
+      "main": [[{ "node": "Normalize Turn", "type": "main", "index": 0 }]]
+    },
+    "Normalize Turn": {
+      "main": [[{ "node": "Tool agent_turn", "type": "main", "index": 0 }]]
+    },
+    "Tool agent_turn": {
+      "main": [[{ "node": "Shape Ack", "type": "main", "index": 0 }]]
+    },
+    "Shape Ack": {
+      "main": [[{ "node": "Ack", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "description": "CANARY path homestead-concierge-turn-v4 — distinct from v2 homestead-concierge-turn. Thin coordinator only; model↔tools loop runs in backend agent_turn."
+  }
+}

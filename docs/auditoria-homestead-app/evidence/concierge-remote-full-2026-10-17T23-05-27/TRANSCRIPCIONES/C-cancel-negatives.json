@@ -1,0 +1,62 @@
+[
+  {
+    "user": "hola",
+    "status": 200,
+    "reply": "¡Hola! ¿En qué puedo ayudarte hoy?",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "se me tapa el lavamanos",
+    "status": 200,
+    "reply": "Entiendo que tienes un problema de plomería con un lavamanos tapado. ¿Podrías decirme en qué área de Panamá te encuentras para poder coordinar mejor la asistencia?",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "estoy en pueblo nuevo, me llamo Rosa Cancel, mi celular es 6677-8812",
+    "status": 200,
+    "reply": "He registrado tu solicitud para el problema de plomería en Pueblo Nuevo. Un técnico se pondrá en contacto contigo pronto para coordinar la visita.\n\nSi tienes alguna preferencia de fecha y hora para la visita, por favor házmelo saber para verificar la disponibilidad.",
+    "modelCalled": true,
+    "leadId": "HS-2026-000012",
+    "tools": [
+      {
+        "name": "upsert_request",
+        "ok": true
+      }
+    ],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "quiero cancelar la solicitud",
+    "status": 200,
+    "reply": "¿Confirmas que deseas cancelar la solicitud HS-2026-000012? Por favor, responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+    "modelCalled": true,
+    "leadId": "HS-2026-000012",
+    "tools": [
+      {
+        "name": "prepare_cancel",
+        "ok": true
+      }
+    ],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "no confirmo",
+    "status": 200,
+    "reply": "Está bien, no se cancelará la solicitud. Si necesitas más ayuda o tienes alguna otra pregunta, aquí estoy para asistirte.",
+    "modelCalled": true,
+    "leadId": "HS-2026-000012",
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  }
+]

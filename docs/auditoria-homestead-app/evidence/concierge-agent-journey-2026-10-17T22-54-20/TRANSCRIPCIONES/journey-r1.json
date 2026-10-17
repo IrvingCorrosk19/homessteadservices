@@ -1,0 +1,77 @@
+[
+  {
+    "user": "hola",
+    "status": 200,
+    "reply": "¡Hola! ¿En qué puedo ayudarte hoy? Si necesitas información sobre nuestros servicios o deseas coordinar una visita para algún trabajo en particular, estaré encantado de asistirte.",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "chips": [],
+    "promptHash": "44840d0af4c33d7d",
+    "ok": true
+  },
+  {
+    "user": "tengo un problema con mi lava manos, parece que se tapa",
+    "status": 200,
+    "reply": "Entiendo que tienes un problema con tu lavamanos que parece estar tapado. Podemos ayudarte con eso a través de nuestros servicios de plomería. \n\nPara avanzar, necesitaría saber en qué zona te encuentras y, si tienes alguna preferencia de fecha y hora para una visita. Si prefieres, podemos seguir conversando y me das tu contacto más adelante.",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "chips": [],
+    "promptHash": "44840d0af4c33d7d",
+    "ok": true
+  },
+  {
+    "user": "como sabes que es obarrio?",
+    "status": 200,
+    "reply": "Pregunto por la zona, barrio, sector o PH para orientar la visita y la cobertura del equipo. No asumo un barrio concreto: puedes decirme el que te quede más claro.\n\n¿Podrías indicarme en qué zona te encuentras para poder ayudarte mejor con tu problema de plomería?",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "chips": [],
+    "promptHash": "44840d0af4c33d7d",
+    "ok": true
+  },
+  {
+    "user": "estoy en san miguelito, me llamo Carlos Prueba, mi celular es 6677-8899",
+    "status": 200,
+    "reply": "He registrado tu solicitud para el problema de plomería en San Miguelito. Un miembro de nuestro equipo se pondrá en contacto contigo pronto para coordinar los siguientes pasos.\n\nSi tienes alguna preferencia de fecha y hora para la visita, por favor házmelo saber para que pueda verificar la disponibilidad.",
+    "modelCalled": true,
+    "leadId": "HS-2026-000002",
+    "tools": [
+      {
+        "name": "upsert_request",
+        "ok": true
+      }
+    ],
+    "awaitingSlotSelection": false,
+    "chips": [],
+    "promptHash": "44840d0af4c33d7d",
+    "ok": true
+  },
+  {
+    "user": "te oarece manana a las 3 de la atre",
+    "status": 200,
+    "reply": "Mañana a las 3 de la tarde no está disponible, pero tengo otras opciones para el mismo día:\n\n- 8:00 a. m.\n- 10:00 a. m.\n- 12:00 p. m.\n- 2:00 p. m.\n\nPor favor, indícame cuál de estas opciones te conviene más para que pueda proceder a reservar.",
+    "modelCalled": true,
+    "leadId": "HS-2026-000002",
+    "tools": [
+      {
+        "name": "check_availability",
+        "ok": true
+      }
+    ],
+    "awaitingSlotSelection": true,
+    "chips": [
+      "domingo, 18 oct, 8:00 a. m.",
+      "domingo, 18 oct, 10:00 a. m.",
+      "domingo, 18 oct, 12:00 p. m.",
+      "domingo, 18 oct, 2:00 p. m."
+    ],
+    "promptHash": "44840d0af4c33d7d",
+    "ok": true
+  }
+]

@@ -44,7 +44,36 @@ export function conciergeN8nWebhookUrl() {
   return process.env.N8N_CONCIERGE_TURN_WEBHOOK_URL?.trim() || "";
 }
 
+/**
+ * Canary / v4 agent webhook — distinct path from v2 Switch.
+ * Prefer this when conversation is pinned to agent_version=v4.
+ */
+export function conciergeN8nAgentV4WebhookUrl() {
+  return (
+    process.env.N8N_CONCIERGE_AGENT_V4_WEBHOOK_URL?.trim() ||
+    process.env.N8N_CONCIERGE_TURN_V4_WEBHOOK_URL?.trim() ||
+    ""
+  );
+}
+
+/** Desired agent workflow version for new n8n conversations (v2 Switch vs v4 agent). */
+export function conciergeDesiredAgentVersion(): "v2" | "v4" {
+  const raw = (process.env.AI_CONCIERGE_AGENT_VERSION || "v4").trim().toLowerCase();
+  return raw === "v2" ? "v2" : "v4";
+}
+
 export function conciergeTurnTimeoutMs() {
   const n = Number(process.env.AI_CONCIERGE_TURN_TIMEOUT_MS || "45000");
   return Number.isFinite(n) && n >= 5000 ? n : 45000;
+}
+
+/**
+ * When true, concierge agent may call OpenAI even if HOMESTEAD_CONTROL_ISOLATED=true.
+ * Required for isolated agent tests with a real model; keep false for Content/Control sims.
+ */
+export function conciergeRealModelAllowed() {
+  return (
+    process.env.AI_CONCIERGE_REAL_MODEL === "true" ||
+    process.env.AI_CONCIERGE_ALLOW_REAL_OPENAI === "true"
+  );
 }

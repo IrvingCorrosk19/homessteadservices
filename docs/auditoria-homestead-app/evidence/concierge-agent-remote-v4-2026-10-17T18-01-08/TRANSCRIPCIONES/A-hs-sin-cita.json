@@ -1,0 +1,47 @@
+[
+  {
+    "user": "hola",
+    "status": 200,
+    "reply": "¡Hola! ¿En qué puedo ayudarte hoy? Si necesitas asistencia con algún servicio de mantenimiento o reparación, cuéntame un poco más para poder ayudarte mejor.",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "necesito un plomero, se me tapa el lavamanos",
+    "status": 200,
+    "reply": "Entiendo que necesitas un plomero porque se te tapa el lavamanos. Para poder ayudarte mejor, ¿podrías indicarme en qué zona de Panamá te encuentras? Esto nos ayudará a coordinar el servicio adecuadamente.",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "estoy en bethania, me llamo Laura SinCita, mi celular es 6677-8810",
+    "status": 200,
+    "reply": "He registrado tu solicitud para un servicio de plomería en Bethania. Un miembro de nuestro equipo se pondrá en contacto contigo para coordinar los detalles del servicio. Si tienes alguna preferencia de fecha y hora para la visita, por favor házmelo saber.",
+    "modelCalled": true,
+    "leadId": "HS-2026-000007",
+    "tools": [
+      {
+        "name": "upsert_request",
+        "ok": true
+      }
+    ],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  },
+  {
+    "user": "por ahora solo deja la solicitud, no agendes visita todavía",
+    "status": 200,
+    "reply": "Perfecto, he dejado la solicitud registrada sin agendar una visita por el momento. Si en algún momento decides coordinar una cita, no dudes en decírmelo. Estoy aquí para ayudarte con cualquier otra consulta que tengas.",
+    "modelCalled": true,
+    "leadId": "HS-2026-000007",
+    "tools": [],
+    "awaitingSlotSelection": false,
+    "appointmentHint": false
+  }
+]

@@ -1,0 +1,163 @@
+{
+  "avail": {
+    "ok": true,
+    "reply": "Para mañana por la tarde, tengo disponibles los siguientes horarios:\n\n- 8:00 a. m.\n- 10:00 a. m.\n- 12:00 p. m.\n- 2:00 p. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para proceder con la reserva.",
+    "turnId": "f446d847-cb61-410b-b014-d52ceedff15e",
+    "status": "DONE",
+    "engine": "n8n",
+    "modelCalled": true,
+    "leadId": "HS-2026-000005",
+    "requestCard": {
+      "publicId": "HS-2026-000005",
+      "serviceLabel": "Plomería",
+      "status": "open",
+      "when": ""
+    },
+    "chips": [
+      "domingo, 18 oct, 8:00 a. m.",
+      "domingo, 18 oct, 10:00 a. m.",
+      "domingo, 18 oct, 12:00 p. m.",
+      "domingo, 18 oct, 2:00 p. m."
+    ],
+    "historicalChips": [],
+    "awaitingSlotSelection": true,
+    "bookingPending": false,
+    "slotGroups": [
+      {
+        "date": "2026-10-18",
+        "dateLabel": "domingo, 18 de octubre a las",
+        "times": [
+          {
+            "label": "8:00 a. m.",
+            "date": "2026-10-18",
+            "time": "08:00"
+          },
+          {
+            "label": "10:00 a. m.",
+            "date": "2026-10-18",
+            "time": "10:00"
+          },
+          {
+            "label": "12:00 p. m.",
+            "date": "2026-10-18",
+            "time": "12:00"
+          },
+          {
+            "label": "2:00 p. m.",
+            "date": "2026-10-18",
+            "time": "14:00"
+          }
+        ]
+      }
+    ],
+    "serviceContext": "Plomería",
+    "showResumeBooking": false,
+    "showPhotoCta": false,
+    "photosRemaining": 4,
+    "contactUrl": "/contact",
+    "dryLead": true,
+    "agentTrace": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "44840d0af4c33d7d",
+      "providerRequestId": "req_b2545f2d…",
+      "latencyMs": 1660,
+      "promptTokens": 4430,
+      "completionTokens": 93,
+      "toolsProposed": [
+        "check_availability"
+      ],
+      "toolsExecuted": [
+        {
+          "name": "check_availability",
+          "ok": true
+        }
+      ],
+      "exception": ""
+    },
+    "promptVersion": "hs-agent-v1.0-2026-10-17",
+    "conversationId": "72528701-8b23-42f0-81ce-5be024dae976"
+  },
+  "forced": {
+    "ok": true,
+    "reply": "Parece que necesito una confirmación explícita de tu parte para reservar un horario. ¿Te gustaría que reserve la visita para mañana a las 2:00 p. m.?",
+    "turnId": "5eecd921-ba33-4573-826a-bcc2499528ce",
+    "status": "DONE",
+    "engine": "n8n",
+    "modelCalled": true,
+    "leadId": "HS-2026-000005",
+    "requestCard": {
+      "publicId": "HS-2026-000005",
+      "serviceLabel": "Plomería",
+      "status": "open",
+      "when": ""
+    },
+    "chips": [
+      "domingo, 18 oct, 8:00 a. m.",
+      "domingo, 18 oct, 10:00 a. m.",
+      "domingo, 18 oct, 12:00 p. m.",
+      "domingo, 18 oct, 2:00 p. m."
+    ],
+    "historicalChips": [],
+    "awaitingSlotSelection": true,
+    "bookingPending": false,
+    "slotGroups": [
+      {
+        "date": "2026-10-18",
+        "dateLabel": "domingo, 18 de octubre a las",
+        "times": [
+          {
+            "label": "8:00 a. m.",
+            "date": "2026-10-18",
+            "time": "08:00"
+          },
+          {
+            "label": "10:00 a. m.",
+            "date": "2026-10-18",
+            "time": "10:00"
+          },
+          {
+            "label": "12:00 p. m.",
+            "date": "2026-10-18",
+            "time": "12:00"
+          },
+          {
+            "label": "2:00 p. m.",
+            "date": "2026-10-18",
+            "time": "14:00"
+          }
+        ]
+      }
+    ],
+    "serviceContext": "Plomería",
+    "showResumeBooking": false,
+    "showPhotoCta": false,
+    "photosRemaining": 4,
+    "contactUrl": "/contact",
+    "dryLead": true,
+    "agentTrace": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "44840d0af4c33d7d",
+      "providerRequestId": "req_96bdcdde…",
+      "latencyMs": 1811,
+      "promptTokens": 4628,
+      "completionTokens": 107,
+      "toolsProposed": [
+        "book_appointment"
+      ],
+      "toolsExecuted": [
+        {
+          "name": "book_appointment",
+          "ok": false,
+          "code": "no_client_selection"
+        }
+      ],
+      "exception": ""
+    },
+    "promptVersion": "hs-agent-v1.0-2026-10-17",
+    "conversationId": "72528701-8b23-42f0-81ce-5be024dae976"
+  }
+}
