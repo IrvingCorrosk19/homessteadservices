@@ -36,8 +36,12 @@
 - `EVIDENCIA/remote-journey-RESULTS.json`
 - `TRANSCRIPCIONES/remote-journey-r1.json`
 - `docs/auditoria-homestead-app/evidence/concierge-*` (corridas timestamped)
+- `docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/` (widget remoto 12 pasos)
+- `docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote-2026-10-17.zip` (sanitizado)
+- `MATRIZ-BROWSER-REMOTE-E2E.md` / `RUNBOOK-BROWSER-REMOTE-LOCAL.md`
 
 ## No incluido / no desplegado
 
 - Activación en n8n compartido del VPS
 - Secretos / API keys
+- FCM real / recepción física (pendiente explícito)

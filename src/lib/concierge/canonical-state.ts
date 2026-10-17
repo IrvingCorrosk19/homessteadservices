@@ -167,7 +167,7 @@ export function clearSlotSelection(state: ConversationState): ConversationState 
 }
 
 export function hasRescheduleSignal(text: string): boolean {
-  return /\b(reprogram|cambiar (la )?cita|mover (la )?cita|otro horario|otra hora|mejor el|mejor a las|prefiero otro)\b/i.test(
+  return /\b(reprogram\w*|cambiar (la )?cita|mover (la )?cita|otro horario|otra hora|mejor el|mejor a las|prefiero otro)\b/i.test(
     text,
   );
 }

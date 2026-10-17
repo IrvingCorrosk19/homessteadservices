@@ -222,9 +222,41 @@ export function clientSelectedOfferedSlot(
   const selectedFact = state.facts?.selectedSlot || "";
   if (selectedFact === `${date}T${time}`) return { ok: true };
 
-  // Explicit time mention
-  if (t.includes(hmFull) || t.includes(hm) || new RegExp(`\\b${Number(time.slice(0, 2))}\\b`).test(t)) {
-    if (/\b(esa|este|la\s+de|me\s+sirve|quiero|reserv|agend|ok|si|dale)\b/.test(t) || t.length <= 24) {
+  // Chip / spoken 12h labels ("2:00 p. m.") must match internal HH:MM (14:00).
+  const clock12 = t.match(/(\d{1,2}):(\d{2})\s*([ap])\.?\s*m\.?/);
+  if (clock12) {
+    const hour12 = Number(clock12[1]);
+    const mm = clock12[2].padStart(2, "0");
+    const isPm = clock12[3] === "p";
+    let h24 = hour12 % 12;
+    if (isPm) h24 += 12;
+    if (!isPm && hour12 === 12) h24 = 0;
+    const want = `${String(h24).padStart(2, "0")}:${mm}`;
+    if (want === time || want === hmFull) {
+      if (/\b(esa|este|la\s+de|me\s+sirve|quiero|reserv|agend|ok|si|dale)\b/.test(t) || t.length <= 28) {
+        return { ok: true };
+      }
+    }
+  }
+  const labelFold = fold(String(match.label || ""));
+  if (labelFold && t.includes(labelFold.replace(/\s+/g, " ")) && /\b(esa|este|la\s+de|me\s+sirve|quiero|reserv|agend|ok|si|dale)\b/.test(t)) {
+    return { ok: true };
+  }
+
+  const hourNum = Number(time.slice(0, 2));
+  const hour12 = hourNum % 12 || 12;
+  const spokenHour =
+    new RegExp(`\\b${hourNum}\\b`).test(t) ||
+    new RegExp(`\\b${hour12}\\b`).test(t) ||
+    new RegExp(`\\b(a\\s+las|las)\\s+${hour12}\\b`).test(t) ||
+    new RegExp(`\\b${hour12}\\s+de\\s+la\\s+(manana|tarde|noche)\\b`).test(t);
+
+  // Explicit time mention (24h, 12h spoken, or bare hour)
+  if (t.includes(hmFull) || t.includes(hm) || spokenHour) {
+    if (
+      /\b(esa|este|la\s+de|me\s+sirve|quiero|reserv|agend|reprogram|cambiar|necesito|ok|si|dale)\b/.test(t) ||
+      t.length <= 24
+    ) {
       return { ok: true };
     }
   }

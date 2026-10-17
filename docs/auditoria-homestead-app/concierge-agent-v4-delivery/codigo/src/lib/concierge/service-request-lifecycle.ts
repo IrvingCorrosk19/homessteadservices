@@ -327,27 +327,34 @@ export async function ensureActiveServiceRequest(input: {
 
   const existing = state.activeLeadId || authoritative || "";
   const remainderService = userText ? serviceAfterNewRequestOperator(userText) : "";
+  const pendingSecondService = String(state.facts?.pendingSecondService || "").trim();
+  const targetNewService = remainderService || pendingSecondService || "";
 
   // Never create a new HS while an active appointment exists for this conversation.
-  if (!existing && hasActiveBookedAppointment(state) && !remainderService) {
+  if (!existing && hasActiveBookedAppointment(state) && !targetNewService) {
     state = rehydrateRequestFromAppointment(state);
   }
 
   let finalExisting = state.activeLeadId || resolveAuthoritativeRequestId(state, input.conversationLeadId || "");
-  if (remainderService && finalExisting && !finalExisting.startsWith("DRY-")) {
+  if (targetNewService && finalExisting && !finalExisting.startsWith("DRY-")) {
     const existingRow = getRequestByPublicId(finalExisting);
-    if (existingRow && existingRow.service !== remainderService) {
+    if (existingRow && existingRow.service !== targetNewService) {
       finalExisting = "";
     }
   }
 
   if (finalExisting && !finalExisting.startsWith("DRY-")) {
+    const existingRow = getRequestByPublicId(finalExisting);
+    // Never overwrite an open HS with a divergent second-trade payload.
+    if (existingRow && targetNewService && existingRow.service !== targetNewService) {
+      return { publicId: finalExisting, created: false, updated: false, announce: false };
+    }
     syncServiceRequestFromState(finalExisting, state, input.summary, input.conversationId);
     copyConciergePhotosToRequest(input.conversationId, finalExisting);
     return { publicId: finalExisting, created: false, updated: true, announce: false };
   }
 
-  if (hasActiveBookedAppointment(state) && !remainderService) {
+  if (hasActiveBookedAppointment(state) && !targetNewService) {
     const fromAppt = resolveAuthoritativeRequestId(state, input.conversationLeadId || "");
     if (fromAppt) {
       syncServiceRequestFromState(fromAppt, state, input.summary, input.conversationId);
@@ -359,6 +366,16 @@ export async function ensureActiveServiceRequest(input: {
 
   if (!input.authorization) return null;
   if (!input.authorization.allowed) return null;
+
+  // New folio for an explicit second trade must use that trade, not the parked request's service.
+  if (targetNewService) {
+    state = {
+      ...state,
+      primaryService: targetNewService,
+      service: targetNewService,
+      activeLeadId: "",
+    };
+  }
 
   const created = await createEarlyRequest({ ...input, state });
   return { publicId: created, created: true, updated: false, announce: true };

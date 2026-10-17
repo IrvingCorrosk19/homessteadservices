@@ -34,6 +34,7 @@ import {
 } from "@/lib/concierge/business-tools";
 import { bumpConversationStateVersion, claimTurn, getTurn, updateTurn } from "@/lib/concierge/turn-store";
 import type { ToolResultEnvelope, TurnReplyPayload } from "@/lib/concierge/turn-protocol";
+import { clientDeniesCancellation } from "@/lib/concierge/operation-auth";
 import { logError, logInfo } from "@/lib/log";
 import { CONCIERGE_BUILD_MARKER } from "@/lib/concierge-knowledge";
 
@@ -785,6 +786,28 @@ export async function runConciergeAgentTurn(input: {
   }
 
   const convEnd = getConversation(conversationId);
+  // Mixed "sí pero no canceles": never invent a cancel; clear pending and tell the truth.
+  if (convEnd && clientDeniesCancellation(userText)) {
+    const facts = { ...(convEnd.state.facts || {}) };
+    if (facts.pendingCancelAuth || facts.pendingConfirmation) {
+      delete facts.pendingCancelAuth;
+      facts.pendingConfirmation = "";
+      touchConversation(conversationId, { state: { ...convEnd.state, facts } });
+    }
+    finalText = "Entendido, no cancelo nada. Tu solicitud y la cita siguen activas.";
+  }
+  const cancelToolOk = trace.toolsExecuted.some(
+    (t) => (t.name === "confirm_cancel" || t.name === "cancel") && t.ok,
+  );
+  if (
+    /\b(cita|solicitud|visita)\s+(ha\s+sido\s+)?cancelad/i.test(finalText) &&
+    !cancelToolOk
+  ) {
+    const stillOpen = Boolean(getConversation(conversationId)?.state.appointmentId);
+    finalText = stillOpen
+      ? "No cancelé nada: la cita sigue activa. Si quieres cancelarla de verdad, escribe claramente que confirmas la cancelación."
+      : finalText;
+  }
   if (
     /\b(visita|cita)\s+(qued[oó]|confirmad|reservad)/i.test(finalText) &&
     !convEnd?.state.appointmentId

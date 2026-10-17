@@ -194,6 +194,7 @@ export function toolSaveFacts(
 ): ToolResultEnvelope {
   const conv = getConversation(conversationId);
   if (!conv) return fail("save_facts", "not_found", "Conversación no encontrada");
+  const priorService = conv.state.primaryService || conv.state.service || "";
   let state = { ...conv.state, facts: { ...(conv.state.facts || {}) } };
   if (patch.name?.trim()) state.name = patch.name.trim();
   if (patch.location?.trim()) state.location = patch.location.trim();
@@ -214,8 +215,22 @@ export function toolSaveFacts(
       return fail("save_facts", "invalid_phone", "Teléfono no válido");
     }
   }
-  // Propagate phone correction to active HS when present
-  if (state.activeLeadId && !state.activeLeadId.startsWith("DRY-")) {
+  const patchService = (patch.primaryService || patch.service || "").trim();
+  const problemService = patch.problem?.trim() ? detectServices(patch.problem)[0] || "" : "";
+  const secondServicePending =
+    state.facts?.pendingConfirmation === "SECOND_SERVICE_CHOICE" ||
+    Boolean(String(state.facts?.pendingSecondService || "").trim());
+  const tradeDiverges =
+    Boolean(priorService) &&
+    ((patchService && patchService !== priorService) ||
+      (problemService && problemService !== priorService));
+  // Never overwrite the active HS trade/problem while a second-service flow is open.
+  if (
+    state.activeLeadId &&
+    !state.activeLeadId.startsWith("DRY-") &&
+    !secondServicePending &&
+    !tradeDiverges
+  ) {
     syncServiceRequestFromState(state.activeLeadId, state, state.problem || "", conversationId);
   }
   touchConversation(conversationId, { state });
@@ -239,6 +254,10 @@ export async function toolUpsertRequest(
   let state = conv.state;
   const incomingSvc = detectServices(userText)[0] || "";
   const currentSvc = state.primaryService || state.service || "";
+  const pendingSecond =
+    state.facts?.pendingConfirmation === "SECOND_SERVICE_CHOICE"
+      ? String(state.facts?.pendingSecondService || incomingSvc || "").trim()
+      : "";
   if (
     state.activeLeadId &&
     incomingSvc &&
@@ -251,6 +270,27 @@ export async function toolUpsertRequest(
       "second_service_requires_choice",
       "Hay una solicitud activa; confirma si continúas con ella o abres otra antes de cambiar el servicio",
     );
+  }
+  // Confirmed second service: park the first HS and create a new folio for the new trade.
+  if (pendingSecond && state.activeLeadId) {
+    const parkedId = state.activeLeadId;
+    const parkedService = currentSvc;
+    state = {
+      ...state,
+      primaryService: pendingSecond,
+      service: pendingSecond,
+      activeLeadId: "",
+      appointmentId: "",
+      facts: {
+        ...(state.facts || {}),
+        parkedRequestId: parkedId,
+        parkedService,
+        pendingSecondService: pendingSecond,
+        pendingConfirmation: "",
+        lastActiveRequestId: parkedId,
+      },
+    };
+    touchConversation(conversationId, { state });
   }
   const resolved = resolveTurnIntent(userText, state);
   const plan = buildTurnActionPlan(resolved, state);
@@ -270,13 +310,14 @@ export async function toolUpsertRequest(
       state.contactStatus === "VALID" &&
       Boolean(state.location?.trim()) &&
       (hasService || hasProblem);
-    if (!ready || state.activeLeadId) {
+    const openingSecond = Boolean(pendingSecond) && !state.activeLeadId;
+    if (!ready || (state.activeLeadId && !openingSecond)) {
       return fail("upsert_request", auth.reason || "not_authorized", "No autorizado a crear solicitud en este turno");
     }
     authorization = {
       allowed: true,
       action: "CREATE_REQUEST",
-      reason: "tool_ready_create",
+      reason: openingSecond ? "tool_second_service_create" : "tool_ready_create",
       plan: auth.plan,
       resolved: auth.resolved,
     };
@@ -293,6 +334,18 @@ export async function toolUpsertRequest(
     });
     if (!ensured) return fail("upsert_request", "not_created", "No se pudo persistir la solicitud");
     state = markActiveRequest(state, ensured.publicId);
+    if (pendingSecond) {
+      state = {
+        ...state,
+        primaryService: pendingSecond,
+        service: pendingSecond,
+        facts: {
+          ...(state.facts || {}),
+          pendingSecondService: "",
+          pendingConfirmation: "",
+        },
+      };
+    }
     touchConversation(conversationId, { state, leadPublicId: ensured.publicId });
     bumpConversationStateVersion(conversationId);
     const card = buildRequestCard(state, ensured.publicId);
@@ -304,6 +357,7 @@ export async function toolUpsertRequest(
         updated: ensured.updated,
         announce: ensured.announce,
         requestCard: card,
+        parkedRequestId: state.facts?.parkedRequestId || "",
       },
       { persistedIds: { requestId: ensured.publicId }, idempotentReplay: !ensured.created },
     );
@@ -413,6 +467,18 @@ export async function toolBookAppointment(
       retainedLeadId: getConversation(conversationId)?.state.activeLeadId || "",
     });
   }
+  // Booking consumes the offer — stale chips must not gate a later reschedule.
+  const booked = getConversation(conversationId);
+  if (booked) {
+    touchConversation(conversationId, {
+      state: {
+        ...booked.state,
+        offeredSlots: [],
+        awaitingSlotSelection: false,
+        lastAvailabilityAt: "",
+      },
+    });
+  }
   bumpConversationStateVersion(conversationId);
   return ok(
     "book_appointment",
@@ -445,7 +511,8 @@ export async function toolReschedule(
   }
   if (conv.state.offeredSlots?.length) {
     const selection = clientSelectedOfferedSlot(conv.state, args.date, args.time, userText);
-    if (!selection.ok) {
+    // Explicit reprogram + target time is enough; do not require chip phrasing on a leftover offer.
+    if (!selection.ok && !(hasRescheduleSignal(userText) && Boolean(args.date && args.time))) {
       return fail("reschedule", selection.code, selection.message);
     }
   }
