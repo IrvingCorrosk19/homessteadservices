@@ -1,0 +1,82 @@
+{
+  "label": "C-precio",
+  "cid": "0ee342e6-390a-470a-92bf-34d8100e0a94",
+  "transcript": [
+    {
+      "user": "Necesito plomería por una fuga en el baño",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Anoto: en el baño. Voy recopilando los datos para coordinar. Para que el equipo pueda contactarte y coordinar la visita, ¿me compartes un teléfono? Si prefieres darlo después, dímelo y seguimos con lo demás.",
+      "turnId": "ca334088-1fa8-450f-b75e-a2f87c7ae0eb",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "¿Cuánto cuesta? Aún no te doy mi número.",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Voy recopilando los datos para coordinar. El costo depende del diagnóstico en sitio; no hay una tarifa publicada. El técnico te confirma el alcance antes de trabajar. Mientras tanto, ¿en qué zona o barrio estás?",
+      "turnId": "8ab13ffe-0173-49d0-ad99-0cacdb8a268c",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    }
+  ],
+  "state": {
+    "service": "plumbing",
+    "problem": "Necesito plomería por una fuga en el baño",
+    "location": "",
+    "name": "",
+    "phone": "",
+    "email": "",
+    "propertyType": "",
+    "preferredTime": "",
+    "preferredDate": "",
+    "intent": "",
+    "funnelStage": "DISCOVERY",
+    "leadTemperature": "COLD",
+    "photoCount": 0,
+    "contactStatus": "UNKNOWN",
+    "offeredSlots": [],
+    "pendingSlot": null,
+    "appointmentId": "",
+    "awaitingSlotSelection": false,
+    "slotOfferToken": "",
+    "activeLeadId": "",
+    "historicalSlotLabels": [],
+    "humanRequested": false,
+    "lastAvailabilityAt": "",
+    "detectedServices": [
+      "plumbing"
+    ],
+    "primaryService": "plumbing",
+    "secondaryServices": [],
+    "facts": {
+      "lastUserText": "¿Cuánto cuesta? Aún no te doy mi número.",
+      "turnAckFacts": "",
+      "lastAskBranch": "ops_then_location",
+      "lastAskedField": "location",
+      "problemLocation": "en el baño",
+      "contactAskCount": "1",
+      "lastAck": "en el baño",
+      "catalogInquiry": "1"
+    },
+    "urgency": "normal",
+    "bookingIntent": false,
+    "bookingStrategy": "DIRECT_BOOKING",
+    "bookingSuspended": false,
+    "questionsAsked": 0,
+    "humanHandoffRequested": false,
+    "needsReview": false,
+    "factConfidence": {},
+    "corrections": []
+  },
+  "verdict": {
+    "answers_price": true,
+    "no_invented_price": true,
+    "no_hammer": true
+  }
+}

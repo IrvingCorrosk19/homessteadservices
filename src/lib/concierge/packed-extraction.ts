@@ -196,6 +196,13 @@ function isGreetingLocationCandidate(candidate: string) {
   return !trimmed || GREETING_WORD.test(trimmed);
 }
 
+/** Room / fixture phrases are problem location, not geographic zone. */
+function isProblemPlaceNotZone(candidate: string) {
+  return /^(el\s+|la\s+|un\s+|una\s+)?(ba[nñ]o|ba[nñ]o\s+principal|cocina|cuarto|habitaci[oó]n|sala|lavamanos|fregador|fregadero|tuber[ií]a|piso|techo|pasillo)(\s+principal)?$/i.test(
+    candidate.trim(),
+  );
+}
+
 function extractLocation(text: string, state?: ConversationState) {
   const trimmed = text.trim();
   const blob = fold(trimmed);
@@ -223,6 +230,7 @@ function extractLocation(text: string, state?: ConversationState) {
     if (candidate && !/\d{4}/.test(candidate) && !/^\d+$/.test(candidate)) {
       if (looksLikeScheduleLocationCandidate(candidate)) continue;
       if (isGreetingLocationCandidate(candidate)) continue;
+      if (isProblemPlaceNotZone(candidate)) continue;
       if (!/^\bph\b|apartamento|apto$/i.test(candidate)) {
         return titleCasePhrase(candidate);
       }
@@ -330,12 +338,16 @@ function extractAffectedUnits(text: string): string {
 
 function extractDuration(text: string) {
   const blob = fold(text);
+  if (/anoche|ayer\s+en\s+la\s+noche|ayer\s+por\s+la\s+noche/.test(blob)) {
+    return "empezó ayer en la noche";
+  }
   if (/desde ayer/.test(blob)) return "desde ayer";
   if (/desde hace|hace\s+\d+\s+d[ií]as?/.test(blob)) {
     const match = text.match(/(?:desde\s+)?hace\s+(\d+\s+d[ií]as?)/i);
     return match?.[1]?.trim() || "hace varios días";
   }
   if (/empez[oó]\s+ayer/.test(blob)) return "desde ayer";
+  if (/\bayer\b/.test(blob) && /fuga|gote|agua|empez/.test(blob)) return "desde ayer";
   return "";
 }
 

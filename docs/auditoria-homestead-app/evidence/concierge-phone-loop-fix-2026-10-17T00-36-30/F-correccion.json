@@ -1,0 +1,85 @@
+{
+  "label": "F-correccion",
+  "cid": "b45fc552-a813-42ad-8fc2-ca25a16ff923",
+  "transcript": [
+    {
+      "user": "Fuga en baño, me llamo Luis Prueba, tel 61110000, en Bethania",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Voy recopilando los datos para coordinar. ¿En qué zona o barrio estás?",
+      "turnId": "3d90e91e-0621-4c8f-aa6a-51850522a093",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "perdón el correcto es 62220000 y estoy en Costa del Este",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Quedó registrada HS-2026-000051 de plomería. Seguimos con lo que haga falta. ¿Quieres que preparemos la solicitud con lo que ya tengo, o prefieres indicar un horario de visita?",
+      "turnId": "8d90925f-3b2a-4127-82b4-61823e548b0f",
+      "status": "DONE",
+      "leadId": "HS-2026-000051",
+      "engine": "n8n",
+      "error": ""
+    }
+  ],
+  "state": {
+    "service": "plumbing",
+    "problem": "Fuga en baño, me llamo Luis Prueba, tel 61110000, en Bethania",
+    "location": "Costa del Este",
+    "name": "Luis Prueba",
+    "phone": "+50762220000",
+    "email": "",
+    "propertyType": "",
+    "preferredTime": "",
+    "preferredDate": "",
+    "intent": "",
+    "funnelStage": "DISCOVERY",
+    "leadTemperature": "COLD",
+    "photoCount": 0,
+    "contactStatus": "VALID",
+    "offeredSlots": [],
+    "pendingSlot": null,
+    "appointmentId": "",
+    "awaitingSlotSelection": false,
+    "slotOfferToken": "",
+    "activeLeadId": "HS-2026-000051",
+    "historicalSlotLabels": [],
+    "humanRequested": false,
+    "lastAvailabilityAt": "",
+    "detectedServices": [
+      "plumbing"
+    ],
+    "primaryService": "plumbing",
+    "secondaryServices": [],
+    "facts": {
+      "lastUserText": "perdón el correcto es 62220000 y estoy en Costa del Este",
+      "turnAckFacts": "",
+      "lastAskBranch": "advance_or_slot",
+      "lastAskedField": "none",
+      "location": "Costa del Este",
+      "activeRequestCleared": "",
+      "lastActiveRequestId": "HS-2026-000051",
+      "lastAck": "zona Costa del Este"
+    },
+    "urgency": "normal",
+    "bookingIntent": false,
+    "bookingStrategy": "DIRECT_BOOKING",
+    "bookingSuspended": false,
+    "questionsAsked": 0,
+    "humanHandoffRequested": false,
+    "needsReview": false,
+    "factConfidence": {
+      "name": "EXPLICIT",
+      "phone": "EXPLICIT",
+      "location": "EXPLICIT"
+    },
+    "corrections": []
+  },
+  "verdict": {
+    "phone_corrected": true,
+    "location_corrected": true
+  }
+}

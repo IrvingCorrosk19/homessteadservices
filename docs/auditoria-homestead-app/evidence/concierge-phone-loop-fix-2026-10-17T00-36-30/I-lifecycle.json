@@ -1,0 +1,163 @@
+{
+  "label": "I-lifecycle",
+  "cid": "9722c7cb-9495-4dd2-bb38-d125937d3d0d",
+  "transcript": [
+    {
+      "user": "Soy Rita Prueba, 65556677, en El Cangrejo, fuga plomería lavamanos desde ayer",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Quedó registrada HS-2026-000054 de plomería. Seguimos con lo que haga falta. Anoto que empezó ayer y debajo del lavamanos. ¿Quieres que preparemos la solicitud con lo que ya tengo, o prefieres indicar un horario de visita?",
+      "turnId": "05a83ed1-b71e-4a10-94d5-ba88a40f6d1e",
+      "status": "DONE",
+      "leadId": "HS-2026-000054",
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "quiero ver horarios",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Estos horarios están libres ahora (se revalidan al reservar):\n1) sábado, 17 oct, 10:00 a. m.\n2) sábado, 17 oct, 12:00 p. m.\n3) sábado, 17 oct, 2:00 p. m.\n4) sábado, 17 oct, 4:00 p. m.\n¿Cuál te queda mejor?",
+      "turnId": "012eb3b8-88c8-4413-958a-552b7cc19777",
+      "status": "DONE",
+      "leadId": "HS-2026-000054",
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "me sirve el primero",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "¿Quieres que preparemos la solicitud con lo que ya tengo, o prefieres indicar un horario de visita?",
+      "turnId": "33faddfd-f3ac-4b05-89e5-45b65874cf76",
+      "status": "DONE",
+      "leadId": "HS-2026-000054",
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "necesito reprogramar la cita",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Estos horarios están libres ahora (se revalidan al reservar):\n1) sábado, 17 oct, 10:00 a. m.\n2) sábado, 17 oct, 12:00 p. m.\n3) sábado, 17 oct, 2:00 p. m.\n4) sábado, 17 oct, 4:00 p. m.\n¿Cuál te queda mejor?",
+      "turnId": "38cb25e7-c6f0-4910-9a79-ddbcd6ff58d5",
+      "status": "DONE",
+      "leadId": "HS-2026-000054",
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "cancelar la cita por favor",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "¿Confirmas que cancelo la solicitud completa? Responde sí para confirmar.",
+      "turnId": "190df7f0-7d7d-4d7a-9ba9-484eb39b7c4b",
+      "status": "DONE",
+      "leadId": "HS-2026-000054",
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "sí, confirma la cancelación",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "¿Confirmas que cancelo la solicitud completa? Responde sí para confirmar.",
+      "turnId": "4bcbd5a2-4803-4f59-afa4-54bbed1bc56c",
+      "status": "DONE",
+      "leadId": "HS-2026-000054",
+      "engine": "n8n",
+      "error": ""
+    }
+  ],
+  "state": {
+    "service": "plumbing",
+    "problem": "Soy Rita Prueba, 65556677, en El Cangrejo, fuga plomería lavamanos desde ayer",
+    "location": "El Cangrejo",
+    "name": "Rita Prueba",
+    "phone": "+50765556677",
+    "email": "",
+    "propertyType": "",
+    "preferredTime": "",
+    "preferredDate": "",
+    "intent": "",
+    "funnelStage": "DISCOVERY",
+    "leadTemperature": "COLD",
+    "photoCount": 0,
+    "contactStatus": "VALID",
+    "offeredSlots": [
+      {
+        "date": "2026-10-17",
+        "time": "10:00",
+        "label": "sábado, 17 oct, 10:00 a. m.",
+        "slotId": "2026-10-17T10:00"
+      },
+      {
+        "date": "2026-10-17",
+        "time": "12:00",
+        "label": "sábado, 17 oct, 12:00 p. m.",
+        "slotId": "2026-10-17T12:00"
+      },
+      {
+        "date": "2026-10-17",
+        "time": "14:00",
+        "label": "sábado, 17 oct, 2:00 p. m.",
+        "slotId": "2026-10-17T14:00"
+      },
+      {
+        "date": "2026-10-17",
+        "time": "16:00",
+        "label": "sábado, 17 oct, 4:00 p. m.",
+        "slotId": "2026-10-17T16:00"
+      }
+    ],
+    "pendingSlot": null,
+    "appointmentId": "",
+    "awaitingSlotSelection": true,
+    "slotOfferToken": "",
+    "activeLeadId": "HS-2026-000054",
+    "historicalSlotLabels": [],
+    "humanRequested": false,
+    "lastAvailabilityAt": "2026-10-17T00:36:34.247Z",
+    "detectedServices": [
+      "plumbing"
+    ],
+    "primaryService": "plumbing",
+    "secondaryServices": [],
+    "facts": {
+      "location": "El Cangrejo",
+      "duration": "desde ayer",
+      "activeLeak": "reportada",
+      "lastUserText": "sí, confirma la cancelación",
+      "turnAckFacts": "",
+      "problemLocation": "debajo del lavamanos",
+      "activeRequestCleared": "",
+      "lastActiveRequestId": "HS-2026-000054",
+      "lastAskBranch": "advance_or_slot",
+      "lastAskedField": "none",
+      "lastAck": "que empezó ayer|debajo del lavamanos|zona El Cangrejo",
+      "pendingConfirmation": "CANCEL_REQUEST"
+    },
+    "urgency": "normal",
+    "bookingIntent": true,
+    "bookingStrategy": "DIRECT_BOOKING",
+    "bookingSuspended": false,
+    "questionsAsked": 0,
+    "humanHandoffRequested": false,
+    "needsReview": false,
+    "factConfidence": {
+      "location": "EXPLICIT",
+      "name": "EXPLICIT",
+      "phone": "EXPLICIT",
+      "duration": "EXPLICIT",
+      "activeLeak": "HIGH_CONFIDENCE"
+    },
+    "corrections": []
+  },
+  "verdict": {
+    "created": true,
+    "offered_slots": true,
+    "no_fake_without_persist": true,
+    "cancel_path": true,
+    "all_done": true
+  }
+}

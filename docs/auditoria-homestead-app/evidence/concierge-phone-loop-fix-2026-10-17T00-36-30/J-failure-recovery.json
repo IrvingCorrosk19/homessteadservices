@@ -1,0 +1,38 @@
+{
+  "label": "J-failure-recovery",
+  "transcript": [
+    {
+      "user": "hola tengo una fuga de plomería",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Voy recopilando los datos para coordinar. Para que el equipo pueda contactarte y coordinar la visita, ¿me compartes un teléfono? Si prefieres darlo después, dímelo y seguimos con lo demás.",
+      "turnId": "4e3ecbe4-bb9d-4b88-a764-33dd9c1b487a",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "(tool auth fail probe)",
+      "reply": "{\"ok\":false,\"code\":\"unauthorized\"}",
+      "statusHttp": 401
+    },
+    {
+      "user": "sigue siendo una fuga debajo del lavamanos",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Anoto: debajo del lavamanos. Voy recopilando los datos para coordinar. ¿En qué zona o barrio estás? Con eso el equipo puede orientarte mejor.",
+      "turnId": "980f224e-9951-453e-90f6-0a5285c17699",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    }
+  ],
+  "verdict": {
+    "healthy_turn": true,
+    "unauthorized_tool": true,
+    "recovers": true,
+    "no_hammer": true
+  }
+}

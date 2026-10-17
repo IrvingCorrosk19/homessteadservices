@@ -24,7 +24,7 @@ import { applyPackedExtraction } from "@/lib/concierge/packed-extraction";
 import { classifyActionableServiceIntent } from "@/lib/concierge/actionable-intent";
 import { isBusinessContactQuestion, formatBusinessContactReply, getBusinessContactChannels } from "@/lib/concierge/business-contact";
 import { checkAvailability } from "@/lib/concierge-availability";
-import { executeConciergeTool } from "@/lib/concierge-tools";
+import { executeConciergeTool, type ToolContext } from "@/lib/concierge-tools";
 import { cancelServiceRequest } from "@/lib/service-request-cancellation";
 import { getHomesteadDb, getRequestByPublicId } from "@/lib/service-requests";
 import { bumpConversationStateVersion, getTurn, updateTurn, shouldAcceptTurnResult } from "@/lib/concierge/turn-store";
@@ -33,6 +33,13 @@ import { detectLockoutIntent } from "@/lib/service-requirements";
 import { detectDigitalLockPurchaseIntent } from "@/lib/concierge/digital-lock-intent";
 import { buildSessionSnapshot } from "@/lib/concierge-transaction";
 import { getPlaybook } from "@/lib/concierge/service-playbooks";
+import {
+  composeConversationalAsk,
+  conversationalAskStatePatch,
+  detectPhoneDeferral,
+  buildStructuredContext,
+  detectNewFactsForAck,
+} from "@/lib/concierge/compose-conversational-ask";
 
 export function verifyInternalAuth(headerValue: string | null | undefined): boolean {
   const expected = conciergeInternalSecret();
@@ -46,6 +53,22 @@ export function verifyInternalAuth(headerValue: string | null | undefined): bool
   } catch {
     return false;
   }
+}
+
+function toolContext(
+  conversationId: string,
+  state: ConversationState,
+  leadId: string,
+): ToolContext {
+  return {
+    conversationId,
+    state,
+    leadId,
+    summary: "",
+    utm: {},
+    bookedThisTurn: false,
+    lastSlots: [],
+  };
 }
 
 function fail(
@@ -90,6 +113,10 @@ export function toolGetContext(conversationId: string): ToolResultEnvelope {
 export function toolInterpret(conversationId: string, text: string): ToolResultEnvelope {
   const conv = getConversation(conversationId);
   if (!conv) return fail("interpret", "not_found", "Conversación no encontrada");
+  const priorState: ConversationState = {
+    ...conv.state,
+    facts: { ...(conv.state.facts || {}) },
+  };
   const priorService = conv.state.primaryService || conv.state.service || "";
   const priorLead = conv.state.activeLeadId || "";
   let state = applyPackedExtraction(conv.state, text);
@@ -103,6 +130,17 @@ export function toolInterpret(conversationId: string, text: string): ToolResultE
   if (state.contactStatus !== "VALID") missing.push("phone");
   if (!state.location?.trim()) missing.push("location");
   if (!(state.primaryService || state.service || services[0])) missing.push("service");
+  const turnAck = detectNewFactsForAck(priorState, state, text);
+  const facts = {
+    ...(state.facts || {}),
+    lastUserText: text.slice(0, 500),
+    turnAckFacts: turnAck.join("|").slice(0, 240),
+  };
+  if (detectPhoneDeferral(text)) facts.contactDeferred = "1";
+  if (/\blavamanos|fregador|fregad/i.test(text)) {
+    facts.problemLocation = /debajo|bajo/i.test(text) ? "debajo del lavamanos" : "lavamanos";
+  }
+  state = { ...state, facts };
   const structured: StructuredIntent = {
     primaryIntent: intent.primaryIntent,
     createServiceRequest: intent.createServiceRequest || detectLockoutIntent(text),
@@ -125,7 +163,12 @@ export function toolInterpret(conversationId: string, text: string): ToolResultE
     confidence: intent.createServiceRequest ? "high" : intent.informationalOnly ? "medium" : "low",
   };
   touchConversation(conversationId, { state });
-  return ok("interpret", { intent: structured as unknown as Record<string, unknown> });
+  const ctx = buildStructuredContext(state, text);
+  return ok("interpret", {
+    intent: structured as unknown as Record<string, unknown>,
+    context: ctx as unknown as Record<string, unknown>,
+    modelCalled: false,
+  });
 }
 
 export function toolSaveFacts(
@@ -314,7 +357,7 @@ export async function toolBookAppointment(
       conversation_id: conversationId,
       idempotency_key: args.idempotencyKey || `book:${conversationId}:${args.date}:${args.time}`,
     },
-    { conversationId, state: conv.state, leadId: conv.state.activeLeadId || conv.leadPublicId || "" },
+    toolContext(conversationId, conv.state, conv.state.activeLeadId || conv.leadPublicId || ""),
   );
   touchConversation(conversationId, { state: toolResult.state, leadPublicId: toolResult.leadId || "" });
   const parsed = (toolResult.result || {}) as Record<string, unknown>;
@@ -356,7 +399,7 @@ export async function toolReschedule(
   const toolResult = await executeConciergeTool(
     "reschedule_appointment",
     { date: args.date, time: args.time, conversation_id: conversationId, customerConfirmed: true },
-    { conversationId, state: conv.state, leadId: conv.state.activeLeadId || "" },
+    toolContext(conversationId, conv.state, conv.state.activeLeadId || ""),
   );
   const parsed = (toolResult.result || {}) as Record<string, unknown>;
   if (parsed.ok === false) {
@@ -403,7 +446,7 @@ export async function toolCancel(
     const toolResult = await executeConciergeTool(
       "cancel_appointment",
       { conversation_id: conversationId, confirm: true },
-      { conversationId, state: conv.state, leadId: conv.state.activeLeadId || "" },
+      toolContext(conversationId, conv.state, conv.state.activeLeadId || ""),
     );
     touchConversation(conversationId, { state: toolResult.state });
     bumpConversationStateVersion(conversationId);
@@ -508,6 +551,10 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
     incomingService !== priorService &&
     conv.state.facts?.pendingConfirmation !== "SECOND_SERVICE_CHOICE";
 
+  const priorState: ConversationState = {
+    ...conv.state,
+    facts: { ...(conv.state.facts || {}) },
+  };
   let state = applyPackedExtraction(conv.state, text);
   if (secondService) {
     // Keep the first request's service while we ask how to continue.
@@ -521,6 +568,7 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
       },
     };
   }
+  const turnAck = detectNewFactsForAck(priorState, state, text);
   touchConversation(conversationId, { state });
   const intent = classifyActionableServiceIntent(text, state);
   const pending = state.facts?.pendingConfirmation || "";
@@ -631,7 +679,12 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
   else if (pending === "CANCEL_ALL" && affirms) nextAction = "CANCEL_ALL_CONFIRM";
   else if (pending && affirms) nextAction = "CANCEL_CONFIRM";
   else if (cancelAll) nextAction = "CANCEL_ALL_ASK";
-  else if (intent.cancelRequest || intent.cancelAppointmentOnly || /\bcancel/i.test(text)) nextAction = "CANCEL_ASK";
+  else if (
+    (/\b(cancel|cancelar|anular)\b/i.test(text) && /\b(solicitud|pedido|todo)\b/i.test(text)) ||
+    (/\b(cancel|cancelar)\b/i.test(text) && /\b(cita|visita|horario)\b/i.test(text)) ||
+    /\bcancel/i.test(text)
+  )
+    nextAction = "CANCEL_ASK";
   else if (/\b(reprogram\w*|cambiar\s+(la\s+)?(cita|hora|fecha))\b/i.test(text)) nextAction = "RESCHEDULE";
   else if (secondService) nextAction = "SECOND_SERVICE_ASK";
   else if (digitalLock) nextAction = "DIGITAL_LOCK";
@@ -651,6 +704,24 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
     nextAction = "ASK_MISSING";
   }
 
+  // Persist conversational markers (phone deferral, last text) without gating conversation.
+  // Prefer this route's ack; if empty (interpret already applied facts), keep prior turnAckFacts.
+  const ackMerged =
+    turnAck.length > 0
+      ? turnAck.join("|")
+      : String(conv.state.facts?.turnAckFacts || state.facts?.turnAckFacts || "");
+  const routeFacts = {
+    ...(state.facts || {}),
+    lastUserText: text.slice(0, 500),
+    turnAckFacts: ackMerged.slice(0, 240),
+  };
+  if (detectPhoneDeferral(text)) routeFacts.contactDeferred = "1";
+  if (/\blavamanos|fregador|fregad/i.test(text)) {
+    routeFacts.problemLocation = /debajo|bajo/i.test(text) ? "debajo del lavamanos" : "lavamanos";
+  }
+  state = { ...state, facts: routeFacts };
+  touchConversation(conversationId, { state });
+
   return ok("route_decision", {
     nextAction,
     missing,
@@ -662,6 +733,9 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
     digitalLock,
     createServiceRequest: intent.createServiceRequest,
     primaryIntent: intent.primaryIntent,
+    contactDeferred: routeFacts.contactDeferred === "1",
+    context: buildStructuredContext(state, text) as unknown as Record<string, unknown>,
+    modelCalled: false,
     // Hint for n8n book node
     bookHint: (() => {
       if (!slotPick) return null;
@@ -878,45 +952,69 @@ export function toolFinalizeTurn(body: {
   });
 }
 
-/** Build a folio announce line after upsert (for n8n to include in finalize). */
-export function toolComposeAsk(conversationId: string, kind: string, toolData?: Record<string, unknown>): ToolResultEnvelope {
+/**
+ * Build the customer-facing ask. Missing phone/location still blocks upsert/book
+ * elsewhere; this composer must still acknowledge new facts and converse.
+ */
+export function toolComposeAsk(
+  conversationId: string,
+  kind: string,
+  toolData?: Record<string, unknown>,
+  lastUserText?: string,
+): ToolResultEnvelope {
   const conv = getConversation(conversationId);
   if (!conv) return fail("compose_ask", "not_found", "Conversación no encontrada");
-  const state = conv.state;
-  const missing: string[] = [];
-  if (state.contactStatus !== "VALID") missing.push("teléfono");
-  if (!state.location?.trim()) missing.push("zona");
+  const text = (lastUserText || conv.state.facts?.lastUserText || "").trim();
+  // interpret/route already applied extraction and stored turnAckFacts.
+  let state = conv.state;
+  if (text && detectPhoneDeferral(text) && state.facts?.contactDeferred !== "1") {
+    state = {
+      ...state,
+      facts: { ...(state.facts || {}), contactDeferred: "1", lastUserText: text.slice(0, 500) },
+    };
+  }
 
-  let reply = "";
-  if (kind === "folio_continue") {
-    const folio = String(toolData?.publicId || state.activeLeadId || "");
-    const playbook = getPlaybook(state.primaryService || state.service);
-    const intro = folio ? requestFolioIntro(folio, playbook.label || "") : "";
-    if (missing.includes("teléfono")) reply = `${intro}\n\nPara completar el registro, ¿me compartes un teléfono de contacto?`.trim();
-    else if (missing.includes("zona")) reply = `${intro}\n\n¿En qué zona o barrio estás?`.trim();
-    else reply = `${intro}\n\n¿Qué día y hora te conviene, o prefieres que el equipo te contacte?`.trim();
-  } else if (kind === "slots") {
-    const slots = (toolData?.slots as Array<{ label?: string; date: string; time: string }>) || state.offeredSlots || [];
+  if (kind === "slots") {
+    const slots =
+      (toolData?.slots as Array<{ label?: string; date: string; time: string }>) || state.offeredSlots || [];
     const lines = slots.slice(0, 4).map((s, i) => `${i + 1}) ${s.label || `${s.date} ${s.time}`}`);
-    reply = lines.length
+    const reply = lines.length
       ? `Estos horarios están libres ahora (se revalidan al reservar):\n${lines.join("\n")}\n¿Cuál te queda mejor?`
       : "No veo horarios libres en el rango cercano. ¿Prefieres que el equipo te contacte?";
-  } else if (kind === "lockout") {
-    reply =
-      "Para registrar la apertura necesito un teléfono de contacto y la zona. No te pido fotos del interior si no puedes entrar.";
-  } else if (kind === "digital_lock") {
-    reply =
-      "Para la cerradura digital me ayudan fotos del frente, el interior y el canto de la puerta cuando puedas obtenerlas. ¿Me compartes un teléfono y la zona?";
-  } else if (kind === "missing") {
-    if (missing.includes("teléfono")) reply = "Para completar el registro, ¿me compartes un teléfono de contacto?";
-    else if (missing.includes("zona")) reply = "¿En qué zona o barrio estás?";
-    else reply = "Cuéntame un poco más para seguir con tu solicitud.";
-  } else {
-    if (missing.includes("teléfono")) reply = "Para completar el registro, ¿me compartes un teléfono de contacto?";
-    else if (missing.includes("zona")) reply = "¿En qué zona o barrio estás?";
-    else reply = "Cuéntame un poco más para seguir con tu solicitud.";
+    return ok("compose_ask", {
+      reply,
+      missing: buildStructuredContext(state, text).datosFaltantes,
+      folio: state.activeLeadId || "",
+      usedModel: false,
+      branch: "slots",
+    });
   }
-  return ok("compose_ask", { reply, missing, folio: state.activeLeadId || "" });
+
+  const playbook = getPlaybook(state.primaryService || state.service);
+  const folio = String(toolData?.publicId || state.activeLeadId || "");
+  const intro = kind === "folio_continue" && folio ? requestFolioIntro(folio, playbook.label || "") : "";
+  const composed = composeConversationalAsk({
+    state,
+    kind: kind || "missing",
+    lastUserText: text,
+    folioIntroLine: intro,
+  });
+  const patched = conversationalAskStatePatch(state, composed, text);
+  touchConversation(conversationId, { state: patched });
+  bumpConversationStateVersion(conversationId);
+
+  return ok("compose_ask", {
+    reply: composed.reply,
+    missing: composed.missing,
+    folio: patched.activeLeadId || "",
+    nextQuestion: composed.nextQuestion,
+    acknowledged: composed.acknowledged,
+    contactDeferred: composed.contactDeferred,
+    usedModel: composed.usedModel,
+    branch: composed.branch,
+    context: buildStructuredContext(patched, text) as unknown as Record<string, unknown>,
+    modelCalled: false,
+  });
 }
 
 export type BusinessToolName =
@@ -986,7 +1084,12 @@ export async function dispatchBusinessTool(
         kind: String(body.kind || ""),
       });
     case "compose_ask":
-      return toolComposeAsk(conversationId, String(body.kind || "ask"), body.toolData as Record<string, unknown> | undefined);
+      return toolComposeAsk(
+        conversationId,
+        String(body.kind || "ask"),
+        body.toolData as Record<string, unknown> | undefined,
+        String(body.text || body.lastUserText || ""),
+      );
     default:
       return fail(String(tool), "unknown_tool", "Herramienta no permitida");
   }

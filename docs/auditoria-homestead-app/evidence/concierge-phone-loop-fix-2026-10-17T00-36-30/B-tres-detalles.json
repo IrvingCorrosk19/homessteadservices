@@ -1,0 +1,88 @@
+{
+  "label": "B-tres-detalles",
+  "cid": "a62d6ffd-e960-47b6-9612-0a0bc54874d2",
+  "transcript": [
+    {
+      "user": "Hay una fuga de plomería debajo del lavamanos",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Anoto: debajo del lavamanos. Voy recopilando los datos para coordinar. Para que el equipo pueda contactarte y coordinar la visita, ¿me compartes un teléfono? Si prefieres darlo después, dímelo y seguimos con lo demás.",
+      "turnId": "dbb37165-e8d7-408c-adce-6048e4a58aff",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "Es un apartamento, empezó anoche, y está en el baño principal. Todavía no el teléfono.",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Anoto apartamento y empezó ayer en la noche. Voy recopilando los datos para coordinar. Entendido con el teléfono. ¿En qué zona o barrio estás?",
+      "turnId": "605aa44e-9fb4-4589-91e3-e1490c489439",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    }
+  ],
+  "state": {
+    "service": "plumbing",
+    "problem": "Hay una fuga de plomería debajo del lavamanos",
+    "location": "",
+    "name": "",
+    "phone": "",
+    "email": "",
+    "propertyType": "apartment",
+    "preferredTime": "",
+    "preferredDate": "",
+    "intent": "",
+    "funnelStage": "DISCOVERY",
+    "leadTemperature": "COLD",
+    "photoCount": 0,
+    "contactStatus": "UNKNOWN",
+    "offeredSlots": [],
+    "pendingSlot": null,
+    "appointmentId": "",
+    "awaitingSlotSelection": false,
+    "slotOfferToken": "",
+    "activeLeadId": "",
+    "historicalSlotLabels": [],
+    "humanRequested": false,
+    "lastAvailabilityAt": "",
+    "detectedServices": [
+      "plumbing"
+    ],
+    "primaryService": "plumbing",
+    "secondaryServices": [],
+    "facts": {
+      "activeLeak": "reportada",
+      "lastUserText": "Es un apartamento, empezó anoche, y está en el baño principal. Todavía no el teléfono.",
+      "turnAckFacts": "",
+      "problemLocation": "debajo del lavamanos",
+      "lastAskBranch": "ask_location_after_defer_or_phone",
+      "lastAskedField": "location",
+      "contactAskCount": "1",
+      "lastAck": "apartamento|empezó ayer en la noche",
+      "propertyType": "apartment",
+      "duration": "empezó ayer en la noche",
+      "contactDeferred": "1"
+    },
+    "urgency": "normal",
+    "bookingIntent": false,
+    "bookingStrategy": "DIRECT_BOOKING",
+    "bookingSuspended": false,
+    "questionsAsked": 0,
+    "humanHandoffRequested": false,
+    "needsReview": false,
+    "factConfidence": {
+      "activeLeak": "HIGH_CONFIDENCE",
+      "duration": "EXPLICIT"
+    },
+    "corrections": []
+  },
+  "verdict": {
+    "no_hammer": true,
+    "uses_facts": true,
+    "deferred": true
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "label": "E-todo-junto",
+  "cid": "13bbbbbf-18af-40f5-9840-6ea1d2dc46f2",
+  "transcript": [
+    {
+      "user": "Soy Ana Prueba, teléfono 61112233, estoy en San Francisco, tengo fuga debajo del lavamanos desde ayer",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Quedó registrada HS-2026-000050 de plomería. Seguimos con lo que haga falta. Anoto que empezó ayer y debajo del lavamanos. ¿Quieres que preparemos la solicitud con lo que ya tengo, o prefieres indicar un horario de visita?",
+      "turnId": "ebbd1f0d-fd7e-4459-bf5e-3af7ee63f567",
+      "status": "DONE",
+      "leadId": "HS-2026-000050",
+      "engine": "n8n",
+      "error": ""
+    }
+  ],
+  "state": {
+    "service": "plumbing",
+    "problem": "Soy Ana Prueba, teléfono 61112233, estoy en San Francisco, tengo fuga debajo del lavamanos desde ayer",
+    "location": "San Francisco",
+    "name": "Ana Prueba",
+    "phone": "+50761112233",
+    "email": "",
+    "propertyType": "",
+    "preferredTime": "",
+    "preferredDate": "",
+    "intent": "",
+    "funnelStage": "DISCOVERY",
+    "leadTemperature": "COLD",
+    "photoCount": 0,
+    "contactStatus": "VALID",
+    "offeredSlots": [],
+    "pendingSlot": null,
+    "appointmentId": "",
+    "awaitingSlotSelection": false,
+    "slotOfferToken": "",
+    "activeLeadId": "HS-2026-000050",
+    "historicalSlotLabels": [],
+    "humanRequested": false,
+    "lastAvailabilityAt": "",
+    "detectedServices": [
+      "plumbing"
+    ],
+    "primaryService": "plumbing",
+    "secondaryServices": [],
+    "facts": {
+      "location": "San Francisco",
+      "duration": "desde ayer",
+      "activeLeak": "reportada",
+      "lastUserText": "Soy Ana Prueba, teléfono 61112233, estoy en San Francisco, tengo fuga debajo del lavamanos desde ayer",
+      "turnAckFacts": "",
+      "problemLocation": "debajo del lavamanos",
+      "activeRequestCleared": "",
+      "lastActiveRequestId": "HS-2026-000050",
+      "lastAskBranch": "advance_or_slot",
+      "lastAskedField": "none",
+      "lastAck": "que empezó ayer|debajo del lavamanos|zona San Francisco"
+    },
+    "urgency": "normal",
+    "bookingIntent": false,
+    "bookingStrategy": "DIRECT_BOOKING",
+    "bookingSuspended": false,
+    "questionsAsked": 0,
+    "humanHandoffRequested": false,
+    "needsReview": false,
+    "factConfidence": {
+      "location": "EXPLICIT",
+      "name": "EXPLICIT",
+      "phone": "EXPLICIT",
+      "duration": "EXPLICIT",
+      "activeLeak": "HIGH_CONFIDENCE"
+    },
+    "corrections": []
+  },
+  "verdict": {
+    "phone_valid": true,
+    "has_location": true,
+    "no_reask_phone": true,
+    "progressed": true
+  }
+}

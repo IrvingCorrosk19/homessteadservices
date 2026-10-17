@@ -31,11 +31,18 @@ export function isScheduleOrTimeOnlyMessage(text: string): boolean {
   return false;
 }
 
-/** Candidate extracted as "location" is actually a schedule phrase. */
+/** Candidate extracted as "location" is actually a schedule / time-of-day phrase. */
 export function looksLikeScheduleLocationCandidate(candidate: string): boolean {
   const trimmed = candidate.trim();
   if (!trimmed) return false;
   if (isScheduleOrTimeOnlyMessage(trimmed)) return true;
+  // "empezó ayer en la noche" must not become location "La Noche".
+  if (
+    /^(la\s+)?(noche|ma[nñ]ana|tarde|madrugada)$/i.test(trimmed) ||
+    /\b(anoche|esta\s+noche|por\s+la\s+noche|en\s+la\s+noche)\b/i.test(trimmed)
+  ) {
+    return true;
+  }
   return /\b(mejor\s+a\s+las|a\s+las\s+\d|las\s+\d|:\d{2})\b/i.test(trimmed);
 }
 
@@ -58,6 +65,13 @@ export function isQualityFeedbackNotSchedule(text: string): boolean {
 export function isLocationExplicitCorrection(text: string): boolean {
   if (isScheduleOrTimeOnlyMessage(text)) return false;
   if (isBetterInLocationPhrase(text)) return true;
+  // "perdón el correcto es … y estoy en Costa del Este" — zone change alongside phone fix.
+  if (
+    /\b(perd[oó]n|disculp|correcto|equivoqu|mejor dicho)\b/i.test(text) &&
+    /\bestoy en\b/i.test(text)
+  ) {
+    return true;
+  }
   return /\b(no estoy en|no\s+es\s+[^,]+,?\s*es|me equivoqu[eé]|mejor dicho|en realidad es|realmente es|c[aá]mbialo a|c[aá]mbia a|disculpa,?\s*es|perd[oó]n,?\s*(?:es|estoy en|la zona|ubicad))/i.test(
     text,
   );
