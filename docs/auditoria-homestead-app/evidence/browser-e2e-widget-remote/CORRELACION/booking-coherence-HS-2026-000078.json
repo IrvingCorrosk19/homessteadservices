@@ -1,0 +1,195 @@
+{
+  "leadId": "HS-2026-000078",
+  "appointmentId": "HA-55e2a364",
+  "when": "2026-10-19 16:00",
+  "afterAddress": {
+    "location": "El Cangrejo",
+    "unit": "8"
+  },
+  "checks": [
+    {
+      "name": "inject_cleared_before",
+      "ok": true,
+      "detail": "C:\\Proyectos\\HOMESTEAD SERVICES\\data\\agent-dev\\.concierge-test-inject"
+    },
+    {
+      "name": "book_persisted",
+      "ok": true,
+      "detail": {
+        "appt": {
+          "appointment_id": "HA-55e2a364",
+          "date": "2026-10-19",
+          "start_time": "16:00",
+          "status": "CONFIRMED"
+        },
+        "stateAppt": "HA-55e2a364"
+      }
+    },
+    {
+      "name": "book_reply_coherent",
+      "ok": true,
+      "detail": "La visita para atender la fuga en el lavamanos de la cocina ha sido confirmada para el lunes, 19 de octubre, a las 4:00 p. m. en tu dirección en San Francisco.\n\nSi necesitas más información o realizar"
+    },
+    {
+      "name": "book_card_matches_db",
+      "ok": true,
+      "detail": {
+        "card": {
+          "publicId": "HS-2026-000078",
+          "serviceLabel": "Plomería",
+          "status": "scheduled",
+          "when": "2026-10-19 16:00"
+        },
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "name": "zone_no_rebook_ask",
+      "ok": true,
+      "detail": "Tu visita ya está confirmada para 2026-10-19 16:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso."
+    },
+    {
+      "name": "zone_mentions_when",
+      "ok": true,
+      "detail": "Tu visita ya está confirmada para 2026-10-19 16:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso."
+    },
+    {
+      "name": "zone_single_appt",
+      "ok": true,
+      "detail": {
+        "count": 1,
+        "ids": [
+          "HA-55e2a364"
+        ]
+      }
+    },
+    {
+      "name": "zone_card_still_scheduled",
+      "ok": true,
+      "detail": {
+        "publicId": "HS-2026-000078",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "name": "corr_address_updated",
+      "ok": true,
+      "detail": {
+        "location": "El Cangrejo",
+        "unit": "8"
+      }
+    },
+    {
+      "name": "corr_hs_synced",
+      "ok": true,
+      "detail": {
+        "hsLoc": "El Cangrejo"
+      }
+    },
+    {
+      "name": "corr_slot_preserved",
+      "ok": true,
+      "detail": {
+        "appts": [
+          {
+            "appointment_id": "HA-55e2a364",
+            "date": "2026-10-19",
+            "start_time": "16:00",
+            "status": "CONFIRMED"
+          }
+        ],
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "name": "corr_no_rebook_ask",
+      "ok": true,
+      "detail": "Actualicé la dirección a El Cangrejo, apto 8. Tu visita sigue confirmada para 2026-10-19 16:00. No hace falta volver a reservar."
+    },
+    {
+      "name": "corr_reply_affirms_visit",
+      "ok": true,
+      "detail": "Actualicé la dirección a El Cangrejo, apto 8. Tu visita sigue confirmada para 2026-10-19 16:00. No hace falta volver a reservar."
+    },
+    {
+      "name": "corr_card_matches",
+      "ok": true,
+      "detail": {
+        "publicId": "HS-2026-000078",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "name": "reload_single_appt",
+      "ok": true,
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "name": "reload_no_rebook_ask",
+      "ok": true,
+      "detail": "¡Perfecto! Todo está en orden para tu visita de plomería el 19 de octubre a las 4:00 p. m. en El Cangrejo, apto 8. Si necesitas algo más, aquí estoy para ayudarte."
+    },
+    {
+      "name": "reload_card",
+      "ok": true,
+      "detail": {
+        "publicId": "HS-2026-000078",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "name": "inject_cleared_after",
+      "ok": true,
+      "detail": "cleared"
+    },
+    {
+      "name": "inject_persisted",
+      "ok": true,
+      "detail": {
+        "appointment_id": "HA-4340771d",
+        "date": "2026-10-19",
+        "start_time": "18:00",
+        "status": "CONFIRMED"
+      }
+    },
+    {
+      "name": "inject_reply_has_when",
+      "ok": true,
+      "detail": "Tu solicitud HS-2026-000079 ya quedó registrada y la visita quedó en 2026-10-19 18:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso."
+    },
+    {
+      "name": "inject_no_retry_ask",
+      "ok": true,
+      "detail": "Tu solicitud HS-2026-000079 ya quedó registrada y la visita quedó en 2026-10-19 18:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso."
+    },
+    {
+      "name": "inject_card_scheduled",
+      "ok": true,
+      "detail": {
+        "card": {
+          "publicId": "HS-2026-000079",
+          "serviceLabel": "Plomería",
+          "status": "scheduled",
+          "when": "2026-10-19 18:00"
+        },
+        "when2": "2026-10-19 18:00"
+      }
+    },
+    {
+      "name": "inject_error_fact",
+      "ok": true,
+      "detail": {
+        "fact": "fetch failed",
+        "reply": "Tu solicitud HS-2026-000079 ya quedó registrada y la visita quedó en 2026-10-19 18:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si qu"
+      }
+    }
+  ]
+}

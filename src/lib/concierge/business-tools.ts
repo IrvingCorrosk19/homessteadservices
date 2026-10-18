@@ -27,7 +27,7 @@ import { checkAvailability } from "@/lib/concierge-availability";
 import { executeConciergeTool, type ToolContext } from "@/lib/concierge-tools";
 import { cancelServiceRequest } from "@/lib/service-request-cancellation";
 import { getHomesteadDb, getRequestByPublicId } from "@/lib/service-requests";
-import { getAppointment } from "@/lib/revenue-store";
+import { getAppointment, getActiveAppointmentIdForLead } from "@/lib/revenue-store";
 import {
   bumpConversationStateVersion,
   getConversationStateVersion,
@@ -507,6 +507,43 @@ export async function toolBookAppointment(
   if (!conv) return fail("book_appointment", "not_found", "Conversación no encontrada");
   if (!args.date || !args.time) return fail("book_appointment", "missing_slot", "Falta fecha u hora");
   const userText = String(args.userText || conv.state.facts?.lastUserText || "");
+  // Already have a live visit: address/zone chatter must not open a second booking.
+  const leadId = conv.state.activeLeadId || conv.leadPublicId || "";
+  const existingId =
+    (leadId ? getActiveAppointmentIdForLead(leadId) : "") || conv.state.appointmentId || "";
+  const existing = existingId ? getAppointment(existingId) : null;
+  if (existing && !/^(CANCELLED|COMPLETED)$/i.test(String(existing.status || ""))) {
+    const when = `${existing.date} ${existing.startTime}`;
+    const sameSlot = existing.date === args.date && existing.startTime === args.time;
+    // Heal desynced conversation state (DB live visit but empty appointmentId / still awaiting).
+    if (
+      conv.state.appointmentId !== existingId ||
+      conv.state.awaitingSlotSelection ||
+      conv.state.preferredDate !== existing.date ||
+      conv.state.preferredTime !== existing.startTime
+    ) {
+      touchConversation(conversationId, {
+        state: {
+          ...conv.state,
+          appointmentId: existingId,
+          preferredDate: existing.date,
+          preferredTime: existing.startTime,
+          awaitingSlotSelection: false,
+          offeredSlots: [],
+          pendingSlot: { date: existing.date, time: existing.startTime, label: when },
+        },
+      });
+    }
+    return ok("book_appointment", {
+      alreadyScheduled: true,
+      appointmentId: existingId,
+      date: existing.date,
+      time: existing.startTime,
+      reply: sameSlot
+        ? `Tu visita ya está confirmada para ${when}. No hace falta reservar de nuevo.`
+        : `Ya tienes una visita confirmada para ${when}. Si quieres cambiarla, pide reprogramar; no creo otra reserva.`,
+    });
+  }
   const selection = clientSelectedOfferedSlot(conv.state, args.date, args.time, userText);
   if (!selection.ok) {
     return fail("book_appointment", selection.code, selection.message);

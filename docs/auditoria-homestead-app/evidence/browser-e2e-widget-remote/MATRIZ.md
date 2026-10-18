@@ -1,8 +1,9 @@
 # Matriz ? Widget remote E2E (cierre puntos race-closed review)
 
 **SHA base:** `b91b1d2`  
-**SHA funcional probado:** `fcbfb81` (`fcbfb817f11cab458bd11fda4aca6c7399bee158`)  
-**Tip documental:** `3f3c85e`  
+**SHA funcional (race-closed review):** `fcbfb81`  
+**SHA ubicación (separado):** `b47f034` ? `verify-location-geo-vs-problem.json` **PASS** (no reabrir)  
+**SHA coherencia reserva (este cierre):** _pendiente commit tip_  
 **Entorno:** Next `:3095`, n8n `MODE=remote` v4, sim `:8791`, `DATA_DIR=data/agent-dev`  
 **Leyenda:** PASS | FAIL | BLOCKED | NO PROBADO
 
@@ -13,6 +14,8 @@
 | **Navegador** (Playwright Chromium ? widget UI) | Cancel cita 1×sí; SR abierta sin visita; reload; cancel solicitud 1×sí | `verify-browser-widget-cancel-scopes.json` + `CAPTURAS/cancel-scopes-browser/` + `CORRELACION/cancel-scopes-browser-HS068.json` |
 | **API** (fetch `/api/concierge/chat`, sin UI) | Cancel scopes A/B por endpoint; book + card.when | `verify-api-cancel-scopes.json`, `verify-api-slot-path.json` |
 | **Endpoint + inject** (turno real) | Fallo reply tras persistir ? recovery con when, sin reintentar, 1 cita | `verify-recovery-via-endpoint.json` (`REPLY_AFTER_PERSIST_FAILURE`) |
+| **API + DB coherencia reserva** | problema?book?zona?dirección?reload; 1 cita; reply=card=DB; post-persist `fetch failed` | `verify-booking-coherence-hs077.json` + `CORRELACION/HS077-booking-rca.md` |
+| **Ubicación geo vs fixture** | Zona ? lavamanos/cocina; corrección Cangrejo | `verify-location-geo-vs-problem.json` (**PASS en b47f034; separado**) |
 | **Funciones** (helpers / unit) | `buildConfirmedRecovery` sin preferred-as-live; cancel once; auth unit | `verify-recovery-after-persist.json` (funciones), `verify-cancel-single-confirm.json`, `verify-auth-unit.json` |
 | **HTTP admin** (sesión real) | assign ? op:2 ? reminder PENDING; 401 sin auth | `verify-admin-assign-http.json` |
 | **DB / concurrencia** | Dual-process capacidad 1; race post-offer | `verify-concurrent-slot-dual-process.json`, `verify-busy-slot-race.json` |
@@ -25,8 +28,10 @@
 |---|------|------|-----------|-----------|
 | 1 | Cancel solo cita + SR abierta sin visita + reload + cancel solicitud (1 confirm c/u) | Navegador | **PASS** | HS-2026-000068 / HA-8735e519; capturas nuevas `CAPTURAS/cancel-scopes-browser/` |
 | 1b | Cancel scopes por fetch (no UI) | API | **PASS** | `verify-api-cancel-scopes.json` (renombrado; no es navegador) |
-| 2 | Fallo real post-persist via chat + recovery | Endpoint+inject | **PASS** | `verify-recovery-via-endpoint.json` ? when en reply, sin ?reintentar?, 1 cita, `noPreferredAsLive` |
+| 2 | Fallo real post-persist via chat + recovery | Endpoint+inject | **PASS** | `verify-recovery-via-endpoint.json` ? when en reply, sin reintentar, 1 cita, `noPreferredAsLive` |
 | 3 | Assign admin HTTP op:2 ? reminder; reject sin auth | HTTP admin | **PASS** | `verify-admin-assign-http.json` ? 401 unauth; assign 200; PENDING op:2 |
+| 4 | Ubicación geo vs problema (lavamanos?zona) | API+unit | **PASS** | `verify-location-geo-vs-problem.json` @ `b47f034` (**separado**) |
+| 5 | Coherencia reserva HS077 (reply/card/DB; zona/dirección no rebook) | API+DB | **PASS** | HS-2026-000078 / HA-55e2a364; `verify-booking-coherence-hs077.json`; RCA `CORRELACION/HS077-booking-rca.md` |
 | ? | Concurrencia dual-process (conservada) | DB | **PASS** | `verify-concurrent-slot-dual-process.json` |
 | ? | Ocupado-después-de-ofrecer (conservada) | DB | **PASS** | `verify-busy-slot-race.json` |
 

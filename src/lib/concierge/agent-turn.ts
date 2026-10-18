@@ -38,7 +38,8 @@ import { bumpConversationStateVersion, claimTurn, getTurn, updateTurn } from "@/
 import type { ToolResultEnvelope, TurnReplyPayload } from "@/lib/concierge/turn-protocol";
 import { clientDeniesCancellation } from "@/lib/concierge/operation-auth";
 import { isTestInjectionActive } from "@/lib/concierge/test-injection";
-import { getAppointment } from "@/lib/revenue-store";
+import { getAppointment, getActiveAppointmentIdForLead } from "@/lib/revenue-store";
+import { isLocationExplicitCorrection } from "@/lib/concierge/schedule-phrases";
 import { logError, logInfo } from "@/lib/log";
 import { CONCIERGE_BUILD_MARKER } from "@/lib/concierge-knowledge";
 
@@ -521,6 +522,52 @@ export function recoveryReply(
   return `${saved}No pude completar este mensaje ahora. Tus datos y turnos previos siguen guardados; dime cómo seguimos o usa el formulario de contacto.`;
 }
 
+/** Live visit from DB (lead) or state — same source of truth as requestCard.when. */
+export function resolveLiveVisit(conversationId: string): {
+  leadId: string;
+  appointmentId: string;
+  appointmentWhen: string;
+  location: string;
+  unit: string;
+} | null {
+  const conv = getConversation(conversationId);
+  if (!conv) return null;
+  const leadId = conv.state.activeLeadId || conv.leadPublicId || "";
+  const fromLead = leadId ? getActiveAppointmentIdForLead(leadId) : "";
+  const fromState = conv.state.appointmentId || "";
+  for (const id of [fromLead, fromState].filter(Boolean)) {
+    const appt = getAppointment(id);
+    if (
+      appt?.date &&
+      appt?.startTime &&
+      !/^(CANCELLED|COMPLETED)$/i.test(String(appt.status || ""))
+    ) {
+      // Heal state if DB has the live row but conversation lost appointmentId.
+      if (conv.state.appointmentId !== id || conv.state.awaitingSlotSelection) {
+        touchConversation(conversationId, {
+          state: {
+            ...conv.state,
+            appointmentId: id,
+            preferredDate: appt.date,
+            preferredTime: appt.startTime,
+            awaitingSlotSelection: false,
+            offeredSlots: [],
+            pendingSlot: null,
+          },
+        });
+      }
+      return {
+        leadId,
+        appointmentId: id,
+        appointmentWhen: `${appt.date} ${appt.startTime}`,
+        location: String(conv.state.location || "").trim(),
+        unit: String(conv.state.facts?.unit || conv.state.facts?.apartment || "").trim(),
+      };
+    }
+  }
+  return null;
+}
+
 /** Exported for directed recovery tests. */
 export function buildConfirmedRecovery(
   conversationId: string,
@@ -534,31 +581,50 @@ export function buildConfirmedRecovery(
 } {
   const conv = getConversation(conversationId);
   const okTools = toolsExecuted.filter((t) => t.ok).map((t) => t.name);
-  const bookedOrRescheduled = okTools.some((n) =>
+  const bookedTool = okTools.some((n) =>
     /^(book_appointment|reschedule|create_appointment|reschedule_appointment)$/i.test(n),
   );
-  // Only a live DB appointment proves a visit — never preferredDate/Time as substitute.
-  const stateApptId = conv?.state.appointmentId || "";
-  let liveAppointmentId: string | undefined;
-  let appointmentWhen = "";
-  if (stateApptId) {
-    const appt = getAppointment(stateApptId);
-    if (
-      appt?.date &&
-      appt?.startTime &&
-      !/^(CANCELLED|COMPLETED)$/i.test(String(appt.status || ""))
-    ) {
-      liveAppointmentId = stateApptId;
-      appointmentWhen = `${appt.date} ${appt.startTime}`;
-    }
-  }
+  // Prefer DB live visit (requestCard source) — never preferredDate/Time alone.
+  const live = resolveLiveVisit(conversationId);
   return {
-    leadId: conv?.state.activeLeadId || undefined,
-    appointmentId: liveAppointmentId,
-    appointmentWhen: appointmentWhen || undefined,
-    bookedOrRescheduled: bookedOrRescheduled && Boolean(liveAppointmentId && appointmentWhen),
+    leadId: live?.leadId || conv?.state.activeLeadId || undefined,
+    appointmentId: live?.appointmentId,
+    appointmentWhen: live?.appointmentWhen,
+    // If a live visit exists after this turn, never ask the client to book again.
+    bookedOrRescheduled: Boolean(live?.appointmentWhen) && (bookedTool || Boolean(live)),
     tools: okTools,
   };
+}
+
+/** Align assistant copy with persisted visit; address edits must not re-open booking. */
+export function reconcileReplyWithPersistedVisit(
+  conversationId: string,
+  userText: string,
+  reply: string,
+): string {
+  const live = resolveLiveVisit(conversationId);
+  if (!live?.appointmentWhen) return reply;
+  const when = live.appointmentWhen;
+  const locBits = [live.location, live.unit ? `apto ${live.unit}` : ""].filter(Boolean).join(", ");
+  const asksRebook =
+    /problema al (intentar )?reserv|confirma nuevamente|proceder con la reserva|no pude confirmar ese horario|ya no est[aá] disponible/i.test(
+      reply,
+    ) && !/ya (est[aá]|qued[oó]) (confirmad|reservad|guardad)/i.test(reply);
+  const recoveryVague =
+    /no pude completar este mensaje|tus datos y turnos previos siguen guardados/i.test(reply) &&
+    !reply.includes(when);
+  const locationFix = isLocationExplicitCorrection(userText);
+
+  if (locationFix) {
+    const prefix = locBits
+      ? `Actualicé la dirección a ${locBits}. `
+      : "Actualicé la dirección. ";
+    return `${prefix}Tu visita sigue confirmada para ${when}. No hace falta volver a reservar.`;
+  }
+  if (asksRebook || recoveryVague) {
+    return `Tu visita ya está confirmada para ${when}. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso.`;
+  }
+  return reply;
 }
 
 export async function runConciergeAgentTurn(input: {
@@ -829,7 +895,37 @@ export async function runConciergeAgentTurn(input: {
       stage: code,
     });
     const confirmed = buildConfirmedRecovery(conversationId, trace.toolsExecuted);
-    const reply = recoveryReply(code, confirmed);
+    let reply = recoveryReply(code, confirmed);
+    reply = reconcileReplyWithPersistedVisit(conversationId, userText, reply);
+    // If persist already succeeded, keep op result and record reply failure separately.
+    const postPersist =
+      Boolean(confirmed.appointmentId) ||
+      trace.toolsExecuted.some(
+        (t) =>
+          t.ok &&
+          /^(book_appointment|reschedule|create_appointment|reschedule_appointment|save_facts|upsert_lead)$/i.test(
+            t.name,
+          ),
+      );
+    if (postPersist) {
+      const live = getConversation(conversationId);
+      if (live) {
+        touchConversation(conversationId, {
+          state: {
+            ...live.state,
+            facts: {
+              ...(live.state.facts || {}),
+              lastPostPersistReplyError: code.slice(0, 120),
+            },
+          },
+        });
+      }
+      logError("ConciergePostPersistReplyFailed", {
+        contentJobId: conversationId.slice(0, 8),
+        stage: code,
+        phone: confirmed.appointmentId || "",
+      });
+    }
     const finalized = toolFinalizeTurn({
       conversationId,
       turnId,
@@ -857,6 +953,7 @@ export async function runConciergeAgentTurn(input: {
     const confirmed = buildConfirmedRecovery(conversationId, trace.toolsExecuted);
     finalText = recoveryReply(stopReason || "rounds_exhausted", confirmed);
   }
+  finalText = reconcileReplyWithPersistedVisit(conversationId, userText, finalText);
 
   // Soft LLM "confirm cancel?" without prepare_cancel leaves no pending auth.
   // Materialize prepare so the client's next "sí" executes once.
@@ -912,10 +1009,10 @@ export async function runConciergeAgentTurn(input: {
   ) {
     finalText = buildPersistedCancelDenyReply(conversationId);
   }
-  const convBeforeFinalize = getConversation(conversationId);
+  const liveBeforeFinalize = resolveLiveVisit(conversationId);
   if (
     /\b(visita|cita)\s+(qued[oó]|confirmad|reservad)/i.test(finalText) &&
-    !convBeforeFinalize?.state.appointmentId
+    !liveBeforeFinalize
   ) {
     finalText =
       "Aún no tengo una visita reservada en el calendario. ¿Quieres que revise horarios disponibles?";
