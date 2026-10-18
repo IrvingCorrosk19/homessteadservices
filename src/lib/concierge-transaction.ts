@@ -133,6 +133,8 @@ export function consumeOfferedSlots(state: ConversationState, slot: OfferedSlot)
     ...state,
     offeredSlots: [],
     pendingSlot: slot,
+    preferredDate: slot.date || state.preferredDate,
+    preferredTime: slot.time || state.preferredTime,
     awaitingSlotSelection: false,
     slotOfferToken: "",
     funnelStage: "BOOKED",

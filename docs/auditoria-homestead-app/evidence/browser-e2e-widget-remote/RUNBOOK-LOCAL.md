@@ -1,31 +1,37 @@
-# Runbook local — widget remote E2E (sin VPS)
+# Configuración efectiva — corrida limpia
 
-## Prerrequisitos
+Leída por el proceso Next (`:3095`) y scripts de verificación locales.
 
-- Next en `:3095` con `CONCIERGE_ENGINE_MODE=remote` apuntando a n8n lab.
-- Workflow lab `homestead-concierge-turn-v4` activo; `DRY_RUN=false`; modelo real.
-- Sim push receptor en `:8791` (o URL configurada en `N8N_CONTROL_PUSH_WEBHOOK_URL`).
-- SQLite: `DATA_DIR=data/agent-dev`.
+## Concierge / n8n
 
-## Helpers
+- `AI_CONCIERGE_ENABLED=true`
+- `AI_CONCIERGE_ENGINE=n8n`
+- `AI_CONCIERGE_N8N_MODE=remote`
+- `AI_CONCIERGE_AGENT_VERSION=v4`
+- `AI_CONCIERGE_DRY_RUN=false`
+- `AI_CONCIERGE_REAL_MODEL=true`
+- `AI_CONCIERGE_CREATE_LEADS=true`
+- `AI_CONCIERGE_TURN_TIMEOUT_MS=90000`
+- `N8N_CONCIERGE_AGENT_V4_WEBHOOK_URL=http://127.0.0.1:5679/webhook/homestead-concierge-turn-v4`
+- `N8N_CONCIERGE_TURN_WEBHOOK_URL=http://127.0.0.1:5679/webhook/homestead-concierge-turn`
+- `CONCIERGE_INTERNAL_SECRET` ← `data/n8n-isolated/.secret`
+- `OPENAI_API_KEY` / `OPENAI_TEXT_MODEL` / `OPENAI_CONCIERGE_MODEL` ← `.env.local`
 
-```bash
-node scripts/peek-hs.mjs HS-2026-000013
-node scripts/peek-turns.mjs <conversationId>
-node scripts/peek-outbox-hs.mjs HS-2026-000013 HS-2026-000015
-node scripts/peek-slot-reminders.mjs 2026-10-18 HA-4507c3ec
-npx tsx scripts/verify-cancelled-reminder-nodispatch.mjs
-node scripts/export-browser-e2e-evidence.mjs <conversationId>
-```
+## Control push (sim)
 
-## Fixes incluidos en este cierre
+- `CONTROL_PUSH_ENABLED=true`
+- `CONTROL_PUSH_SUBJECT_ID=op:2`
+- `CONTROL_PUSH_ASSIGNEE_ALIASES=op:2,Irving CORRO,Irvin`
+- `N8N_CONTROL_PUSH_WEBHOOK_URL=http://127.0.0.1:8791/control-push`
+- `HOMESTEAD_CONTROL_ISOLATED=false`
+- `DATA_DIR=<repo>/data/agent-dev`
 
-- Auth 12h↔24h para chips de slot hablados.
-- Clear offer post-book; regex `reprogram\w*`.
-- Deny cancel: `clientDeniesCancellation` + no inventar cancel sin tool.
-- Second service: no contaminar HS activa; park + crear folio con trade nuevo (`electrical`).
+## Asignación de responsable (recordatorios)
 
-## Prohibido
+`createAppointment` **no** asigna operador.  
+Camino soportado usado en evidencia: `setAppointmentAssignee(appointmentId, "op:2")` en `src/lib/control-push.ts` (mismo helper que admin assign), luego `syncAppointmentPushReminder`.
 
-- Completar pasos del recorrido certificable por API.
-- Deploy / cambios en VPS desde este paquete.
+## Workflow / prompt
+
+- Workflow lab: `homestead-concierge-turn-v4` (import local n8n isolated)
+- Agent prompt version: ver `AGENT_PROMPT_VERSION` / `promptHash` en turnos exportados

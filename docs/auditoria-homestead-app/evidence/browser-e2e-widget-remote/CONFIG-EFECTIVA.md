@@ -1,0 +1,37 @@
+# Configuración efectiva — corrida limpia
+
+Leída por el proceso Next (`:3095`) y scripts de verificación locales.
+
+## Concierge / n8n
+
+- `AI_CONCIERGE_ENABLED=true`
+- `AI_CONCIERGE_ENGINE=n8n`
+- `AI_CONCIERGE_N8N_MODE=remote`
+- `AI_CONCIERGE_AGENT_VERSION=v4`
+- `AI_CONCIERGE_DRY_RUN=false`
+- `AI_CONCIERGE_REAL_MODEL=true`
+- `AI_CONCIERGE_CREATE_LEADS=true`
+- `AI_CONCIERGE_TURN_TIMEOUT_MS=90000`
+- `N8N_CONCIERGE_AGENT_V4_WEBHOOK_URL=http://127.0.0.1:5679/webhook/homestead-concierge-turn-v4`
+- `N8N_CONCIERGE_TURN_WEBHOOK_URL=http://127.0.0.1:5679/webhook/homestead-concierge-turn`
+- `CONCIERGE_INTERNAL_SECRET` ← `data/n8n-isolated/.secret`
+- `OPENAI_API_KEY` / `OPENAI_TEXT_MODEL` / `OPENAI_CONCIERGE_MODEL` ← `.env.local`
+
+## Control push (sim)
+
+- `CONTROL_PUSH_ENABLED=true`
+- `CONTROL_PUSH_SUBJECT_ID=op:2`
+- `CONTROL_PUSH_ASSIGNEE_ALIASES=op:2,Irving CORRO,Irvin`
+- `N8N_CONTROL_PUSH_WEBHOOK_URL=http://127.0.0.1:8791/control-push`
+- `HOMESTEAD_CONTROL_ISOLATED=false`
+- `DATA_DIR=<repo>/data/agent-dev`
+
+## Asignación de responsable (recordatorios)
+
+`createAppointment` **no** asigna operador.  
+Camino soportado usado en evidencia: `setAppointmentAssignee(appointmentId, "op:2")` en `src/lib/control-push.ts` (mismo helper que admin assign), luego `syncAppointmentPushReminder`.
+
+## Workflow / prompt
+
+- Workflow lab: `homestead-concierge-turn-v4` (import local n8n isolated)
+- Agent prompt version: ver `AGENT_PROMPT_VERSION` / `promptHash` en turnos exportados

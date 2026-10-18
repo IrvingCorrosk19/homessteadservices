@@ -594,6 +594,24 @@ export async function executeConciergeTool(
         leadId: bookingLeadId,
       };
     }
+    {
+      const { assertSecurityReviewAllowsBooking } = await import("@/lib/service-request-disposition");
+      if (bookingLeadId) {
+        const security = assertSecurityReviewAllowsBooking(bookingLeadId);
+        if (!security.ok) {
+          return {
+            result: {
+              ok: false,
+              reason: "security_review_required",
+              instruction:
+                "Esta solicitud está en revisión de seguridad interna. NO confirmes citas ni servicios automáticamente. Indica que un asesor humano revisará el caso.",
+            },
+            state,
+            leadId: bookingLeadId,
+          };
+        }
+      }
+    }
     if (!bookingLeadId) {
       const created = await createLeadFromConcierge({
         conversationId: ctx.conversationId,
@@ -632,12 +650,19 @@ export async function executeConciergeTool(
       if (!moved.ok) return { result: { ok: false, reason: moved.reason || "reschedule_failed" }, state, leadId };
       state = consumeOfferedSlots(state, { date, time, label: `${date} ${time}` });
       state.appointmentId = existing.appointment_id;
+      state.preferredDate = date;
+      state.preferredTime = time;
       saveLeadPreference(leadId, date, time);
       if (!isConciergeDryRun() && (existing.status === "CONFIRMED" || existing.status === "RESCHEDULED")) {
         await notifyAppointmentEvent(existing.appointment_id, "RESCHEDULED", {
           previousDate: existing.date,
           previousTime: existing.start_time,
         });
+      }
+      if (!isConciergeDryRun()) {
+        void import("@/lib/control-push")
+          .then((m) => m.syncAppointmentPushReminder(existing.appointment_id))
+          .catch(() => undefined);
       }
       ctx.bookedThisTurn = true;
       return { result: { ok: true, appointmentId: existing.appointment_id, date, time, status: moved.status }, state, leadId };
@@ -653,10 +678,15 @@ export async function executeConciergeTool(
     setAppointmentStatus(id, "CONFIRMED");
     state = consumeOfferedSlots(state, { date, time, label: `${date} ${time}` });
     state.appointmentId = id;
+    state.preferredDate = date;
+    state.preferredTime = time;
     saveLeadPreference(leadId, date, time);
     if (!isConciergeDryRun()) {
       recordFunnelEvent(ctx.conversationId, "TelegramNotificationRequested", { stage: "appointment" });
       await notifyAppointmentEvent(id, "CONFIRMED");
+      void import("@/lib/control-push")
+        .then((m) => m.syncAppointmentPushReminder(id))
+        .catch(() => undefined);
     }
     recordFunnelEvent(ctx.conversationId, "AppointmentCreated", { appointmentId: id });
     ctx.bookedThisTurn = true;
@@ -678,8 +708,16 @@ export async function executeConciergeTool(
     }
     const moved = rescheduleAppointment(id, date, time, { actor: "concierge" });
     if (!moved.ok) return { result: { ok: false, reason: moved.reason || "reschedule_failed" }, state, leadId };
+    state = consumeOfferedSlots(state, { date, time, label: `${date} ${time}` });
+    state.appointmentId = id;
+    state.preferredDate = date;
+    state.preferredTime = time;
+    if (leadId) saveLeadPreference(leadId, date, time);
     if (!isConciergeDryRun()) {
       await notifyAppointmentEvent(id, "RESCHEDULED", { previousDate: moved.previousDate, previousTime: moved.previousTime });
+      void import("@/lib/control-push")
+        .then((m) => m.syncAppointmentPushReminder(id))
+        .catch(() => undefined);
     }
     ctx.bookedThisTurn = true;
     return { result: { ok: true, appointmentId: id, date, time, status: moved.status }, state, leadId };

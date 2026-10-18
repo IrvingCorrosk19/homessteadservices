@@ -31,6 +31,7 @@ import {
   toolReconcileRequest,
   toolSecondServiceAsk,
   toolFinalizeTurn,
+  buildPersistedCancelDenyReply,
 } from "@/lib/concierge/business-tools";
 import { bumpConversationStateVersion, claimTurn, getTurn, updateTurn } from "@/lib/concierge/turn-store";
 import type { ToolResultEnvelope, TurnReplyPayload } from "@/lib/concierge/turn-protocol";
@@ -785,16 +786,23 @@ export async function runConciergeAgentTurn(input: {
     finalText = recoveryReply(stopReason || "rounds_exhausted", confirmed);
   }
 
-  const convEnd = getConversation(conversationId);
-  // Mixed "sí pero no canceles": never invent a cancel; clear pending and tell the truth.
-  if (convEnd && clientDeniesCancellation(userText)) {
-    const facts = { ...(convEnd.state.facts || {}) };
-    if (facts.pendingCancelAuth || facts.pendingConfirmation) {
+  // Mixed "sí pero no canceles" / "todavía no": only rewrite when a cancel is pending.
+  // Do not hijack unrelated phrases like "todavía no sé cuándo" (reschedule).
+  {
+    const live = getConversation(conversationId);
+    const facts = { ...(live?.state.facts || {}) };
+    const cancelPending = Boolean(
+      facts.pendingCancelAuth ||
+        /^(CANCEL_REQUEST|CANCEL_APPOINTMENT|CANCEL_ALL)$/i.test(String(facts.pendingConfirmation || "")),
+    );
+    if (cancelPending && clientDeniesCancellation(userText)) {
       delete facts.pendingCancelAuth;
       facts.pendingConfirmation = "";
-      touchConversation(conversationId, { state: { ...convEnd.state, facts } });
+      if (live) {
+        touchConversation(conversationId, { state: { ...live.state, facts } });
+      }
+      finalText = buildPersistedCancelDenyReply(conversationId);
     }
-    finalText = "Entendido, no cancelo nada. Tu solicitud y la cita siguen activas.";
   }
   const cancelToolOk = trace.toolsExecuted.some(
     (t) => (t.name === "confirm_cancel" || t.name === "cancel") && t.ok,
@@ -803,14 +811,12 @@ export async function runConciergeAgentTurn(input: {
     /\b(cita|solicitud|visita)\s+(ha\s+sido\s+)?cancelad/i.test(finalText) &&
     !cancelToolOk
   ) {
-    const stillOpen = Boolean(getConversation(conversationId)?.state.appointmentId);
-    finalText = stillOpen
-      ? "No cancelé nada: la cita sigue activa. Si quieres cancelarla de verdad, escribe claramente que confirmas la cancelación."
-      : finalText;
+    finalText = buildPersistedCancelDenyReply(conversationId);
   }
+  const convBeforeFinalize = getConversation(conversationId);
   if (
     /\b(visita|cita)\s+(qued[oó]|confirmad|reservad)/i.test(finalText) &&
-    !convEnd?.state.appointmentId
+    !convBeforeFinalize?.state.appointmentId
   ) {
     finalText =
       "Aún no tengo una visita reservada en el calendario. ¿Quieres que revise horarios disponibles?";
@@ -844,7 +850,9 @@ export async function runConciergeAgentTurn(input: {
     phone: String(trace.toolsExecuted.length),
   });
 
-  const session = convEnd ? buildSessionSnapshot(convEnd.state) : null;
+  // Always re-read state after tools/finalize — never return a stale requestCard.
+  const convFresh = getConversation(conversationId);
+  const session = convFresh ? buildSessionSnapshot(convFresh.state) : null;
   return {
     ok: Boolean(finalized.ok),
     reply: finalText,
@@ -852,7 +860,7 @@ export async function runConciergeAgentTurn(input: {
     status: "DONE",
     engine: "n8n",
     modelCalled: trace.modelCalled,
-    leadId: session?.leadBanner || convEnd?.state.activeLeadId || null,
+    leadId: session?.leadBanner || convFresh?.state.activeLeadId || null,
     requestCard: (session?.requestCard as Record<string, unknown> | null) || null,
     chips: session?.chips || [],
     historicalChips: session?.historicalChips || [],

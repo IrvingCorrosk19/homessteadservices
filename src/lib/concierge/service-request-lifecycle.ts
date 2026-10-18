@@ -13,7 +13,7 @@ import { getPlaybook, playbookById } from "@/lib/concierge/service-playbooks";
 import { detectServices, formatRequestBrief } from "@/lib/concierge/playbook-engine";
 import { conciergePhotoBuffers, copyConciergePhotosToRequest } from "@/lib/concierge/photo-link";
 import { getHomesteadDb, getRequestByPublicId } from "@/lib/service-requests";
-import { ingestCanonicalLead, saveLeadPreference } from "@/lib/revenue-store";
+import { getAppointment, getActiveAppointmentIdForLead, ingestCanonicalLead, saveLeadPreference } from "@/lib/revenue-store";
 import { isTestHandoff, shouldCreateCanonicalLead } from "@/lib/concierge-handoff";
 import { parseUtmRecord } from "@/lib/campaign-attribution";
 import {
@@ -391,25 +391,56 @@ export function requestFolioBookingConfirm(publicId: string, when: string, servi
   return `Listo. Tu solicitud ${publicId}${svc ? ` (${svc.trim()})` : ""} quedó agendada para ${when}.`;
 }
 
+/**
+ * Card fields are sourced from persisted HS + active appointment when available.
+ * Conversation memory alone must not invent serviceLabel/when.
+ */
 export function buildRequestCard(state: ConversationState, publicId: string) {
   if (!publicId || publicId.startsWith("DRY-")) return null;
-  const service = state.primaryService || state.service;
+  const row = getRequestByPublicId(publicId);
+  // Prefer DB trade for the folio — never fall back to a parked/prior conversation service.
+  const service = String(row?.service || "").trim() ||
+    (state.activeLeadId === publicId
+      ? String(state.primaryService || state.service || "").trim()
+      : "");
   const playbook = service ? getPlaybook(service) : null;
-  const when =
-    state.pendingSlot?.date && state.pendingSlot?.time
+  const requestCancelled = Boolean(row && /^(CANCELLED|COMPLETED)$/i.test(String(row.status || "")));
+
+  // Prefer live DB row for this lead; state.appointmentId only when it belongs to this folio.
+  let apptLive: { date: string; startTime: string; status: string } | null = null;
+  const leadApptId = getActiveAppointmentIdForLead(publicId);
+  const stateApptId =
+    state.appointmentId && state.activeLeadId === publicId ? state.appointmentId : "";
+  for (const id of [leadApptId, stateApptId].filter(Boolean)) {
+    const appt = getAppointment(id);
+    if (appt && !/^(CANCELLED|COMPLETED)$/i.test(String(appt.status || ""))) {
+      apptLive = { date: appt.date, startTime: appt.startTime, status: String(appt.status || "") };
+      break;
+    }
+  }
+
+  const when = apptLive
+    ? `${apptLive.date} ${apptLive.startTime}`
+    : state.pendingSlot?.date && state.pendingSlot?.time && state.activeLeadId === publicId
       ? `${state.pendingSlot.date} ${state.pendingSlot.time}`
-      : state.appointmentId && state.preferredDate && state.preferredTime
+      : state.preferredDate && state.preferredTime && state.activeLeadId === publicId
         ? `${state.preferredDate} ${state.preferredTime}`
         : "";
-  const pendingCancel = state.facts?.pendingAction === "CONFIRM_CANCEL_REQUEST";
+
+  const pendingCancel =
+    state.facts?.pendingAction === "CONFIRM_CANCEL_REQUEST" ||
+    state.facts?.pendingConfirmation === "CANCEL_REQUEST";
+
   return {
     publicId,
     serviceLabel: playbook?.label || service || "",
-    status: pendingCancel
-      ? ("cancel_pending" as const)
-      : state.appointmentId
-        ? ("scheduled" as const)
-        : ("open" as const),
+    status: requestCancelled
+      ? ("cancelled" as const)
+      : pendingCancel
+        ? ("cancel_pending" as const)
+        : apptLive
+          ? ("scheduled" as const)
+          : ("open" as const),
     when,
   };
 }
