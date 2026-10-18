@@ -1,6 +1,6 @@
 # Matriz ? Widget remote E2E (cierre puntos race-closed review)
 
-**SHA funcional a certificar:** *(se fija en COMMIT tras este commit)*  
+**SHA funcional a certificar:** `b91b1d2` (`b91b1d2a45a1c0f4277760c79c1ea56892e449d3`); tip documental `0b107c8`
 **Conv limpia previa (Ana Vargas):** `5cabd97b-?` (historial; cancel repetia confirmacion ? corregido)  
 **Entorno:** Next `:3095`, n8n `MODE=remote` v4, sim `:8791`, `DATA_DIR=data/agent-dev`  
 **Leyenda:** PASS | FAIL | BLOCKED | NO PROBADO
