@@ -1,0 +1,21 @@
+{
+    "fg_bg":  {
+                  "hs144":  true,
+                  "hs145":  true,
+                  "note":  "confirmed via shade screenshot + dumpsys"
+              },
+    "recents_remove":  {
+                           "pidAfter":  {
+
+                                        },
+                           "physical":  false,
+                           "requestId":  "HS-2026-000146"
+                       },
+    "reminder":  {
+                     "cancelInvalidates":  true,
+                     "appointmentId":  "HA-A06-E2E-mvds0gf3",
+                     "backendOk":  true,
+                     "shadeTitle":  true,
+                     "requestId":  "HS-2026-000147"
+                 }
+}

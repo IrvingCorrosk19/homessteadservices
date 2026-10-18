@@ -1,6 +1,7 @@
 import { getRequestByPublicId, recordTelegramNotified } from "@/lib/service-requests";
 import { postN8nPayload } from "@/lib/n8n";
 import { logError, logInfo } from "@/lib/log";
+import { isOpsTelegramEnabled } from "@/lib/ops-telegram-gate";
 import {
   claimOutboxEvent,
   getOutboxById,
@@ -54,6 +55,9 @@ async function deliverOpsEvent(data: Record<string, unknown>, eventType: string)
 
 async function deliverCancelledEvent(data: Record<string, unknown>, eventType: string) {
   if (eventType === "service_request.cancelled") {
+    if (!isOpsTelegramEnabled()) {
+      return { ok: true as const, cause: "ops_telegram_disabled" };
+    }
     const { fanOutServiceRequestCancelledTelegram } = await import("@/lib/telegram-fanout");
     await fanOutServiceRequestCancelledTelegram(data);
     return { ok: true as const, cause: "telegram_fanout" };
@@ -61,6 +65,9 @@ async function deliverCancelledEvent(data: Record<string, unknown>, eventType: s
   if (eventType === "appointment.cancelled") {
     const appointmentId = String(data.appointmentId || "");
     if (!appointmentId) return { ok: true as const, cause: "no_appointment" };
+    if (!isOpsTelegramEnabled()) {
+      return { ok: true as const, cause: "ops_telegram_disabled" };
+    }
     const { notifyAppointmentEvent } = await import("@/lib/revenue-telegram");
     await notifyAppointmentEvent(appointmentId, "CANCELLED");
     return { ok: true as const, cause: "appointment_telegram" };
@@ -93,15 +100,17 @@ export async function drainAutomationOutbox(limit = 8) {
       const eventType = row.eventType || envelope.eventType;
       const result =
         eventType === "service_request.created"
-          ? await postN8nPayload(envelope.data as never, {
-              eventId: row.eventId,
-              idempotencyKey: row.idempotencyKey,
-              correlationId: row.correlationId,
-            })
+          ? isOpsTelegramEnabled()
+            ? await postN8nPayload(envelope.data as never, {
+                eventId: row.eventId,
+                idempotencyKey: row.idempotencyKey,
+                correlationId: row.correlationId,
+              })
+            : { ok: true as const, cause: "ops_telegram_disabled", httpStatus: 200, durationMs: 0 }
           : eventType === "service_request.cancelled" || eventType === "appointment.cancelled"
             ? await deliverCancelledEvent(envelope.data, eventType)
             : await deliverOpsEvent(envelope.data, eventType);
-      if (result.ok && eventType === "service_request.created") {
+      if (result.ok && eventType === "service_request.created" && isOpsTelegramEnabled()) {
         // One business event → N Telegram deliveries. n8n keeps primary chat;
         // Homestead fans out to other eligible operators without duplicating HS/outbox.
         const { fanOutServiceRequestTelegram } = await import("@/lib/telegram-fanout");
@@ -132,7 +141,7 @@ export async function drainAutomationOutbox(limit = 8) {
         continue;
       }
       markOutboxDelivered(row.eventId);
-      if (eventType === "service_request.created") {
+      if (eventType === "service_request.created" && isOpsTelegramEnabled()) {
         const saved = getRequestByPublicId(row.correlationId);
         if (saved) recordTelegramNotified(saved);
       }

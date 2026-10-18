@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "subjectId": "op:2",
+  "phase": "new",
+  "deviceHashPrefix": "db721756c0e3",
+  "targetedDevices": 1,
+  "skippedOtherDevices": 2,
+  "offset": "30m",
+  "timezone": "America/Panama",
+  "physical_note": "FCM accept ? recepción física",
+  "solicitud_guardada": {
+    "publicId": "HS-2026-000145",
+    "isTest": 0,
+    "automationScrubbed": 0
+  },
+  "aviso_recibido_backend": {
+    "outboxEventId": "f8d083b2-79c2-4b10-9e10-7045586341ed",
+    "n8n_http": 200,
+    "n8n_ok": true,
+    "fcmAccepted": null,
+    "physical_reception": "PENDING_A06_SHADE"
+  },
+  "cleanup": {
+    "keepOpen": true,
+    "tap_solicitud": "/solicitudes/HS-2026-000145",
+    "tap_cita": "/citas/HA-A06-E2E-mvdry2be",
+    "requestId": "HS-2026-000145",
+    "appointmentId": "HA-A06-E2E-mvdry2be"
+  }
+}

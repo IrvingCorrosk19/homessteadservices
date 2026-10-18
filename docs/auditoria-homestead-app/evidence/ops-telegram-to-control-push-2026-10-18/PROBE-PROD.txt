@@ -1,0 +1,20 @@
+Probe prod 2026-10-18 (read-only)
+
+CONTROL_PUSH_ENABLED=true
+CONTROL_PUSH_SUBJECT_ID=op:2
+CONTROL_PUSH_REMINDER_OFFSET=30m
+N8N_CONTROL_PUSH_WEBHOOK_URL=configured
+N8N_HOMESTEAD_WEBHOOK_URL=configured
+AUTOMATION_DISPATCH_ENABLED=true
+APPOINTMENT_REMINDER_ENABLED=true
+OPS_TELEGRAM_ENABLED=(unset → default true; gate not deployed yet)
+
+devices op:2 production (revoked=0): 3 tokens, last_seen newest 2026-10-17T18:43:06.015Z
+control_push_outbox: new_request DELIVERED=20; appointment_reminder DELIVERED=9
+control_push_reminders: CANCELLED=17 SENT=3
+automation_outbox open ops: 1 FAILED service_request.created (attempts=8, network_error) — no auto-retry
+
+image=homestead-homestead_web id=sha256:535037c763c6372b9b120bb4a7c26734d681a550532ed22cff677082f8b231e7
+git HEAD local package base: eef0bfb
+
+ADB local: no devices attached → physical verify blocked

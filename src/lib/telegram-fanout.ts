@@ -3,6 +3,7 @@
  * Does NOT create extra HS rows or outbox business events.
  */
 import { adminChatIds, sendTelegramMessage, type TelegramButton } from "@/lib/content-telegram";
+import { isOpsTelegramEnabled } from "@/lib/ops-telegram-gate";
 import { incrementTelegramMetric } from "@/lib/telegram-operators";
 import { logInfo } from "@/lib/log";
 
@@ -11,6 +12,7 @@ function n8nPrimaryChatId() {
 }
 
 export async function fanOutServiceRequestTelegram(data: Record<string, unknown>) {
+  if (!isOpsTelegramEnabled()) return { sent: 0, skipped: true as const, reason: "ops_telegram_disabled" };
   const requestId = String(data.requestId || data.correlationId || "");
   const presentation = data.presentation as { lines?: string[] } | undefined;
   const lines = presentation?.lines?.filter(Boolean) || [];
@@ -76,6 +78,7 @@ export async function fanOutServiceRequestTelegram(data: Record<string, unknown>
 }
 
 export async function fanOutServiceRequestCancelledTelegram(data: Record<string, unknown>) {
+  if (!isOpsTelegramEnabled()) return { sent: 0, skipped: true as const, reason: "ops_telegram_disabled" };
   const requestId = String(data.requestId || data.correlationId || "");
   const service = String((data.service as string) || "");
   const reason = String((data.reason as string) || "");

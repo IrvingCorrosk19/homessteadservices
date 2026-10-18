@@ -2,6 +2,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { isControlIsolated, recordSimulatedCall } from "@/lib/control-isolation";
 import { signHomesteadPayload } from "@/lib/homestead-signature";
 import { logError, logInfo } from "@/lib/log";
+import { isOpsTelegramEnabled } from "@/lib/ops-telegram-gate";
 import { buildSignedPhotoUrl } from "@/lib/photos";
 import {
   customerWhatsAppUrl,
@@ -123,6 +124,12 @@ export async function postN8nPayload(
     recordSimulatedCall("n8n", meta.idempotencyKey);
     return { ok: true as const, cause: "isolated", httpStatus: 200, durationMs: 0 };
   }
+  // Homestead service-request webhook is ops Telegram. Control Push uses its own URL.
+  const eventName = String((payload as HomesteadN8nPayload).event || "");
+  if (eventName === "service_request.created" && !isOpsTelegramEnabled()) {
+    logInfo("N8nNotificationSkipped", { requestId, reason: "ops_telegram_disabled" });
+    return { ok: true as const, cause: "ops_telegram_disabled", httpStatus: 200, durationMs: 0 };
+  }
   if (!url || !secret) {
     logInfo("N8nNotificationSkipped", { requestId, reason: "not_configured" });
     return { ok: false as const, cause: "not_configured", httpStatus: 0, durationMs: 0 };
@@ -195,10 +202,15 @@ export async function postN8nPayload(
 }
 
 export async function notifyN8n(saved: SavedServiceRequest) {
+  if (!isOpsTelegramEnabled()) {
+    logInfo("N8nNotificationSkipped", { requestId: saved.publicId, reason: "ops_telegram_disabled" });
+    return { ok: true as const, cause: "ops_telegram_disabled", httpStatus: 200, durationMs: 0 };
+  }
   const payload = buildN8nPayload(saved);
   const result = await postN8nPayload(payload, {
     idempotencyKey: `${payload.event}:${payload.requestId}`,
     correlationId: saved.publicId,
   });
-  if (result.ok) recordTelegramNotified(saved);
+  if (result.ok && result.cause !== "ops_telegram_disabled") recordTelegramNotified(saved);
+  return result;
 }

@@ -16,6 +16,7 @@ import {
 } from "@/lib/appointment-time";
 import { serviceNeedDetail } from "@/lib/concierge/service-intent";
 import { adminChatIds, sendTelegramMessage, type TelegramButton } from "@/lib/content-telegram";
+import { isOpsTelegramEnabled } from "@/lib/ops-telegram-gate";
 import { customerWhatsAppUrl } from "@/lib/service-requests";
 import { isPublicWhatsAppEnabled } from "@/lib/site";
 import { contact, site } from "@/lib/site";
@@ -541,8 +542,14 @@ export async function notifyAppointmentEvent(
   eventType: "CONFIRMED" | "RESCHEDULED" | "CANCELLED" | "REMINDER",
   extra?: { previousDate?: string; previousTime?: string; offsetLabel?: string; remainingMs?: number },
 ) {
+  if (!isOpsTelegramEnabled()) {
+    return { sent: 0, skipped: "ops_telegram_disabled" as const };
+  }
   const appointment = getAppointment(appointmentId);
   if (!appointment) return { sent: 0 };
+  if (eventType === "REMINDER" && getLead(appointment.leadId)?.isTest) {
+    return { sent: 0, skipped: "is_test" };
+  }
   if (eventType === "REMINDER" && !reminderEligibleStatus(appointment.status)) {
     return { sent: 0, skipped: appointment.status };
   }

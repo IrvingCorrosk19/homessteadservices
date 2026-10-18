@@ -1,0 +1,12 @@
+{
+    "bg":  {
+               "physical":  false,
+               "notifCount":  0,
+               "requestId":  "HS-2026-000145"
+           },
+    "fg":  {
+               "physical":  false,
+               "notifCount":  0,
+               "requestId":  "HS-2026-000144"
+           }
+}
