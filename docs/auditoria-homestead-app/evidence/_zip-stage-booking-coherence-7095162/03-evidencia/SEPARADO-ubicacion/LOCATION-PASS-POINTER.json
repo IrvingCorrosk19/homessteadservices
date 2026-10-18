@@ -1,0 +1,7 @@
+{
+  "separated": true,
+  "locationSha": "b47f034",
+  "locationEvidence": "browser-e2e-widget-remote/verify-location-geo-vs-problem.json",
+  "locationResult": "PASS",
+  "note": "No reabrir. Este ZIP es solo coherencia de reserva 7095162."
+}

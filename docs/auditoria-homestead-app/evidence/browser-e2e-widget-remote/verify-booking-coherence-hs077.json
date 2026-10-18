@@ -209,12 +209,16 @@
   "transcript": [
     {
       "user": "Hola, tengo una fuga en el lavamanos de la cocina",
-      "reply": "Entiendo que tienes una fuga en el lavamanos de la cocina. Podemos ayudarte con eso. \n\nPara proceder, necesitaría saber en qué área de Panamá te encuentras. Además, si tienes una fecha o hora preferida para que coordinemos una visita, por favor házmelo saber. No te preocupes por el teléfono ahora, lo podemos dejar para",
+      "reply": "Entiendo que tienes una fuga en el lavamanos de la cocina. Podemos ayudarte con eso. \n\nPara proceder, necesitaría saber en qué área de Panamá te encuentras. Además, si tienes una fecha o hora preferida para que coordinemos una visita, por favor házmelo saber. No te preocupes por el teléfono ahora, lo podemos dejar para más tarde.",
+      "atUser": "2026-10-18T02:00:46.797Z",
+      "atReply": "2026-10-18T02:00:49.737Z",
       "card": null
     },
     {
       "user": "Soy Vera Book, teléfono 65506672, vivo en San Francisco apto 4",
       "reply": "He registrado tu solicitud de servicio de plomería para atender la fuga en el lavamanos de la cocina en San Francisco. El número de referencia de tu solicitud es HS-2026-000078.\n\nSi tienes alguna preferencia de fecha y hora para la visita, por favor indícamela para que pueda verificar la disponibilidad.",
+      "atUser": "2026-10-18T02:00:49.776Z",
+      "atReply": "2026-10-18T02:00:51.960Z",
       "card": {
         "publicId": "HS-2026-000078",
         "status": "open",
@@ -223,7 +227,9 @@
     },
     {
       "user": "¿Qué horarios tienen disponibles?",
-      "reply": "Aquí tienes los horarios disponibles para el servicio de plomería:\n\n- Lunes, 19 de octubre, a las 4:00 p. m.\n- Lunes, 19 de octubre, a las 6:00 p. m.\n- Martes, 20 de octubre, a las 8:00 a. m.\n- Martes, 20 de octubre, a las 10:00 a. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para que pueda proceder a",
+      "reply": "Aquí tienes los horarios disponibles para el servicio de plomería:\n\n- Lunes, 19 de octubre, a las 4:00 p. m.\n- Lunes, 19 de octubre, a las 6:00 p. m.\n- Martes, 20 de octubre, a las 8:00 a. m.\n- Martes, 20 de octubre, a las 10:00 a. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para que pueda proceder a realizar la reserva.",
+      "atUser": "2026-10-18T02:00:51.996Z",
+      "atReply": "2026-10-18T02:00:54.813Z",
       "card": {
         "publicId": "HS-2026-000078",
         "status": "open",
@@ -233,6 +239,8 @@
     {
       "user": "Me sirve 4:00 p. m.",
       "reply": "La visita para atender la fuga en el lavamanos de la cocina ha sido confirmada para el lunes, 19 de octubre, a las 4:00 p. m. en tu dirección en San Francisco.\n\nSi necesitas más información o realizar algún cambio, no dudes en decírmelo. ¡Gracias por confiar en Homestead Services!",
+      "atUser": "2026-10-18T02:00:54.843Z",
+      "atReply": "2026-10-18T02:00:57.227Z",
       "card": {
         "publicId": "HS-2026-000078",
         "status": "scheduled",
@@ -242,6 +250,8 @@
     {
       "user": "ok, confirmo la zona",
       "reply": "Tu visita ya está confirmada para 2026-10-19 16:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso.",
+      "atUser": "2026-10-18T02:00:57.265Z",
+      "atReply": "2026-10-18T02:00:59.377Z",
       "card": {
         "publicId": "HS-2026-000078",
         "status": "scheduled",
@@ -251,6 +261,8 @@
     {
       "user": "Me equivoqué, es en El Cangrejo, apartamento 8",
       "reply": "Actualicé la dirección a El Cangrejo, apto 8. Tu visita sigue confirmada para 2026-10-19 16:00. No hace falta volver a reservar.",
+      "atUser": "2026-10-18T02:00:59.430Z",
+      "atReply": "2026-10-18T02:01:00.439Z",
       "card": {
         "publicId": "HS-2026-000078",
         "status": "scheduled",
@@ -260,6 +272,8 @@
     {
       "user": "solo confirmo que quedó todo bien",
       "reply": "¡Perfecto! Todo está en orden para tu visita de plomería el 19 de octubre a las 4:00 p. m. en El Cangrejo, apto 8. Si necesitas algo más, aquí estoy para ayudarte.",
+      "atUser": "2026-10-18T02:01:00.465Z",
+      "atReply": "2026-10-18T02:01:01.516Z",
       "card": {
         "publicId": "HS-2026-000078",
         "status": "scheduled",
@@ -267,54 +281,10 @@
       }
     },
     {
-      "user": "Hola, tengo una fuga en el fregadero",
-      "reply": "Entiendo que tienes una fuga en el fregadero y necesitas asistencia de plomería. Para poder ayudarte mejor, ¿podrías decirme en qué zona de Panamá te encuentras? Esto nos ayudará a coordinar la atención adecuada.",
-      "card": null
-    },
-    {
-      "user": "Soy Nora Persist, teléfono 65511523, estoy en Costa del Este apto 2B",
-      "reply": "He registrado tu solicitud para atender la fuga en el fregadero en Costa del Este. El número de referencia de tu solicitud es HS-2026-000079.\n\nSi tienes alguna preferencia de fecha y hora para la visita, por favor házmelo saber para poder verificar la disponibilidad.",
-      "card": {
-        "publicId": "HS-2026-000079",
-        "status": "open",
-        "when": ""
-      }
-    },
-    {
-      "user": "¿Qué horarios tienen mañana?",
-      "reply": "Para mañana, tenemos disponible un horario a las 6:00 p. m. ¿Te gustaría que reserve este espacio para ti?",
-      "card": {
-        "publicId": "HS-2026-000079",
-        "status": "open",
-        "when": ""
-      }
-    },
-    {
-      "user": "Me sirve 6:00 p. m.",
-      "reply": "Tu solicitud HS-2026-000079 ya quedó registrada y la visita quedó en 2026-10-19 18:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso.",
-      "card": {
-        "publicId": "HS-2026-000079",
-        "status": "scheduled",
-        "when": "2026-10-19 18:00"
-      }
-    },
-    {
-      "user": "Quiero cancelar la solicitud completa",
-      "reply": "¿Confirmas que deseas cancelar la solicitud HS-2026-000079? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
-      "card": {
-        "publicId": "HS-2026-000079",
-        "status": "cancel_pending",
-        "when": "2026-10-19 18:00"
-      }
-    },
-    {
-      "user": "sí",
-      "reply": "Tu solicitud HS-2026-000079 ha sido cancelada exitosamente. Si necesitas asistencia en el futuro, no dudes en contactarnos.",
-      "card": null
-    },
-    {
       "user": "Quiero cancelar la solicitud completa",
       "reply": "¿Confirmas que deseas cancelar la solicitud HS-2026-000078? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+      "atUser": "2026-10-18T02:01:12.861Z",
+      "atReply": "2026-10-18T02:01:14.486Z",
       "card": {
         "publicId": "HS-2026-000078",
         "status": "cancel_pending",
@@ -324,7 +294,48 @@
     {
       "user": "sí",
       "reply": "Tu solicitud ha sido cancelada exitosamente. Si necesitas ayuda en el futuro, no dudes en contactarnos. ¡Gracias por considerar Homestead Services!",
+      "atUser": "2026-10-18T02:01:14.510Z",
+      "atReply": "2026-10-18T02:01:16.090Z",
       "card": null
     }
-  ]
+  ],
+  "transcriptPostPersistInject": [
+    {
+      "user": "Hola, tengo una fuga en el fregadero",
+      "reply": "Entiendo que tienes una fuga en el fregadero y necesitas asistencia de plomería. Para poder ayudarte mejor, ¿podrías decirme en qué zona de Panamá te encuentras? Esto nos ayudará a coordinar la atención adecuada.",
+      "atUser": "2026-10-18T02:01:01.543Z",
+      "atReply": "2026-10-18T02:01:02.482Z"
+    },
+    {
+      "user": "Soy Nora Persist, teléfono 65511523, estoy en Costa del Este apto 2B",
+      "reply": "He registrado tu solicitud para atender la fuga en el fregadero en Costa del Este. El número de referencia de tu solicitud es HS-2026-000079.\n\nSi tienes alguna preferencia de fecha y hora para la visita, por favor házmelo saber para poder verificar la disponibilidad.",
+      "atUser": "2026-10-18T02:01:02.505Z",
+      "atReply": "2026-10-18T02:01:04.543Z"
+    },
+    {
+      "user": "¿Qué horarios tienen mañana?",
+      "reply": "Para mañana, tenemos disponible un horario a las 6:00 p. m. ¿Te gustaría que reserve este espacio para ti?",
+      "atUser": "2026-10-18T02:01:04.576Z",
+      "atReply": "2026-10-18T02:01:06.411Z"
+    },
+    {
+      "user": "Me sirve 6:00 p. m.",
+      "reply": "Tu solicitud HS-2026-000079 ya quedó registrada y la visita quedó en 2026-10-19 18:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso.",
+      "atUser": "2026-10-18T02:01:06.438Z",
+      "atReply": "2026-10-18T02:01:08.314Z"
+    },
+    {
+      "user": "Quiero cancelar la solicitud completa",
+      "reply": "¿Confirmas que deseas cancelar la solicitud HS-2026-000079? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+      "atUser": "2026-10-18T02:01:08.338Z",
+      "atReply": "2026-10-18T02:01:10.793Z"
+    },
+    {
+      "user": "sí",
+      "reply": "Tu solicitud HS-2026-000079 ha sido cancelada exitosamente. Si necesitas asistencia en el futuro, no dudes en contactarnos.",
+      "atUser": "2026-10-18T02:01:10.817Z",
+      "atReply": "2026-10-18T02:01:12.838Z"
+    }
+  ],
+  "transcriptSource": "concierge_messages (full body) + requestCard from verify run"
 }

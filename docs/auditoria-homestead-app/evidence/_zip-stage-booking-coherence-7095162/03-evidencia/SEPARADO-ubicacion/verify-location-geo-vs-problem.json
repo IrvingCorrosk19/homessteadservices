@@ -1,0 +1,188 @@
+{
+  "ok": true,
+  "layer": "funciones+api+db",
+  "checks": [
+    {
+      "name": "reject_geo_en_la_cocina",
+      "ok": true,
+      "detail": "en la cocina"
+    },
+    {
+      "name": "extract_no_geo_en_la_cocina",
+      "ok": true,
+      "detail": "location= problemLocation=cocina"
+    },
+    {
+      "name": "reject_geo_debajo_del_lavamanos",
+      "ok": true,
+      "detail": "debajo del lavamanos"
+    },
+    {
+      "name": "extract_no_geo_debajo_del_lavamanos",
+      "ok": true,
+      "detail": "location= problemLocation=debajo del lavamanos"
+    },
+    {
+      "name": "reject_geo_en_el_baño",
+      "ok": true,
+      "detail": "en el baño"
+    },
+    {
+      "name": "extract_no_geo_en_el_baño",
+      "ok": true,
+      "detail": "location= problemLocation=baño"
+    },
+    {
+      "name": "reject_geo_el_lavamanos_de_la_cocina",
+      "ok": true,
+      "detail": "el lavamanos de la cocina"
+    },
+    {
+      "name": "extract_no_geo_el_lavamanos_de_la_cocina",
+      "ok": true,
+      "detail": "location= problemLocation=lavamanos de la cocina"
+    },
+    {
+      "name": "after_problem_no_false_zone",
+      "ok": true,
+      "detail": "loc="
+    },
+    {
+      "name": "san_francisco_wins",
+      "ok": true,
+      "detail": "loc=San Francisco unit=4"
+    },
+    {
+      "name": "unit_4",
+      "ok": true,
+      "detail": "unit=4"
+    },
+    {
+      "name": "correction_cangrejo",
+      "ok": true,
+      "detail": "loc=El Cangrejo unit=8 problem=Hola, tengo una fuga en el lavamanos de la cocina"
+    },
+    {
+      "name": "api_conv_location_sf",
+      "ok": true,
+      "detail": "conv.location=San Francisco unit=4"
+    },
+    {
+      "name": "api_hs_location_sf",
+      "ok": true,
+      "detail": "hs.location=San Francisco msgHasLavamanos=true"
+    },
+    {
+      "name": "api_unit_4",
+      "ok": true,
+      "detail": {
+        "convUnit": "4",
+        "hsUnit": "4"
+      }
+    },
+    {
+      "name": "after_reload_turn_sf",
+      "ok": true,
+      "detail": "loc=San Francisco"
+    },
+    {
+      "name": "correction_api_cangrejo",
+      "ok": true,
+      "detail": "loc=El Cangrejo unit=8 problem=Hola, tengo una fuga en el lavamanos de la cocina"
+    },
+    {
+      "name": "correction_hs_synced",
+      "ok": true,
+      "detail": "hs.location=El Cangrejo msg=[Asistente web Homestead]\nPlomería\nZona: El Cangrejo\nHola, tengo una fuga en el lavamanos de la cocina\nZona: El Cangrejo. Tipo: apartment. Unidad: 8. Preferenci"
+    }
+  ],
+  "leadId": "HS-2026-000077",
+  "conversationId": "7b39c04b-d982-4cb5-af75-23ae4d543e71",
+  "after": {
+    "location": "El Cangrejo",
+    "unit": "8",
+    "problem": "Hola, tengo una fuga en el lavamanos de la cocina",
+    "hsLocation": "El Cangrejo"
+  },
+  "before": {
+    "hs068": {
+      "note": "pre-fix evidence from CORRELACION/cancel-scopes-browser-HS068.json",
+      "location": "El Lavamanos De La Cocina",
+      "unit": "4",
+      "problem": "Hola, tengo una fuga en el lavamanos de la cocina",
+      "hsMessageHadFalseZone": true
+    }
+  },
+  "transcript": [
+    {
+      "user": "Hola, tengo una fuga en el lavamanos de la cocina",
+      "reply": "Entiendo que tienes una fuga en el lavamanos de la cocina. Para poder ayudarte mejor, necesito algunos datos adicionales. ¿Podrías decirme en qué área de Panamá te encuentras? Además, si tienes una fecha o hora preferida para la visita, házmelo saber.",
+      "card": null
+    },
+    {
+      "user": "Soy Vera Geo, teléfono 65488478, vivo en San Francisco apto 4",
+      "reply": "He registrado tu solicitud para atender la fuga en el lavamanos de la cocina en San Francisco. El número de referencia de tu solicitud es HS-2026-000077. \n\nSi tienes alguna fecha u hora preferida para la visita, por favor házmelo saber para verificar la disponibilidad.",
+      "card": {
+        "publicId": "HS-2026-000077",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "¿Qué horarios tienen disponibles?",
+      "reply": "Tenemos los siguientes horarios disponibles para atender la fuga en tu lavamanos:\n\n- Lunes, 19 de octubre, a las 4:00 p. m.\n- Lunes, 19 de octubre, a las 6:00 p. m.\n- Martes, 20 de octubre, a las 8:00 a. m.\n- Martes, 20 de octubre, a las 10:00 a. m.\n\nPor favor, indícame cuál de e",
+      "card": {
+        "publicId": "HS-2026-000077",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "Me sirve 4:00 p. m.",
+      "reply": "Tu solicitud HS-2026-000077 ya quedó registrada. No pude completar este mensaje ahora. Tus datos y turnos previos siguen guardados; dime cómo seguimos o usa el formulario de contacto.",
+      "card": {
+        "publicId": "HS-2026-000077",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "user": "ok, confirmo la zona",
+      "reply": "Parece que hubo un problema al intentar reservar el horario. Por favor, confirma nuevamente si deseas el lunes, 19 de octubre, a las 4:00 p. m., para que pueda proceder con la reserva.",
+      "card": {
+        "publicId": "HS-2026-000077",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "user": "Me equivoqué, es en El Cangrejo, apartamento 8",
+      "reply": "He actualizado la dirección a El Cangrejo, apartamento 8. Sin embargo, parece que hubo un problema al intentar reservar el horario de las 4:00 p. m. el lunes, 19 de octubre. Podrías confirmar nuevamente si deseas este horario para proceder con la reserva.",
+      "card": {
+        "publicId": "HS-2026-000077",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "user": "Quiero cancelar la solicitud completa",
+      "reply": "¿Confirmas que deseas cancelar la solicitud HS-2026-000077? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+      "card": {
+        "publicId": "HS-2026-000077",
+        "serviceLabel": "Plomería",
+        "status": "cancel_pending",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "user": "sí",
+      "reply": "Tu solicitud HS-2026-000077 ha sido cancelada con éxito. Si necesitas ayuda en el futuro, no dudes en contactarnos. ¡Que tengas un buen día!",
+      "card": null
+    }
+  ]
+}

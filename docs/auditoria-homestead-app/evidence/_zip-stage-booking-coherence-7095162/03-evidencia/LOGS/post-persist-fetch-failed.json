@@ -1,0 +1,36 @@
+{
+  "stage": "fetch failed",
+  "events": [
+    {
+      "event": "APPOINTMENT_SERVICE_SNAPSHOTTED",
+      "timestamp": "2026-10-18T02:01:08.049Z",
+      "contentJobId": "HA-4340771d",
+      "stage": "plumbing"
+    },
+    {
+      "event": "ConciergeAgentTurnFailed",
+      "timestamp": "2026-10-18T02:01:08.311Z",
+      "contentJobId": "9439eaff",
+      "stage": "fetch failed"
+    },
+    {
+      "event": "ConciergePostPersistReplyFailed",
+      "timestamp": "2026-10-18T02:01:08.313Z",
+      "contentJobId": "9439eaff",
+      "stage": "fetch failed",
+      "phone": "HA-4340771d"
+    }
+  ],
+  "dbFact": "fetch failed",
+  "appointmentKept": {
+    "appointment_id": "HA-4340771d",
+    "lead_id": "HS-2026-000079",
+    "date": "2026-10-19",
+    "start_time": "18:00",
+    "status": "CANCELLED",
+    "created_at": "2026-10-18T02:01:08.044Z",
+    "confirmed_at": "2026-10-18T02:01:08.044Z"
+  },
+  "reconciledReply": "Tu solicitud HS-2026-000079 ya quedó registrada y la visita quedó en 2026-10-19 18:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso.",
+  "sourceLog": "terminals/731312.txt (Next :3095 during directed verify)"
+}
