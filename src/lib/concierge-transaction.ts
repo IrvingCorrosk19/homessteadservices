@@ -33,8 +33,9 @@ export type ActiveSessionSnapshot = {
   requestCard: {
     publicId: string;
     serviceLabel: string;
-    status: "open" | "scheduled" | "cancel_pending";
+    status: "open" | "scheduled" | "cancel_pending" | "cancelled";
     when: string;
+    preferredWhen?: string;
   } | null;
   awaitingSlotSelection: boolean;
   bookingPending: boolean;

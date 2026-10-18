@@ -28,8 +28,14 @@ Leída por el proceso Next (`:3095`) y scripts de verificación locales.
 
 ## Asignación de responsable (recordatorios)
 
-`createAppointment` **no** asigna operador.  
-Camino soportado usado en evidencia: `setAppointmentAssignee(appointmentId, "op:2")` en `src/lib/control-push.ts` (mismo helper que admin assign), luego `syncAppointmentPushReminder`.
+`createAppointment` **no** auto-asigna operador (sin regla de negocio de autoasignación).
+
+Camino administrativo existente (probado en lab):
+1. `POST /api/admin/appointments/[appointmentId]` con `{ "action": "assign", "assignedTo": "op:2" }`
+2. Handler: `src/app/api/admin/appointments/[appointmentId]/route.ts` → `setAppointmentAssignee(appointmentId, assignedTo)` (`src/lib/control-push.ts`)
+3. `syncAppointmentPushReminder(appointmentId)` programa reminder solo si `assigneeMatchesPushSubject(assignedTo)` contra `CONTROL_PUSH_SUBJECT_ID` / `CONTROL_PUSH_ASSIGNEE_ALIASES`
+
+Sin asignación coincidente → reminder `scheduled:false` (`reason: not_assigned_to_subject`).
 
 ## Lab inject (solo carrera concurrente)
 

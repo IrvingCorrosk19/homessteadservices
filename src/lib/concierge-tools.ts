@@ -756,7 +756,11 @@ export async function executeConciergeTool(
       return { result: { ok: false, reason: cancelled.errorCode || "cancel_failed" }, state, leadId };
     }
     if (!isConciergeDryRun() && !cancelled.alreadyCancelled) {
-      await notifyAppointmentEvent(state.appointmentId, "CANCELLED");
+      try {
+        await notifyAppointmentEvent(state.appointmentId, "CANCELLED");
+      } catch {
+        // Persist already succeeded — never fail the customer cancel on notify outage.
+      }
     }
     state = applyAppointmentOnlyCancelledState(state);
     return {

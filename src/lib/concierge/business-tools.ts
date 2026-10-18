@@ -50,11 +50,13 @@ import {
 } from "@/lib/concierge/compose-conversational-ask";
 import { maybeLogContactBeforeNeed } from "@/lib/concierge/supervised-improvement";
 import {
+  clientAffirmsCancellation,
   clientAffirmsSecondService,
   clientDeniesCancellation,
   clientNamedRescheduleTarget,
   clientSelectedOfferedSlot,
   createPendingCancelAuth,
+  parsePendingCancelAuth,
   requestVisibleToConversation,
   serializePendingCancelAuth,
   verifyCancelConfirmation,
@@ -671,8 +673,38 @@ export async function toolCancel(
     if (!targetId || targetId.startsWith("DRY-")) {
       return fail("cancel", "no_target", scope === "appointment" ? "No hay cita activa" : "No hay solicitud activa");
     }
+    const wantedAction = scope === "appointment" ? "CANCEL_APPOINTMENT" : "CANCEL_REQUEST";
+    const existing = parsePendingCancelAuth(conv.state.facts?.pendingCancelAuth);
+    const existingLive =
+      existing &&
+      !existing.consumedAt &&
+      existing.conversationId === conversationId &&
+      existing.action === wantedAction &&
+      existing.targetId === targetId &&
+      Date.parse(existing.expiresAt) >= Date.now();
+
+    // Valid pending of same scope+target: first "sí" must execute — never re-prepare.
+    if (existingLive && clientAffirmsCancellation(userText)) {
+      return toolCancel(conversationId, scope, true, opts);
+    }
+    if (existingLive) {
+      const what =
+        wantedAction === "CANCEL_APPOINTMENT"
+          ? "solo la cita (la solicitud queda abierta)"
+          : `la solicitud ${targetId}`;
+      return ok("cancel", {
+        awaitingConfirmation: true,
+        scope,
+        targetId,
+        reusedPending: true,
+        reply: `¿Confirmas que cancelo ${what}? Responde "sí" para confirmar o "no" para dejarlo como está.`,
+        preparedTurnId: existing.preparedTurnId,
+        expiresAt: existing.expiresAt,
+      });
+    }
+
     const prepared = createPendingCancelAuth({
-      action: scope === "appointment" ? "CANCEL_APPOINTMENT" : "CANCEL_REQUEST",
+      action: wantedAction,
       targetId,
       conversationId,
       preparedTurnId: turnId || `prep:${Date.now()}`,

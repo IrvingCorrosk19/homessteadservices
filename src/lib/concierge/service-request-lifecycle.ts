@@ -419,13 +419,21 @@ export function buildRequestCard(state: ConversationState, publicId: string) {
     }
   }
 
+  // Live appointment only — never surface a cancelled cita as when.
+  // Client preference (if any) is separate so cancel-only-appt leaves when empty.
   const when = apptLive
     ? `${apptLive.date} ${apptLive.startTime}`
     : state.pendingSlot?.date && state.pendingSlot?.time && state.activeLeadId === publicId
       ? `${state.pendingSlot.date} ${state.pendingSlot.time}`
-      : state.preferredDate && state.preferredTime && state.activeLeadId === publicId
-        ? `${state.preferredDate} ${state.preferredTime}`
-        : "";
+      : "";
+  const preferredWhen =
+    !apptLive &&
+    !(state.pendingSlot?.date && state.pendingSlot?.time) &&
+    state.preferredDate &&
+    state.preferredTime &&
+    state.activeLeadId === publicId
+      ? `${state.preferredDate} ${state.preferredTime}`
+      : "";
 
   const pendingCancel =
     state.facts?.pendingAction === "CONFIRM_CANCEL_REQUEST" ||
@@ -442,5 +450,6 @@ export function buildRequestCard(state: ConversationState, publicId: string) {
           ? ("scheduled" as const)
           : ("open" as const),
     when,
+    ...(preferredWhen ? { preferredWhen } : {}),
   };
 }

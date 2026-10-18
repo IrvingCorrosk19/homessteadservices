@@ -36,6 +36,7 @@ import {
 import { bumpConversationStateVersion, claimTurn, getTurn, updateTurn } from "@/lib/concierge/turn-store";
 import type { ToolResultEnvelope, TurnReplyPayload } from "@/lib/concierge/turn-protocol";
 import { clientDeniesCancellation } from "@/lib/concierge/operation-auth";
+import { getAppointment } from "@/lib/revenue-store";
 import { logError, logInfo } from "@/lib/log";
 import { CONCIERGE_BUILD_MARKER } from "@/lib/concierge-knowledge";
 
@@ -462,6 +463,7 @@ async function executeAgentTool(
         userText,
       });
     case "prepare_cancel": {
+      // prepare_cancel with a live pending + client "sí" routes to confirm (single execution).
       const scope = args.scope === "appointment" ? "appointment" : "request";
       return toolCancel(conversationId, scope, false, { userText, turnId });
     }
@@ -475,38 +477,79 @@ async function executeAgentTool(
   }
 }
 
-function recoveryReply(
+/** Exported for directed recovery tests after persist-then-reply-failure. */
+export function recoveryReply(
   code: string,
-  confirmed?: { leadId?: string; appointmentId?: string; tools?: string[] },
+  confirmed?: {
+    leadId?: string;
+    appointmentId?: string;
+    appointmentWhen?: string;
+    bookedOrRescheduled?: boolean;
+    tools?: string[];
+  },
 ): string {
   const bits: string[] = [];
   if (confirmed?.leadId) bits.push(`Tu solicitud ${confirmed.leadId} ya quedó registrada`);
-  if (confirmed?.appointmentId) bits.push(`la visita quedó reservada`);
+  if (confirmed?.appointmentId && confirmed.appointmentWhen) {
+    bits.push(
+      confirmed.bookedOrRescheduled
+        ? `la visita quedó en ${confirmed.appointmentWhen}`
+        : `tienes visita en ${confirmed.appointmentWhen}`,
+    );
+  } else if (confirmed?.appointmentId) {
+    bits.push(`la visita quedó reservada`);
+  }
   const saved = bits.length ? `${bits.join(" y ")}. ` : "";
+  // Operation already persisted: never ask to repeat book/reschedule.
+  if (confirmed?.bookedOrRescheduled && confirmed.appointmentWhen) {
+    return `${saved}Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso.`;
+  }
   if (code === "rounds_exhausted") {
     return `${saved}Avancé con lo confirmado en sistema, pero necesito un momento más para cerrar el detalle. ¿Sigues o prefieres que el equipo te contacte?`;
   }
   if (code === "turn_budget") {
-    return `${saved}Este paso tomó más de lo esperado; lo ya guardado no se perdió. Reenvía el mensaje o usa el formulario si prefieres.`;
+    return `${saved}Este paso tomó más de lo esperado; lo ya guardado no se perdió. ¿Seguimos con otra consulta o prefieres el formulario?`;
   }
   if (code === "openai_isolated" || code === "openai_key_missing") {
-    return `${saved}Ahora mismo no puedo completar la conversación inteligente. Puedes usar el formulario de contacto o reintentar en un momento.`;
+    return `${saved}Ahora mismo no puedo completar la conversación inteligente. Puedes usar el formulario de contacto o continuar en un momento.`;
   }
   if (code.startsWith("openai_")) {
-    return `${saved}Tuve un problema técnico al procesar tu mensaje. Reintenta o usa el formulario de contacto.`;
+    return `${saved}Tuve un problema técnico al armar la respuesta. Lo ya guardado no se perdió; dime cómo seguimos.`;
   }
-  return `${saved}No pude completar este mensaje ahora. Tus datos y turnos previos siguen guardados; reintenta en un momento o usa el formulario de contacto.`;
+  return `${saved}No pude completar este mensaje ahora. Tus datos y turnos previos siguen guardados; dime cómo seguimos o usa el formulario de contacto.`;
 }
 
-function buildConfirmedRecovery(
+/** Exported for directed recovery tests. */
+export function buildConfirmedRecovery(
   conversationId: string,
   toolsExecuted: Array<{ name: string; ok: boolean }>,
-): { leadId?: string; appointmentId?: string; tools: string[] } {
+): {
+  leadId?: string;
+  appointmentId?: string;
+  appointmentWhen?: string;
+  bookedOrRescheduled?: boolean;
+  tools: string[];
+} {
   const conv = getConversation(conversationId);
   const okTools = toolsExecuted.filter((t) => t.ok).map((t) => t.name);
+  const bookedOrRescheduled = okTools.some((n) =>
+    /^(book_appointment|reschedule|create_appointment|reschedule_appointment)$/i.test(n),
+  );
+  const appointmentId = conv?.state.appointmentId || undefined;
+  let appointmentWhen = "";
+  if (appointmentId) {
+    const appt = getAppointment(appointmentId);
+    if (appt?.date && appt?.startTime && !/^(CANCELLED|COMPLETED)$/i.test(String(appt.status || ""))) {
+      appointmentWhen = `${appt.date} ${appt.startTime}`;
+    } else if (conv?.state.preferredDate && conv?.state.preferredTime) {
+      appointmentWhen = `${conv.state.preferredDate} ${conv.state.preferredTime}`;
+    }
+  }
   return {
     leadId: conv?.state.activeLeadId || undefined,
-    appointmentId: conv?.state.appointmentId || undefined,
+    appointmentId,
+    appointmentWhen: appointmentWhen || undefined,
+    bookedOrRescheduled,
     tools: okTools,
   };
 }

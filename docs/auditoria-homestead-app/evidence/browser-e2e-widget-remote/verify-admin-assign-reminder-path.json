@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "adminPath": "POST /api/admin/appointments/[appointmentId] { action:'assign', assignedTo:'op:2' } → setAppointmentAssignee → syncAppointmentPushReminder",
+  "noAutoAssign": "createAppointment does not set assigned_to",
+  "beforeAssignee": "",
+  "afterAssignee": "op:2",
+  "syncBefore": {
+    "ok": true,
+    "scheduled": false,
+    "reason": "not_assigned_to_subject"
+  },
+  "syncAfter": {
+    "ok": true,
+    "scheduled": true,
+    "fireAt": "2026-11-10T19:30:00.000Z",
+    "reminderId": "8efe8185-9cc6-408b-a6d2-8da1c6a69382"
+  },
+  "pending": {
+    "reminder_id": "8efe8185-9cc6-408b-a6d2-8da1c6a69382",
+    "status": "PENDING",
+    "subject_id": "op:2"
+  },
+  "apptId": "HA-c1f5098e",
+  "leadId": "HS-2026-000055"
+}

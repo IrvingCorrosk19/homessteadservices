@@ -33,8 +33,10 @@ type PendingPhoto = {
 type RequestCard = {
   publicId: string;
   serviceLabel: string;
-  status: "open" | "scheduled" | "cancel_pending";
+  status: "open" | "scheduled" | "cancel_pending" | "cancelled";
   when: string;
+  /** Client preference only — never a cancelled/live visit substitute. */
+  preferredWhen?: string;
 };
 
 type SlotGroup = {
@@ -1224,6 +1226,12 @@ export function ConciergeWidget() {
                   <div className="mt-0.5 font-mono text-[0.72rem] tracking-wide">{requestCard.publicId}</div>
                   {requestCard.serviceLabel ? (
                     <div className="text-charcoal/75">{requestCard.serviceLabel}</div>
+                  ) : null}
+                  {requestCard.when ? (
+                    <div className="text-charcoal/75">Visita: {requestCard.when}</div>
+                  ) : null}
+                  {!requestCard.when && requestCard.preferredWhen ? (
+                    <div className="text-charcoal/60">Preferencia: {requestCard.preferredWhen}</div>
                   ) : null}
                 </div>
               )}

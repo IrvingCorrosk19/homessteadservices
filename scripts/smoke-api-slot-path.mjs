@@ -1,6 +1,6 @@
 /**
- * Short browser-equivalent smoke (same /api/concierge/chat as widget) after race fix.
- * Verifies offer → Me sirve → card when matches DB; then concurrent is covered by verify-busy-slot-race.
+ * API smoke (fetch → /api/concierge/chat). Not a browser UI run.
+ * Verifies offer → Me sirve → requestCard.when matches DB.
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";

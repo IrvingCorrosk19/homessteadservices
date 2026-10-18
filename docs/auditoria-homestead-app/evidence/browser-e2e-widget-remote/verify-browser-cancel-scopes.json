@@ -1,0 +1,120 @@
+{
+  "ok": true,
+  "results": [
+    {
+      "name": "booked",
+      "ok": true,
+      "detail": "lead=HS-2026-000056 appt=HA-addb2e07 card.when=2026-10-19 14:00"
+    },
+    {
+      "name": "A_one_confirm_cancels_appt",
+      "ok": true,
+      "detail": "appt=CANCELLED req=NEW confirmAsks=1"
+    },
+    {
+      "name": "A_card_when_cleared",
+      "ok": true,
+      "detail": "status=open when= preferredWhen=2026-10-19 14:00"
+    },
+    {
+      "name": "B_request_cancelled",
+      "ok": true,
+      "detail": "lead=HS-2026-000057 status=CANCELLED reply=La solicitud HS-2026-000057 ha sido cancelada con éxito. Si necesitas ayuda en e"
+    }
+  ],
+  "transcript": [
+    {
+      "user": "Hola, tengo una fuga en el lavamanos",
+      "reply": "Entiendo que tienes una fuga en el lavamanos y necesitas asistencia de plomería. Para poder ayudarte mejor, ¿podrías decirme en qué zona de Panamá te encuentras? Esto nos ayudará a coordinar una visita más eficiente.",
+      "requestCard": null
+    },
+    {
+      "user": "Soy Bruno Cancel, teléfono 65336141, vivo en El Cangrejo casa",
+      "reply": "He registrado tu solicitud de servicio de plomería para la fuga en el lavamanos en El Cangrejo. El número de solicitud es HS-2026-000056.\n\nSi tienes una preferencia de fecha y hora para la visita, por favor házmelo saber para que pueda verificar la disponibilidad.",
+      "requestCard": {
+        "publicId": "HS-2026-000056",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "¿Qué horarios tienen disponibles?",
+      "reply": "Tenemos los siguientes horarios disponibles para mañana:\n\n- Lunes, 19 de octubre, 8:00 a. m.\n- Lunes, 19 de octubre, 10:00 a. m.\n- Lunes, 19 de octubre, 12:00 p. m.\n- Lunes, 19 de octubre, 2:00 p. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para coordinar la visita.",
+      "requestCard": {
+        "publicId": "HS-2026-000056",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "Me sirve 2:00 p. m.",
+      "reply": "La cita para el servicio de plomería ha sido confirmada para mañana, lunes 19 de octubre, a las 2:00 p. m. en tu residencia en El Cangrejo.\n\nSi tienes alguna otra pregunta o necesitas más ayuda, no dudes en decírmelo.",
+      "requestCard": {
+        "publicId": "HS-2026-000056",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 14:00"
+      }
+    },
+    {
+      "user": "Quiero cancelar solo la cita, no la solicitud",
+      "reply": "¿Confirmas que deseas cancelar solo la cita programada para mañana a las 2:00 p. m.? La solicitud de servicio quedará abierta. Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+      "requestCard": {
+        "publicId": "HS-2026-000056",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 14:00"
+      }
+    },
+    {
+      "user": "sí",
+      "reply": "La cita programada para mañana a las 2:00 p. m. ha sido cancelada. Sin embargo, tu solicitud de servicio de plomería sigue activa. Si deseas reprogramar o necesitas más asistencia, házmelo saber.",
+      "requestCard": {
+        "publicId": "HS-2026-000056",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": "",
+        "preferredWhen": "2026-10-19 14:00"
+      }
+    },
+    {
+      "user": "Hola, necesito electricidad: un tomacorriente no funciona",
+      "reply": "Entiendo que tienes un problema con un tomacorriente que no funciona. Para poder ayudarte mejor, necesitaría saber en qué zona de Panamá te encuentras. Además, si tienes alguna preferencia de fecha y hora para una posible visita, por favor házmelo saber.",
+      "requestCard": null
+    },
+    {
+      "user": "Soy Bruno Req, teléfono 65340010, estoy en El Cangrejo",
+      "reply": "Parece que hubo un problema al intentar registrar tu solicitud. Vamos a intentar nuevamente. ¿Podrías confirmarme si hay algún detalle adicional que quieras agregar o si deseas proceder tal como está?",
+      "requestCard": null
+    },
+    {
+      "user": "Por ahora solo registra la solicitud, todavía no agendo",
+      "reply": "Tu solicitud para el servicio eléctrico ha sido registrada exitosamente con el número de referencia HS-2026-000057. Si en algún momento decides agendar una visita, por favor házmelo saber y con gusto te asistiré con la coordinación. Si tienes alguna otra pregunta o necesitas más ayuda, estoy aquí para ayudarte.",
+      "requestCard": {
+        "publicId": "HS-2026-000057",
+        "serviceLabel": "Electricidad",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "Cancela la solicitud completa por favor",
+      "reply": "¿Confirmas que deseas cancelar la solicitud HS-2026-000057? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+      "requestCard": {
+        "publicId": "HS-2026-000057",
+        "serviceLabel": "Electricidad",
+        "status": "cancel_pending",
+        "when": ""
+      }
+    },
+    {
+      "user": "sí",
+      "reply": "La solicitud HS-2026-000057 ha sido cancelada con éxito. Si necesitas ayuda en el futuro, no dudes en contactarnos. Estoy aquí para asistirte con cualquier otra consulta o servicio que necesites.",
+      "requestCard": null
+    }
+  ],
+  "cid": "94ffe4f1-52ad-4b92-a83d-bb59f2b2fa75",
+  "cidB": "7d8219c5-11b5-4176-afb9-2f30ac40179a"
+}
