@@ -3,7 +3,7 @@
 **Conv limpia (recorrido 7 puntos):** `5cabd97b-b52e-48f2-adf6-903db5f056a0`  
 **Smoke post-fix carrera (chat API = widget):** Laura Smoke / HS-2026-000030 / HA-65c8ef6c  
 **Base previa (historial):** `c09afe7` + ZIP 2026-10-17 (archivado en `_historial-2026-10-17/`)  
-**Commit a certificar:** `fb933bc` (tip; funcional `9296f93` + carrera)
+**Commit a certificar:** `68b33f5` (c�digo funcional carrera; tip repo puede incluir meta SHA)
 **Entorno:** Next `:3095`, n8n lab `MODE=remote` v4, sim push `:8791`, SQLite `data/agent-dev`  
 **Datos sintéticos (recorrido limpio):** Ana Vargas / `+50766779901` / Punta Pacífica  
 **Leyenda:** PASS | FAIL | BLOCKED | NO PROBADO
