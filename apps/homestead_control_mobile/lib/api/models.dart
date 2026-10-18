@@ -222,6 +222,34 @@ class RelatedAppointment {
   String get zone => "${raw["zone"] ?? ""}";
 }
 
+class CommercialInfo {
+  CommercialInfo(this.raw);
+  final Map<String, dynamic> raw;
+
+  String get commercialStage => "${raw["commercialStage"] ?? "NEW"}";
+  String get commercialStageLabel => "${raw["commercialStageLabel"] ?? commercialStage}";
+  String get owner => "${raw["owner"] ?? ""}";
+  String get lastContactAt => "${raw["lastContactAt"] ?? ""}";
+  String get lastContactChannel => "${raw["lastContactChannel"] ?? ""}";
+  String get lastContactResult => "${raw["lastContactResult"] ?? ""}";
+  String get nextAction => "${raw["nextAction"] ?? ""}";
+  String get nextFollowUpAt => "${raw["nextFollowUpAt"] ?? ""}";
+  String get followUpState => "${raw["followUpState"] ?? "none"}";
+  String get originLabel => "${raw["originLabel"] ?? ""}";
+  String get lostReason => "${raw["lostReason"] ?? ""}";
+
+  Map<String, dynamic>? get quote {
+    final q = raw["quote"];
+    return q is Map ? Map<String, dynamic>.from(q) : null;
+  }
+
+  List<Map<String, dynamic>> get contacts {
+    final list = raw["contacts"];
+    if (list is! List) return const [];
+    return list.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+  }
+}
+
 class ServiceRequestItem {
   ServiceRequestItem(this.raw);
   final Map<String, dynamic> raw;
@@ -239,6 +267,28 @@ class ServiceRequestItem {
   bool get securityReviewRequired =>
       raw["securityReviewRequired"] == true || status.toUpperCase().contains("SECURITY");
   String get securityReviewReason => "${raw["securityReviewReason"] ?? ""}";
+
+  String get commercialStage =>
+      "${raw["commercialStage"] ?? commercial?.commercialStage ?? "NEW"}";
+  String get commercialStageLabel =>
+      "${raw["commercialStageLabel"] ?? commercial?.commercialStageLabel ?? "Nueva"}";
+  String get nextFollowUpAt =>
+      "${raw["nextFollowUpAt"] ?? commercial?.nextFollowUpAt ?? ""}";
+  String get lastContactAt =>
+      "${raw["lastContactAt"] ?? commercial?.lastContactAt ?? ""}";
+  String get originLabel => "${raw["originLabel"] ?? commercial?.originLabel ?? ""}";
+  String get quoteStatus => "${raw["quoteStatus"] ?? commercial?.quote?["status"] ?? ""}";
+  double? get quoteTotal {
+    final v = raw["quoteTotal"] ?? commercial?.quote?["total"];
+    if (v == null) return null;
+    return double.tryParse("$v");
+  }
+
+  CommercialInfo? get commercial {
+    final c = raw["commercial"];
+    if (c is Map) return CommercialInfo(Map<String, dynamic>.from(c));
+    return null;
+  }
 
   List<ServiceRequestHistoryEntry> get history {
     final list = raw["history"];

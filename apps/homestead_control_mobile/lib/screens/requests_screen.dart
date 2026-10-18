@@ -19,6 +19,15 @@ class _RequestsScreenState extends State<RequestsScreen> {
   List<ServiceRequestItem> _items = [];
   bool _loading = true;
   String? _error;
+  String _queue = "";
+
+  static const _queues = <(String, String)>[
+    ("", "Todas"),
+    ("new_uncontacted", "Nuevas sin contactar"),
+    ("followups_today", "Seguimiento hoy"),
+    ("followups_overdue", "Vencidos"),
+    ("quotes_pending", "Cotiz. pendientes"),
+  ];
 
   @override
   void initState() {
@@ -38,7 +47,10 @@ class _RequestsScreenState extends State<RequestsScreen> {
       _error = null;
     });
     try {
-      final items = await context.read<SessionController>().api.serviceRequests(q: _q.text);
+      final items = await context.read<SessionController>().api.serviceRequests(
+            q: _q.text,
+            queue: _queue,
+          );
       if (!mounted) return;
       setState(() {
         _items = items;
@@ -76,7 +88,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: TextField(
               controller: _q,
               decoration: InputDecoration(
@@ -90,12 +102,36 @@ class _RequestsScreenState extends State<RequestsScreen> {
               onSubmitted: (_) => _load(),
             ),
           ),
+          SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              children: _queues.map((entry) {
+                final selected = _queue == entry.$1;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: FilterChip(
+                    label: Text(entry.$2),
+                    selected: selected,
+                    onSelected: (_) {
+                      setState(() => _queue = entry.$1);
+                      _load();
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
           if (!online)
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text("Sin conexión. Mostrando último resultado si hay.", style: TextStyle(color: HomesteadColors.danger)),
+                child: Text(
+                  "Sin conexión. Mostrando último resultado si hay.",
+                  style: TextStyle(color: HomesteadColors.danger),
+                ),
               ),
             ),
           if (_loading) const LinearProgressIndicator(),
@@ -133,32 +169,46 @@ class _RequestsScreenState extends State<RequestsScreen> {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: Text(item.publicId, style: const TextStyle(fontWeight: FontWeight.w700)),
-                                      ),
-                                      if (item.securityReviewRequired)
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: HomesteadColors.accent.withValues(alpha: 0.2),
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                          child: const Text(
-                                            "Seguridad",
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
-                                              color: HomesteadColors.accentDeep,
-                                            ),
-                                          ),
+                                        child: Text(
+                                          item.publicId,
+                                          style: const TextStyle(fontWeight: FontWeight.w700),
                                         ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: HomesteadColors.navy.withValues(alpha: 0.08),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Text(
+                                          item.commercialStageLabel,
+                                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                        ),
+                                      ),
                                     ],
                                   ),
                                   Text("${item.name} · ${item.phone}"),
-                                  Text("${item.service} · ${item.status}"),
-                                  Text(formatPanamaIso(item.createdAt), style: const TextStyle(color: HomesteadColors.mist)),
-                                  if (item.message.isNotEmpty)
-                                    Text(item.message, maxLines: 3, overflow: TextOverflow.ellipsis),
-                                  const SizedBox(height: 8),
+                                  Text("${item.service} · ops: ${item.status}"),
+                                  if (item.nextFollowUpAt.isNotEmpty)
+                                    Text(
+                                      "Seguimiento: ${formatPanamaIso(item.nextFollowUpAt)}",
+                                      style: const TextStyle(color: HomesteadColors.accentDeep),
+                                    ),
+                                  if (item.lastContactAt.isNotEmpty)
+                                    Text(
+                                      "Último contacto: ${formatPanamaIso(item.lastContactAt)}",
+                                      style: const TextStyle(color: HomesteadColors.mist, fontSize: 13),
+                                    ),
+                                  if (item.quoteTotal != null)
+                                    Text(
+                                      "Cotiz. ${item.quoteStatus}: ${item.quoteTotal} PAB",
+                                      style: const TextStyle(fontWeight: FontWeight.w600),
+                                    ),
+                                  Text(
+                                    formatPanamaIso(item.createdAt),
+                                    style: const TextStyle(color: HomesteadColors.mist),
+                                  ),
+                                  const SizedBox(height: 4),
                                   Align(
                                     alignment: Alignment.centerRight,
                                     child: TextButton(

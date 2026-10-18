@@ -3,7 +3,7 @@
 **Dispositivo:** R8YYA17KR3V · SM-A065M · `adb devices -l` OK  
 **APK:** `1.2.4+19` · SHA-256 `49BFF9A6FD10EE8984E907034321497D0D21B534DDAB187EA7E89E962DF53D4C`  
 **Backend:** `https://homestead.lat` · push single-device hash prefix `db721756c0e3`  
-**Telegram ops:** se mantuvo operativo durante estas pruebas; corte selectivo pendiente post-PASS.
+**Telegram ops:** operativo durante las pruebas APK; **re-corte** `OPS_TELEGRAM_ENABLED=false` tras PASS (shade `HS-2026-000163`).
 
 ## Causas raíz
 
@@ -47,6 +47,5 @@ Notas: no se enviaron WhatsApp ni se completaron llamadas. Push solo al token A0
 
 ## Pendientes
 
-- Corte selectivo Telegram ops (`OPS_TELEGRAM_ENABLED=false`) tras este PASS.
-- Limpieza fixtures A06 `HS-2026-00015x` / `HA-A06-E2E-*` en DB cuando convenga.
+- Limpieza fixtures A06 `HS-2026-00015x`–`163` / `HA-A06-E2E-*` en DB cuando convenga.
 - Layout “Estudio activo…” vertical en Inicio (ajeno a este corte; no bloquea contacto/nav).

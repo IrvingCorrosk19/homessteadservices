@@ -8,6 +8,7 @@ import "../state/session_controller.dart";
 import "../theme/homestead_theme.dart";
 import "../util/client_phone.dart";
 import "../util/panama_time.dart";
+import "quote_editor_screen.dart";
 
 class RequestDetailScreen extends StatefulWidget {
   const RequestDetailScreen({
@@ -99,6 +100,117 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _recordContact({required String channel}) async {
+    if (_busy) return;
+    final result = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(title: Text("Resultado del contacto", style: TextStyle(fontWeight: FontWeight.w700))),
+            ListTile(title: const Text("Logré hablar / respondió"), onTap: () => Navigator.pop(ctx, "REACHED")),
+            ListTile(title: const Text("No contestó"), onTap: () => Navigator.pop(ctx, "NO_ANSWER")),
+            ListTile(title: const Text("Dejé mensaje"), onTap: () => Navigator.pop(ctx, "LEFT_MESSAGE")),
+            ListTile(title: const Text("Número incorrecto"), onTap: () => Navigator.pop(ctx, "WRONG_NUMBER")),
+            ListTile(title: const Text("Pidió que lo llamemos después"), onTap: () => Navigator.pop(ctx, "CALLBACK_REQUESTED")),
+          ],
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+
+    DateTime? followUp;
+    if (result == "CALLBACK_REQUESTED" || result == "NO_ANSWER" || result == "LEFT_MESSAGE") {
+      followUp = DateTime.now().add(const Duration(days: 1));
+      final picked = await showDatePicker(
+        context: context,
+        initialDate: followUp,
+        firstDate: DateTime.now(),
+        lastDate: DateTime.now().add(const Duration(days: 90)),
+      );
+      if (picked != null) {
+        followUp = DateTime(picked.year, picked.month, picked.day, 10);
+      }
+    }
+
+    setState(() => _busy = true);
+    try {
+      final res = await context.read<SessionController>().api.postCommercial(
+            publicId: widget.publicId,
+            body: {
+              "action": "record_contact",
+              "channel": channel,
+              "result": result,
+              "idempotencyKey": _uuid.v4(),
+              "nextAction": followUp != null ? "CALL_BACK" : "WAIT_CUSTOMER",
+              if (followUp != null) "nextFollowUpAt": followUp.toUtc().toIso8601String(),
+            },
+          );
+      if (!mounted) return;
+      if (res["ok"] != true) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${res["error"] ?? "Error"}")));
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(res["already"] == true ? "Contacto ya registrado" : "Contacto registrado")),
+        );
+        await _load();
+      }
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _markLost() async {
+    final reason = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(title: Text("Motivo de pérdida", style: TextStyle(fontWeight: FontWeight.w700))),
+            ListTile(title: const Text("Precio"), onTap: () => Navigator.pop(ctx, "PRICE")),
+            ListTile(title: const Text("Sin respuesta"), onTap: () => Navigator.pop(ctx, "NO_RESPONSE")),
+            ListTile(title: const Text("Fuera de cobertura"), onTap: () => Navigator.pop(ctx, "OUT_OF_COVERAGE")),
+            ListTile(title: const Text("Cliente desistió"), onTap: () => Navigator.pop(ctx, "CUSTOMER_WITHDREW")),
+            ListTile(title: const Text("Otro"), onTap: () => Navigator.pop(ctx, "OTHER")),
+          ],
+        ),
+      ),
+    );
+    if (reason == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await context.read<SessionController>().api.postCommercial(
+            publicId: widget.publicId,
+            body: {"action": "set_stage", "stage": "LOST", "lostReason": reason},
+          );
+      await _load();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _openQuote(ServiceRequestItem item) {
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute(
+            builder: (_) => QuoteEditorScreen(
+              publicId: item.publicId,
+              customerName: item.name,
+              service: item.service,
+            ),
+          ),
+        )
+        .then((_) => _load());
   }
 
   ClientPhone _clientPhone(ServiceRequestItem item) => ClientPhone.classify(item.phone);
@@ -384,6 +496,65 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                             style: const TextStyle(color: HomesteadColors.mist, fontSize: 13),
                           ),
                         ],
+                        const SizedBox(height: 6),
+                        const Text(
+                          "Abrir WhatsApp o el marcador no registra el contacto. Usa los botones de abajo.",
+                          style: TextStyle(color: HomesteadColors.mist, fontSize: 12),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: _busy ? null : () => _recordContact(channel: "WHATSAPP"),
+                                child: const Text("Registrar contacto WA"),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: _busy ? null : () => _recordContact(channel: "PHONE"),
+                                child: const Text("Registrar llamada"),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        const Text("Seguimiento comercial", style: TextStyle(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 6),
+                        Text("Etapa: ${item.commercialStageLabel}  ·  ops: ${item.status}"),
+                        if ((item.commercial?.originLabel ?? item.originLabel).isNotEmpty)
+                          Text("Origen: ${item.commercial?.originLabel ?? item.originLabel}"),
+                        if (item.lastContactAt.isNotEmpty)
+                          Text("Último contacto: ${formatPanamaIso(item.lastContactAt)}"),
+                        if (item.nextFollowUpAt.isNotEmpty)
+                          Text(
+                            "Próximo seguimiento: ${formatPanamaIso(item.nextFollowUpAt)}",
+                            style: const TextStyle(color: HomesteadColors.accentDeep),
+                          ),
+                        if (item.commercial?.quote != null) ...[
+                          Text(
+                            "Cotización: ${item.commercial!.quote!["quoteNumber"] ?? ""} · "
+                            "${item.commercial!.quote!["status"]} · "
+                            "${item.commercial!.quote!["total"] ?? "—"} "
+                            "${item.commercial!.quote!["currency"] ?? "PAB"}",
+                          ),
+                          if ("${item.commercial!.quote!["acceptedBy"] ?? ""}".isNotEmpty)
+                            Text(
+                              "Aceptación registrada por: ${item.commercial!.quote!["acceptedBy"]}",
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                        ],
+                        const SizedBox(height: 8),
+                        FilledButton.tonal(
+                          onPressed: _busy ? null : () => _openQuote(item),
+                          child: const Text("Cotización"),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton(
+                          onPressed: _busy ? null : _markLost,
+                          child: const Text("Marcar oportunidad perdida"),
+                        ),
                         if (item.message.isNotEmpty) ...[
                           const SizedBox(height: 12),
                           const Text("Mensaje del cliente", style: TextStyle(fontWeight: FontWeight.w700)),

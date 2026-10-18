@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "requestId": "HS-2026-000163",
+  "detailHasCommercial": true,
+  "contactOk": true,
+  "idempotentDup": true,
+  "quoteId": "HQ-2026-000004",
+  "quoteTotal": 60,
+  "expectedTotal": 60.0,
+  "totalMatches": true,
+  "queueOk": true,
+  "funnel": {
+    "nuevas": 24,
+    "contactadas": 0,
+    "cotizadas": 1,
+    "aceptadas": 0,
+    "perdidas": 0,
+    "valorCotizado": 0,
+    "valorAceptado": 0,
+    "currency": "PAB",
+    "note": "Valor cotizado \u2260 cobrado. No se reporta margen ni rentabilidad aqu\u00ed."
+  }
+}

@@ -24,6 +24,7 @@ import {
   updateRequestStatus,
 } from "@/lib/service-requests";
 import { addRevenueEvent, setPipeline } from "@/lib/revenue-store";
+import { getCommercialSnapshot } from "@/lib/control-commercial";
 
 export const REJECT_REASON_CATEGORIES = [
   "SECURITY_RISK",
@@ -83,7 +84,7 @@ export function assertSecurityReviewAllowsBooking(publicId: string) {
   return { ok: true as const };
 }
 
-function writeAudit(input: {
+export function writeAudit(input: {
   publicId: string;
   action: string;
   actor: string;
@@ -904,6 +905,7 @@ export function getServiceRequestDispositionView(publicId: string) {
       id,
       label: REJECT_REASON_LABELS[id],
     })),
+    commercial: getCommercialSnapshot(publicId),
   };
 }
 

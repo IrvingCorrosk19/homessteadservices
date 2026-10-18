@@ -296,15 +296,38 @@ class HomesteadApi {
 
   Future<Map<String, dynamic>> errors() => _get("/api/admin/content/errors");
 
-  Future<List<ServiceRequestItem>> serviceRequests({String q = "", String status = "ALL"}) async {
-    final body = await _get("/api/admin/service-requests", {
+  Future<List<ServiceRequestItem>> serviceRequests({
+    String q = "",
+    String status = "ALL",
+    String queue = "",
+  }) async {
+    final query = <String, String>{
       "q": q,
       "status": status,
-    });
+    };
+    if (queue.isNotEmpty) query["queue"] = queue;
+    final body = await _get("/api/admin/service-requests", query);
     final list = body["requests"];
     if (list is! List) return const [];
     return list.whereType<Map>().map((e) => ServiceRequestItem(Map<String, dynamic>.from(e))).toList();
   }
+
+  Future<Map<String, dynamic>> commercialSummary() => _get("/api/admin/commercial/summary");
+
+  Future<Map<String, dynamic>> postCommercial({
+    required String publicId,
+    required Map<String, dynamic> body,
+  }) =>
+      _post("/api/admin/service-requests/$publicId/commercial", body);
+
+  Future<Map<String, dynamic>> postQuote({
+    required String publicId,
+    required Map<String, dynamic> body,
+  }) =>
+      _post("/api/admin/service-requests/$publicId/quotes", body);
+
+  Future<Map<String, dynamic>> getQuote(String publicId) =>
+      _get("/api/admin/service-requests/$publicId/quotes");
 
   Future<ServiceRequestItem> serviceRequestDetail(String publicId) async {
     final body = await _get("/api/admin/service-requests/$publicId");

@@ -1,37 +1,30 @@
 # STATUS — Retirada Telegram ops → Control Push
 
-## Estado actual (2026-10-18)
+## Cerrado 2026-10-18
 
 | Paso | Estado |
 | --- | --- |
-| Inventario rutas | **HECHO** — ver `INVENTARIO.md` |
-| Código `OPS_TELEGRAM_ENABLED` | **PREPARADO** (default `true`; no aplicado en prod) |
-| Validación aislada del gate | **HECHO** — `node scripts/verify-ops-telegram-gate.mjs` |
-| Recorrido backend Control Push op:2 | **LISTO** — env + devices; script `scripts/hs-a06-push-e2e.js` (scrubs automation_outbox) |
-| Recepción física en APK | **PENDIENTE** — sin ADB (`List of devices attached` vacío) |
-| Apagado Telegram ops en prod | **BLOQUEADO** hasta verificación física |
-| SHA desplegado con flag off | N/A (no desplegado) |
+| Inventario | HECHO |
+| Push físico A06 (solo token `db721756c0e3`) | **PASS** — ver `INFORME-FISICO.md` |
+| Gate `OPS_TELEGRAM_ENABLED` versionado | **df95906** |
+| Deploy prod flag `false` | **HECHO** — ver `DEPLOY-RESULT.md` |
+| Post: push sí / Telegram ops no | **PASS** (`HS-2026-000149` shade; `HS-2026-000148` outbox 1ms) |
+| Cleanup fixtures | HECHO |
+| Content Telegram | Intactos |
 
-## Verificación física requerida (op:2 / A06)
+SHA gate: `df95906` · Image (corte inicial): `sha256:7715c73b…` · Backup: `/opt/backups/concierge-n8n-pre-20261018-070853`
 
-Antes de poner `OPS_TELEGRAM_ENABLED=false` en prod:
+## Re-enable temporal (APK contacto/nav)
 
-1. Conectar A06 (`R8YYA17KR3V`), app Homestead Control autenticada como operador verificado.
-2. `KEEP_OPEN=1` + `hs-a06-push-e2e.js` (solo op:2; automation_outbox scrubbed → sin Telegram ops ni clientes).
-3. Confirmar en dispositivo (no basta FCM accepted / outbox DELIVERED):
-   - Nueva solicitud en shade (BG / retirado de recientes)
-   - Recordatorio de cita asignada
-   - Tap → detalle/agenda correcta, sin pantalla roja ni duplicados
-   - Cancel/reprog invalida reminder anterior
-4. Documentar PNGs/XML en esta carpeta.
-5. Entonces: backup → `OPS_TELEGRAM_ENABLED=false` + redeploy compose → post-check sin Telegram ops, content Telegram intacto.
+Durante corrección APK Control (WhatsApp/Call + deep link) se reactivó `OPS_TELEGRAM_ENABLED=true` para no cortar ops hasta PASS físico de recepción + apertura de detalle.
 
-## Rollback (cuando se aplique el apagado)
+## Re-off post PASS nav (mismo día)
 
-1. En `/opt/apps/homestead/deploy/vps/.env`: `OPS_TELEGRAM_ENABLED=true` (o eliminar la línea).
-2. `docker compose up -d homestead_web` (sin rebuild si solo cambia env).
-3. Verificar: nueva solicitud genera entrega n8n/Telegram; Control Push sigue igual.
-
-## Nota
-
-Última recepción física documentada: `a06-push-live-2026-10-16` (PASS). Esta tarea exige re-verificación antes del apagado; no se reutiliza ese PASS como cierre.
+| Campo | Valor |
+| --- | --- |
+| Motivo | Matriz contacto/nav A06 PASS (`de69ba4`, APK `1.2.4+19`) |
+| Env | `OPS_TELEGRAM_ENABLED=false` (efectivo en contenedor) |
+| Control Push | `CONTROL_PUSH_ENABLED=true` |
+| Health | HTTP 200 |
+| Push post-reoff | `HS-2026-000163` → shade `phone/70-reoff-shade.png` |
+| Evidencia APK | `../control-contact-nav-2026-10-18/MATRIZ.md` |
