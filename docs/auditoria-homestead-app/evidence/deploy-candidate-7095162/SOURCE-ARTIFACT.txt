@@ -1,0 +1,12 @@
+﻿FUNCTIONAL_SHA=7095162a8783a08d0300864c6866b67f331a48b9
+WORKTREE=C:\Proyectos\homestead-deploy-candidate-7095162 (detached, clean)
+ARCHIVE=homestead-git-archive-7095162-20261017-213030.tar
+ARCHIVE_NOTE=git archive --prefix=homestead/ of exact SHA; WIP from main tree not included
+CANDIDATE_IMAGE_ID=sha256:eabbfb2ba0f5bed4009d770cdd91a00968e8cea21cae691ba3ac17a36c7f9765
+CANDIDATE_TAG=homestead-homestead_web:candidate-7095162
+CANDIDATE_TAG_STAMPED=homestead-homestead_web:candidate-7095162-20261017-213630
+PROD_DEPLOYED_SHA=d104ad6
+PROD_IMAGE_ID=sha256:81f7069b371e702ddaf65a4ca617295878bca243d0b8db026d219849b88ff7f1
+PROD_UNCHANGED=yes
+BUILD_OVERLAYS=see vps-build-20261017-213630/CANDIDATE-BUILD-OVERLAYS.txt
+SANITIZE=no .env/.sqlite/.concierge-test-inject in candidate tree; no sim push URL in image scan

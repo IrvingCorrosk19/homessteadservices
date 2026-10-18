@@ -1,0 +1,7 @@
+functional_sha=7095162a8783a08d0300864c6866b67f331a48b9
+overlay_1=.dockerignore /data only
+overlay_2=add supervised-improvement.ts
+overlay_3=import clientAffirmsCancellation in agent-turn.ts
+overlay_4=remove conversationId from persistServiceRequest args in service-request-lifecycle.ts
+note=Overlays are build-unblock only; booking-coherence logic remains 7095162.
+stamp=20261017-213630

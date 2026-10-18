@@ -1,0 +1,2 @@
+﻿# dockerignore at 7095162 contains bare pattern 'data' which excludes src/data from Docker context.
+# Candidate build applies overlay: change to '/data' and '/data/**' only in candidate tree (not committed yet).

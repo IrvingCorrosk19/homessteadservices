@@ -1,0 +1,4 @@
+SERVER_JS=yes
+AGENT_TURN=present
+SRC_DATA_IMAGES=absent
+SIM:

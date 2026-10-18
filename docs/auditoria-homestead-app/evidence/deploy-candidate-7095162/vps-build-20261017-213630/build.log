@@ -1,0 +1,257 @@
+BUILD_START at=2026-10-17T21:36:30-05:00
+FUNCTIONAL_SHA=7095162a8783a08d0300864c6866b67f331a48b9
+RUNNING_BEFORE=sha256:81f7069b371e702ddaf65a4ca617295878bca243d0b8db026d219849b88ff7f1
+=== BUILD OVERLAYS (packaging/typecheck only) ===
+overlay_supervised=ok
+39:import { clientAffirmsCancellation, clientDeniesCancellation } from "@/lib/concierge/operation-auth";
+970:    if (!prepOk && softAsk && !hasPending && !clientAffirmsCancellation(userText)) {
+overlay_import_affirm=ok
+overlay_lifecycle=ok
+SANITIZE_UNEXPECTED
+526:export function resolveLiveVisit(conversationId: string): {
+588:  const live = resolveLiveVisit(conversationId);
+ Image homestead-candidate-7095162-homestead_web Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 985B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.04kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:20-alpine
+#3 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 253B 0.0s done
+#4 DONE 0.1s
+
+#5 [deps 1/5] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#5 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 0.1s done
+#5 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 102.05kB 0.1s done
+#6 DONE 0.2s
+
+#7 [deps 2/5] WORKDIR /app
+#7 CACHED
+
+#8 [deps 3/5] RUN apk add --no-cache python3 make g++
+#8 CACHED
+
+#9 [deps 4/5] COPY package.json package-lock.json ./
+#9 CACHED
+
+#10 [deps 5/5] RUN npm ci
+#10 CACHED
+
+#11 [builder 3/5] COPY --from=deps /app/node_modules ./node_modules
+#11 CACHED
+
+#12 [builder 4/5] COPY . .
+#12 DONE 0.3s
+
+#13 [builder 5/5] RUN npm run build
+#13 1.556 
+#13 1.556 > homestead-services@1.0.0 build
+#13 1.556 > next build
+#13 1.556 
+#13 2.637 ▲ Next.js 16.3.1 (Turbopack)
+#13 2.721 ✓ Running next.config.ts took 80ms
+#13 2.746 
+#13 2.754 ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+#13 2.754 
+#13 2.754   To migrate automatically, run:
+#13 2.754   npx @next/codemod@canary middleware-to-proxy .
+#13 2.754 
+#13 2.754   Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+#13 2.950   Creating an optimized production build ...
+#13 23.66 ✓ Compiled successfully in 20.0s
+#13 23.67   Running TypeScript ...
+#13 64.28   Finished TypeScript in 41s ...
+#13 64.29   Collecting page data using 5 workers ...
+#13 68.74   Generating static pages using 5 workers (0/54) ...
+#13 68.94   Generating static pages using 5 workers (13/54) 
+#13 69.09   Generating static pages using 5 workers (26/54) 
+#13 70.22   Generating static pages using 5 workers (40/54) 
+#13 70.88 ✓ Generating static pages using 5 workers (54/54) in 2.1s
+#13 70.90   Finalizing page optimization ...
+#13 73.62 
+#13 73.63 Route (app)
+#13 73.63 ┌ ○ /
+#13 73.63 ├ ○ /_not-found
+#13 73.63 ├ ƒ /admin
+#13 73.63 ├ ƒ /admin/citas
+#13 73.63 ├ ƒ /admin/clientes
+#13 73.63 ├ ƒ /admin/clientes/[customerId]
+#13 73.63 ├ ƒ /admin/configuracion/operadores
+#13 73.63 ├ ƒ /admin/contenido
+#13 73.63 ├ ƒ /admin/contenido/[publicId]
+#13 73.63 ├ ƒ /admin/contenido/campanas
+#13 73.63 ├ ƒ /admin/contenido/campanas/[campaignId]
+#13 73.63 ├ ƒ /admin/contenido/errores
+#13 73.63 ├ ƒ /admin/contenido/lotes
+#13 73.63 ├ ƒ /admin/contenido/lotes/[batchId]
+#13 73.63 ├ ƒ /admin/contenido/nuevo
+#13 73.63 ├ ƒ /admin/copilot
+#13 73.63 ├ ƒ /admin/login
+#13 73.63 ├ ƒ /admin/offline
+#13 73.63 ├ ƒ /admin/retencion
+#13 73.63 ├ ƒ /admin/solicitudes
+#13 73.63 ├ ƒ /admin/solicitudes/[requestId]
+#13 73.63 ├ ƒ /admin/trabajos
+#13 73.63 ├ ƒ /admin/trabajos/[jobId]
+#13 73.63 ├ ƒ /api/admin/appointments
+#13 73.63 ├ ƒ /api/admin/appointments/[appointmentId]
+#13 73.63 ├ ƒ /api/admin/automation/health
+#13 73.63 ├ ƒ /api/admin/automation/replay
+#13 73.63 ├ ƒ /api/admin/autonomous/signals
+#13 73.63 ├ ƒ /api/admin/autonomous/signals/[signalId]
+#13 73.63 ├ ƒ /api/admin/content/batches
+#13 73.63 ├ ƒ /api/admin/content/batches/[batchId]
+#13 73.63 ├ ƒ /api/admin/content/campaigns
+#13 73.63 ├ ƒ /api/admin/content/campaigns/[campaignId]
+#13 73.63 ├ ƒ /api/admin/content/campaigns/[campaignId]/pause
+#13 73.63 ├ ƒ /api/admin/content/errors
+#13 73.63 ├ ƒ /api/admin/content/home
+#13 73.63 ├ ƒ /api/admin/content/intake
+#13 73.63 ├ ƒ /api/admin/content/intake/[batchKey]
+#13 73.63 ├ ƒ /api/admin/content/jobs
+#13 73.63 ├ ƒ /api/admin/content/jobs/[publicId]
+#13 73.63 ├ ƒ /api/admin/content/jobs/[publicId]/action
+#13 73.63 ├ ƒ /api/admin/content/jobs/[publicId]/media
+#13 73.63 ├ ƒ /api/admin/content/jobs/[publicId]/preview
+#13 73.63 ├ ƒ /api/admin/content/jobs/[publicId]/recover
+#13 73.63 ├ ƒ /api/admin/content/media
+#13 73.63 ├ ƒ /api/admin/content/studio
+#13 73.63 ├ ƒ /api/admin/control-dev/sim
+#13 73.63 ├ ƒ /api/admin/control/push/device
+#13 73.63 ├ ƒ /api/admin/control/session
+#13 73.63 ├ ƒ /api/admin/copilot/chat
+#13 73.63 ├ ƒ /api/admin/customers
+#13 73.63 ├ ƒ /api/admin/jobs/[jobId]
+#13 73.63 ├ ƒ /api/admin/login
+#13 73.63 ├ ƒ /api/admin/logout
+#13 73.63 ├ ƒ /api/admin/search
+#13 73.63 ├ ƒ /api/admin/service-requests
+#13 73.63 ├ ƒ /api/admin/service-requests/[requestId]
+#13 73.63 ├ ƒ /api/admin/service-requests/[requestId]/contacted
+#13 73.63 ├ ƒ /api/admin/service-requests/[requestId]/disposition
+#13 73.63 ├ ƒ /api/admin/service-requests/[requestId]/photos/[file]
+#13 73.63 ├ ƒ /api/admin/service-requests/[requestId]/reply
+#13 73.63 ├ ƒ /api/admin/service-requests/[requestId]/security-review
+#13 73.63 ├ ƒ /api/admin/telegram-operators
+#13 73.63 ├ ƒ /api/concierge/chat
+#13 73.63 ├ ƒ /api/concierge/photo
+#13 73.63 ├ ƒ /api/concierge/photos/[storedAs]
+#13 73.63 ├ ƒ /api/concierge/turn/[turnId]
+#13 73.63 ├ ƒ /api/contact
+#13 73.63 ├ ƒ /api/content/media
+#13 73.63 ├ ƒ /api/experiencia
+#13 73.63 ├ ƒ /api/health
+#13 73.63 ├ ƒ /api/internal/concierge/[action]
+#13 73.63 ├ ƒ /api/internal/content/analytics-collect
+#13 73.63 ├ ƒ /api/internal/content/campaign-ops
+#13 73.63 ├ ƒ /api/internal/content/meta-status
+#13 73.63 ├ ƒ /api/internal/content/photo-batch-recover
+#13 73.63 ├ ƒ /api/internal/content/publish-live
+#13 73.63 ├ ƒ /api/internal/content/scheduler-tick
+#13 73.63 ├ ƒ /api/internal/content/telegram-update
+#13 73.63 ├ ƒ /api/internal/content/weekly-report
+#13 73.63 ├ ƒ /api/internal/ops/action
+#13 73.63 ├ ƒ /api/internal/ops/lists
+#13 73.63 ├ ƒ /api/internal/ops/summary
+#13 73.63 ├ ƒ /api/internal/revenue/daily-briefing
+#13 73.63 ├ ƒ /api/internal/revenue/weekly-report
+#13 73.63 ├ ƒ /api/media/request-photos
+#13 73.63 ├ ƒ /api/r/[code]
+#13 73.63 ├ ƒ /api/ready
+#13 73.63 ├ ○ /appointments
+#13 73.63 ├ ○ /calendar
+#13 73.63 ├ ƒ /contact
+#13 73.63 ├ ƒ /experiencia/[token]
+#13 73.63 ├ ƒ /experiencia/[token]/resena
+#13 73.63 ├ ○ /experiencia/no-disponible
+#13 73.63 ├ ○ /icon
+#13 73.63 ├ ○ /opengraph-image
+#13 73.63 ├ ○ /robots.txt
+#13 73.63 ├ ○ /services
+#13 73.63 └ ○ /sitemap.xml
+#13 73.63 
+#13 73.63 
+#13 73.63 ƒ Proxy (Middleware)
+#13 73.63 
+#13 73.64 ○  (Static)   prerendered as static content
+#13 73.64 ƒ  (Dynamic)  server-rendered on demand
+#13 73.64 
+#13 73.80 npm notice
+#13 73.80 npm notice New major version of npm available! 10.8.2 -> 12.2.0
+#13 73.80 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+#13 73.80 npm notice To update run: npm install -g npm@12.2.0
+#13 73.80 npm notice
+#13 DONE 74.0s
+
+#10 [deps 5/5] RUN npm ci
+#10 CACHED
+
+#14 [runner  3/13] RUN apk add --no-cache wget font-dejavu fontconfig
+#14 CACHED
+
+#15 [runner  4/13] RUN addgroup -g 1001 -S homestead && adduser -S homestead -u 1001
+#15 CACHED
+
+#16 [runner  5/13] COPY --from=builder /app/public ./public
+#16 CACHED
+
+#17 [runner  6/13] COPY --from=builder /app/.next/standalone ./
+#17 DONE 1.0s
+
+#18 [runner  7/13] COPY --from=builder /app/.next/static ./.next/static
+#18 DONE 0.1s
+
+#19 [runner  8/13] COPY --from=deps /app/node_modules/better-sqlite3 ./node_modules/better-sqlite3
+#19 DONE 0.4s
+
+#20 [runner  9/13] COPY --from=deps /app/node_modules/bindings ./node_modules/bindings
+#20 DONE 0.2s
+
+#21 [runner 10/13] COPY --from=deps /app/node_modules/file-uri-to-path ./node_modules/file-uri-to-path
+#21 DONE 0.1s
+
+#22 [runner 11/13] COPY --from=deps /app/node_modules/sharp ./node_modules/sharp
+#22 DONE 0.2s
+
+#23 [runner 12/13] COPY --from=deps /app/node_modules/@img ./node_modules/@img
+#23 DONE 0.7s
+
+#24 [runner 13/13] RUN mkdir -p /app/data/photos /app/data/content /app/.next/cache && chown -R homestead:homestead /app
+#24 DONE 19.1s
+
+#25 exporting to image
+#25 exporting layers
+#25 exporting layers 6.9s done
+#25 exporting manifest sha256:4ba5c0d4fd7c2aed9281b3c58f88dfedb283108da15c317acb31ebcb0b1d3ae1 0.0s done
+#25 exporting config sha256:94155e739c3e3772f46847e9ca520eed11e7b094ae76ef58212b199072c11743 0.0s done
+#25 exporting attestation manifest sha256:07c9f616552899f7bd07b5c122922c4c5dc34699458a9da403f9d832a14ab466 0.0s done
+#25 exporting manifest list sha256:eabbfb2ba0f5bed4009d770cdd91a00968e8cea21cae691ba3ac17a36c7f9765 0.0s done
+#25 naming to docker.io/library/homestead-candidate-7095162-homestead_web:latest
+#25 naming to docker.io/library/homestead-candidate-7095162-homestead_web:latest done
+#25 unpacking to docker.io/library/homestead-candidate-7095162-homestead_web:latest
+#25 unpacking to docker.io/library/homestead-candidate-7095162-homestead_web:latest 3.5s done
+#25 DONE 10.5s
+
+#26 resolving provenance for metadata file
+#26 DONE 0.0s
+ Image homestead-candidate-7095162-homestead_web Built 
+CANDIDATE_IMAGE_ID=sha256:eabbfb2ba0f5bed4009d770cdd91a00968e8cea21cae691ba3ac17a36c7f9765
+CANDIDATE_TAG=homestead-homestead_web:candidate-7095162
+CANDIDATE_TAG_STAMPED=homestead-homestead_web:candidate-7095162-20261017-213630
+SERVER_JS=yes
+AGENT_TURN=present
+SRC_DATA_IMAGES=absent
+SIM:
+RUNNING_AFTER=sha256:81f7069b371e702ddaf65a4ca617295878bca243d0b8db026d219849b88ff7f1
+BUILD_STAMP=20261017-213630
+OUT_DIR=/opt/backups/candidate-7095162-build-20261017-213630
+BUILD_CANDIDATE_OK
