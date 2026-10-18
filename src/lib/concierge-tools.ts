@@ -546,7 +546,10 @@ export async function executeConciergeTool(
         leadId,
       };
     }
-    if (!isSlotStillOpen(date, time, state.appointmentId)) {
+    // Lab race: CONCIERGE_TEST_INJECT=BUSY_SLOT_AFTER_OFFER (never production).
+    const busyAfterOffer =
+      isTestInjectionActive("BUSY_SLOT_AFTER_OFFER") || !isSlotStillOpen(date, time, state.appointmentId);
+    if (busyAfterOffer) {
       recordFunnelEvent(ctx.conversationId, "AppointmentFailed", { reason: "slot_taken_race" });
       return {
         result: {
@@ -705,6 +708,22 @@ export async function executeConciergeTool(
     const hs = resolveAuthoritativeRequestId(state, leadId) || leadId;
     if (hs && !isRequestEligibleForAppointment(hs)) {
       return { result: { ok: false, reason: "request_not_bookable" }, state, leadId };
+    }
+    // Same race gate as create: occupied target (or lab inject) must not move the prior cita.
+    if (isTestInjectionActive("BUSY_SLOT_AFTER_OFFER") || !isSlotStillOpen(date, time, id)) {
+      recordFunnelEvent(ctx.conversationId, "AppointmentFailed", { reason: "slot_taken_race_reschedule" });
+      return {
+        result: {
+          ok: false,
+          reason: "slot_taken",
+          message: "Ese horario acaba de ocuparse. La cita anterior se conserva; puedo ofrecer otras opciones.",
+          instruction:
+            "NO digas que se reprogramó. Conserva la cita actual. Llama check_availability y ofrece alternativas reales.",
+          retainedAppointmentId: id,
+        },
+        state,
+        leadId,
+      };
     }
     const moved = rescheduleAppointment(id, date, time, { actor: "concierge" });
     if (!moved.ok) return { result: { ok: false, reason: moved.reason || "reschedule_failed" }, state, leadId };

@@ -31,6 +31,12 @@ Leída por el proceso Next (`:3095`) y scripts de verificación locales.
 `createAppointment` **no** asigna operador.  
 Camino soportado usado en evidencia: `setAppointmentAssignee(appointmentId, "op:2")` en `src/lib/control-push.ts` (mismo helper que admin assign), luego `syncAppointmentPushReminder`.
 
+## Lab inject (solo carrera concurrente)
+
+- `CONCIERGE_TEST_INJECT` o archivo `DATA_DIR/.concierge-test-inject`
+- Flag usado: `BUSY_SLOT_AFTER_OFFER` (leído por `isTestInjectionActive` en `src/lib/concierge/test-injection.ts`)
+- Inerte si `NODE_ENV=production`
+
 ## Workflow / prompt
 
 - Workflow lab: `homestead-concierge-turn-v4` (import local n8n isolated)

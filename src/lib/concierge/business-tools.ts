@@ -607,11 +607,28 @@ export async function toolReschedule(
         state: { ...fresh.state, appointmentId: priorAppointmentId },
       });
     }
-    return fail(
-      "reschedule",
-      String(parsed.reason || "reschedule_failed"),
-      String(parsed.message || "No se pudo reprogramar; la cita anterior se conserva"),
-    );
+    const reason = String(parsed.reason || "reschedule_failed");
+    let refreshed: Awaited<ReturnType<typeof toolCheckAvailability>> | null = null;
+    if (reason === "slot_taken" || reason === "slot_not_offered" || reason === "invalid_datetime") {
+      refreshed = await toolCheckAvailability(conversationId);
+    }
+    const slots = (refreshed?.data?.slots as Array<{ date: string; time: string; label: string }>) || [];
+    const lines = slots.slice(0, 4).map((s, i) => `${i + 1}) ${s.label || `${s.date} ${s.time}`}`);
+    const prior = getAppointment(priorAppointmentId);
+    const priorLabel =
+      prior?.date && prior?.startTime ? `${prior.date} ${prior.startTime}` : "la cita anterior";
+    const msg =
+      reason === "slot_taken"
+        ? `Ese horario ya no está libre. Conservamos tu cita en ${priorLabel}.${
+            lines.length ? `\nOpciones actualizadas:\n${lines.join("\n")}\n¿Cuál te queda mejor?` : " ¿Reviso otros horarios?"
+          }`
+        : String(parsed.message || "No se pudo reprogramar; la cita anterior se conserva");
+    return fail("reschedule", reason, msg, {
+      slots,
+      retainedAppointmentId: priorAppointmentId,
+      retainedDate: prior?.date || "",
+      retainedTime: prior?.startTime || "",
+    });
   }
   const apptId = String(parsed.appointmentId || toolResult.state.appointmentId || priorAppointmentId);
   const appt = apptId ? getAppointment(apptId) : null;
