@@ -3,7 +3,7 @@
 **SHA base:** `b91b1d2`  
 **SHA funcional (race-closed review):** `fcbfb81`  
 **SHA ubicación (separado):** `b47f034` ? `verify-location-geo-vs-problem.json` **PASS** (no reabrir)  
-**SHA coherencia reserva (este cierre):** _pendiente commit tip_  
+**SHA coherencia reserva (este cierre):** `7095162` (`7095162a8783a08d0300864c6866b67f331a48b9`)  
 **Entorno:** Next `:3095`, n8n `MODE=remote` v4, sim `:8791`, `DATA_DIR=data/agent-dev`  
 **Leyenda:** PASS | FAIL | BLOCKED | NO PROBADO
 
