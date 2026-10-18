@@ -1,9 +1,6 @@
-
-
 Algorithm : SHA256
-Hash      : 220679670C1846D6AAE33BC3225DB4A34B6E618786AEC48DDF01E60996F5B414
-Path      : C:\Proyectos\HOMESTEAD SERVICES\apps\homestead_control_mobile\build\app\outputs\flutter-apk\app-release.apk
-
-
-
-
+Hash      : 4E432C68AF22EBDE9299DF02F87CF94EFFA761877277242EFF686FEFBD586D00
+Path      : homestead-control-1.3.0+20.apk
+versionName : 1.3.0
+versionCode : 20
+Installed A06 : 2026-10-18 08:26
