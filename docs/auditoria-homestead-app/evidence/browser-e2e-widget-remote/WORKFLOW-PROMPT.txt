@@ -1,0 +1,6 @@
+﻿{
+  "promptHash": "44840d0af4c33d7d",
+  "model": "gpt-4o",
+  "engine": "n8n",
+  "conversationId": "5cabd97b-b52e-48f2-adf6-903db5f056a0"
+}
