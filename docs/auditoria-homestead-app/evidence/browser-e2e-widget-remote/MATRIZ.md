@@ -2,7 +2,7 @@
 
 **Conv:** `5cabd97b-b52e-48f2-adf6-903db5f056a0`  
 **Base previa (historial):** `c09afe7` + ZIP 2026-10-17 (archivado en `_historial-2026-10-17/`)  
-**Commit a certificar:** ver `SHA.txt` de este paquete (working tree tip tras fixes)  
+**Commit a certificar:** `c121bd0` (tip; código funcional en `9296f93`)  
 **Entorno:** Next `:3095`, n8n lab `MODE=remote` v4, sim push `:8791`, SQLite `data/agent-dev`  
 **Datos sintéticos:** Ana Vargas / `+50766779901` / Punta Pacífica  
 **Leyenda:** PASS | FAIL | BLOCKED | NO PROBADO
@@ -48,6 +48,7 @@
 | Oferta vencida | **PASS** |
 | Reschedule sin cuándo | **PASS** |
 | Modelo con horario distinto al cliente | **PASS** |
+| Horario ocupado concurrentemente | **NO PROBADO** (navegador) | Código: `toolBookAppointment` refresca slots y no afirma éxito; no se inyectó carrera en esta corrida |
 
 ## Variables efectivas (leídas por el código en esta corrida)
 
