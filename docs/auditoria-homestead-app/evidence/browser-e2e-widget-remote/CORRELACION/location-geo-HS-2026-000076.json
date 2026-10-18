@@ -1,0 +1,114 @@
+{
+  "before": {
+    "hs068": {
+      "note": "pre-fix evidence from CORRELACION/cancel-scopes-browser-HS068.json",
+      "location": "El Lavamanos De La Cocina",
+      "unit": "4",
+      "problem": "Hola, tengo una fuga en el lavamanos de la cocina",
+      "hsMessageHadFalseZone": true
+    }
+  },
+  "after": {
+    "location": "El Cangrejo, apartamento 8",
+    "unit": "8",
+    "problem": "Hola, tengo una fuga en el lavamanos de la cocina",
+    "hsLocation": "El Cangrejo, apartamento 8"
+  },
+  "leadId": "HS-2026-000076",
+  "conversationId": "17ff4b5a-b1b3-4ebd-9151-c13e81cbe342",
+  "checks": [
+    {
+      "name": "reject_geo_en_la_cocina",
+      "ok": true,
+      "detail": "en la cocina"
+    },
+    {
+      "name": "extract_no_geo_en_la_cocina",
+      "ok": true,
+      "detail": "location= problemLocation=cocina"
+    },
+    {
+      "name": "reject_geo_debajo_del_lavamanos",
+      "ok": true,
+      "detail": "debajo del lavamanos"
+    },
+    {
+      "name": "extract_no_geo_debajo_del_lavamanos",
+      "ok": true,
+      "detail": "location= problemLocation=debajo del lavamanos"
+    },
+    {
+      "name": "reject_geo_en_el_baño",
+      "ok": true,
+      "detail": "en el baño"
+    },
+    {
+      "name": "extract_no_geo_en_el_baño",
+      "ok": true,
+      "detail": "location= problemLocation=baño"
+    },
+    {
+      "name": "reject_geo_el_lavamanos_de_la_cocina",
+      "ok": true,
+      "detail": "el lavamanos de la cocina"
+    },
+    {
+      "name": "extract_no_geo_el_lavamanos_de_la_cocina",
+      "ok": true,
+      "detail": "location= problemLocation=lavamanos de la cocina"
+    },
+    {
+      "name": "after_problem_no_false_zone",
+      "ok": true,
+      "detail": "loc="
+    },
+    {
+      "name": "san_francisco_wins",
+      "ok": true,
+      "detail": "loc=San Francisco unit=4"
+    },
+    {
+      "name": "unit_4",
+      "ok": true,
+      "detail": "unit=4"
+    },
+    {
+      "name": "correction_cangrejo",
+      "ok": true,
+      "detail": "loc=El Cangrejo unit=8 problem=Hola, tengo una fuga en el lavamanos de la cocina"
+    },
+    {
+      "name": "api_conv_location_sf",
+      "ok": true,
+      "detail": "conv.location=San Francisco unit=4"
+    },
+    {
+      "name": "api_hs_location_sf",
+      "ok": true,
+      "detail": "hs.location=San Francisco msgHasLavamanos=true"
+    },
+    {
+      "name": "api_unit_4",
+      "ok": true,
+      "detail": {
+        "convUnit": "4",
+        "hsUnit": "4"
+      }
+    },
+    {
+      "name": "after_reload_turn_sf",
+      "ok": true,
+      "detail": "loc=San Francisco"
+    },
+    {
+      "name": "correction_api_cangrejo",
+      "ok": true,
+      "detail": "loc=El Cangrejo, apartamento 8 unit=8 problem=Hola, tengo una fuga en el lavamanos de la cocina"
+    },
+    {
+      "name": "correction_hs_synced",
+      "ok": true,
+      "detail": "hs.location=El Cangrejo, apartamento 8 msg=[Asistente web Homestead]\nPlomería\nZona: El Cangrejo, apartamento 8\nHola, tengo una fuga en el lavamanos de la cocina\nZona: El Cangrejo, apartamento 8. Tipo: ap"
+    }
+  ]
+}

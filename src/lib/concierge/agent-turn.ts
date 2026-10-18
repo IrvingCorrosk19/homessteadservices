@@ -14,6 +14,7 @@ import { buildSessionSnapshot } from "@/lib/concierge-transaction";
 import { parseNaturalDateTime } from "@/lib/concierge-datetime";
 import { answerOperationsQuestion } from "@/lib/concierge/operations-qa";
 import { applyPackedExtraction } from "@/lib/concierge/packed-extraction";
+import { syncServiceRequestFromState } from "@/lib/concierge/service-request-lifecycle";
 import { hasActionableNeed } from "@/lib/concierge/compose-conversational-ask";
 import { buildAgentSystemPrompt, AGENT_PROMPT_VERSION } from "@/lib/concierge/agent-prompt";
 import { classifyPhone } from "@/lib/phone";
@@ -673,6 +674,17 @@ export async function runConciergeAgentTurn(input: {
   }
   seeded = { ...seeded, facts };
   touchConversation(conversationId, { state: seeded });
+  // Keep HS folio aligned when deterministic extraction corrects geo location / unit.
+  const leadForSync = seeded.activeLeadId || "";
+  if (
+    leadForSync &&
+    !leadForSync.startsWith("DRY-") &&
+    (seeded.location !== conv0.state.location ||
+      seeded.facts?.unit !== conv0.state.facts?.unit ||
+      seeded.facts?.apartment !== conv0.state.facts?.apartment)
+  ) {
+    syncServiceRequestFromState(leadForSync, seeded, seeded.problem || userText, conversationId);
+  }
 
   const ops = answerOperationsQuestion(userText);
   const convReady = getConversation(conversationId) || conv0;

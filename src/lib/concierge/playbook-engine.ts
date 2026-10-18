@@ -124,10 +124,12 @@ export function applyLocationCorrection(text: string, current: string) {
     }
   }
   const match = text.match(
-    /(?:perd[oó]n[,.]?|mejor dicho|me equivoqu[eé][,.]?|no[,.]?\s*estoy en|no[,.]?\s*es|disculpa[,.]?)\s*(?:es\s+|estoy en\s+)?([A-Za-zÁÉÍÓÚáéíóúñÑ][\wÁÉÍÓÚáéíóúñÑ\s]{2,40})/i,
+    /(?:perd[oó]n[,.]?|mejor dicho|me equivoqu[eé][,.]?|no[,.]?\s*estoy en|no[,.]?\s*es|disculpa[,.]?)\s*(?:es\s+en\s+|es\s+|estoy en\s+)?([A-Za-zÁÉÍÓÚáéíóúñÑ][\wÁÉÍÓÚáéíóúñÑ\s]{2,40})/i,
   );
   if (match) {
-    const candidate = match[1].trim();
+    let candidate = match[1].trim().replace(/^en\s+/i, "");
+    // Stop at apartment/unit clause
+    candidate = candidate.replace(/\s*,?\s*(?:apto|apartamento|unidad|apt\.?).*$/i, "").trim();
     if (looksLikeScheduleLocationCandidate(candidate) || looksLikeNonLocationCorrection(text, candidate)) {
       return current;
     }

@@ -20,7 +20,7 @@ import {
   type ConversationActionAuthorization,
 } from "@/lib/concierge/conversation-action-gate";
 import { markActiveRequest } from "@/lib/concierge/conversation-reset";
-import { applyPackedExtraction } from "@/lib/concierge/packed-extraction";
+import { applyPackedExtraction, isProblemPlaceNotZone } from "@/lib/concierge/packed-extraction";
 import { classifyActionableServiceIntent } from "@/lib/concierge/actionable-intent";
 import { isBusinessContactQuestion, formatBusinessContactReply, getBusinessContactChannels } from "@/lib/concierge/business-contact";
 import { checkAvailability } from "@/lib/concierge-availability";
@@ -236,7 +236,28 @@ export function toolSaveFacts(
   const priorService = conv.state.primaryService || conv.state.service || "";
   let state = { ...conv.state, facts: { ...(conv.state.facts || {}) } };
   if (patch.name?.trim()) state.name = patch.name.trim();
-  if (patch.location?.trim()) state.location = patch.location.trim();
+  if (patch.location?.trim()) {
+    const loc = patch.location.trim();
+    // Model must not store room/fixture as geographic location.
+    if (isProblemPlaceNotZone(loc)) {
+      state.facts = {
+        ...state.facts,
+        problemLocation: state.facts.problemLocation || loc,
+      };
+    } else {
+      const unitHit = loc.match(/\b(?:apto|apartamento|unidad|apt\.?)\s*([A-Za-z0-9\-]+)/i);
+      const geo = loc
+        .replace(/[,\s]*\b(?:apto|apartamento|unidad|apt\.?)\s*[A-Za-z0-9\-]+\s*$/i, "")
+        .replace(/^en\s+/i, "")
+        .trim();
+      state.location = geo || loc;
+      state.facts = { ...state.facts, location: state.location };
+      if (unitHit?.[1]) {
+        state.facts.unit = unitHit[1].toUpperCase();
+        state.facts.apartment = unitHit[1].toUpperCase();
+      }
+    }
+  }
   if (patch.problem?.trim()) state.problem = patch.problem.trim();
   if (patch.primaryService?.trim()) {
     state.primaryService = patch.primaryService.trim();

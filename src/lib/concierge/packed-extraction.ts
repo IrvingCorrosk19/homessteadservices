@@ -198,11 +198,48 @@ function isGreetingLocationCandidate(candidate: string) {
   return !trimmed || GREETING_WORD.test(trimmed);
 }
 
-/** Room / fixture phrases are problem location, not geographic zone. */
-function isProblemPlaceNotZone(candidate: string) {
-  return /^(el\s+|la\s+|un\s+|una\s+)?(ba[nñ]o|ba[nñ]o\s+principal|cocina|cuarto|habitaci[oó]n|sala|lavamanos|fregador|fregadero|tuber[ií]a|piso|techo|pasillo)(\s+principal)?$/i.test(
-    candidate.trim(),
-  );
+const FIXTURE_OR_ROOM_RE =
+  /\b(lavamanos|lava\s*manos|lavabo|lavatorio|fregador|fregadero|fregad\w*|tuber[ií]a|inodor\w*|ba[nñ]o|cocina|cuarto|habitaci[oó]n|sala|pasillo|techo|piso|closet|armario)\b/i;
+
+/**
+ * Room / fixture phrases describe where the problem is inside the property —
+ * never a barrio/dirección. Compounds like "el lavamanos de la cocina" must fail.
+ */
+export function isProblemPlaceNotZone(candidate: string) {
+  const raw = String(candidate || "").trim();
+  if (!raw) return false;
+  const c = fold(raw);
+  // "debajo del lavamanos", "en la cocina", "en el baño"
+  if (/\b(debajo|bajo|dentro|cerca|junto)\s+(del?|de\s+la|al)\s+/.test(c) && FIXTURE_OR_ROOM_RE.test(c)) {
+    return true;
+  }
+  if (/^(en\s+)?(el\s+|la\s+|un\s+|una\s+)?(ba[nñ]o|cocina|cuarto|habitaci[oó]n|sala|pasillo|techo|piso)(\s+\w+){0,4}$/i.test(c)) {
+    return true;
+  }
+  // Fixture dominates the phrase (with or without "de la cocina")
+  if (/\b(lavamanos|lava\s*manos|lavabo|fregador|fregadero|tuber[ií]a)\b/i.test(c)) return true;
+  // Bare room words / short room phrases
+  if (
+    /^(el\s+|la\s+|un\s+|una\s+)?(ba[nñ]o|ba[nñ]o\s+principal|cocina|cuarto|habitaci[oó]n|sala|pasillo|techo|piso)(\s+principal)?$/i.test(
+      c,
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function isKnownGeographicZone(text: string) {
+  const t = String(text || "");
+  return KNOWN_ZONES.some((z) => z.re.test(t));
+}
+
+/** Strip unit/apto tails so "San Francisco apto 4" → zone-only when needed. */
+function stripUnitSuffixFromLocation(candidate: string) {
+  return candidate
+    .replace(/\b(?:apto|apartamento|unidad|apt\.?)\s*[A-Za-z0-9\-]+\s*$/i, "")
+    .replace(/[,\s]+$/g, "")
+    .trim();
 }
 
 function extractLocation(text: string, state?: ConversationState) {
@@ -222,20 +259,33 @@ function extractLocation(text: string, state?: ConversationState) {
   const betterIn = trimmed.match(/\bmejor\s+en\s+([^\n,.;]{3,80})/i);
   if (betterIn?.[1]) return titleCasePhrase(betterIn[1].trim());
 
-  const patterns = [
-    /\b(?:estoy en|vivo en|vivo por|me encuentro en|ubicad[oa] en)\s+([^\n,.;]{3,80})/i,
-    /\ben\s+([^\n,.;]{3,60})\b/i,
-  ];
-  for (const pattern of patterns) {
-    const match = trimmed.match(pattern);
-    const candidate = match?.[1]?.trim() || "";
-    if (candidate && !/\d{4}/.test(candidate) && !/^\d+$/.test(candidate)) {
-      if (looksLikeScheduleLocationCandidate(candidate)) continue;
-      if (isGreetingLocationCandidate(candidate)) continue;
-      if (isProblemPlaceNotZone(candidate)) continue;
-      if (!/^\bph\b|apartamento|apto$/i.test(candidate)) {
-        return titleCasePhrase(candidate);
-      }
+  // Prefer explicit residence phrasing; bare "en …" often captures fixture/room.
+  const residence = trimmed.match(
+    /\b(?:estoy en|vivo en|vivo por|me encuentro en|ubicad[oa] en|es en)\s+([^\n,.;]{3,80})/i,
+  );
+  if (residence?.[1]) {
+    const candidate = stripUnitSuffixFromLocation(residence[1].trim());
+    if (
+      candidate &&
+      !looksLikeScheduleLocationCandidate(candidate) &&
+      !isGreetingLocationCandidate(candidate) &&
+      !isProblemPlaceNotZone(candidate)
+    ) {
+      return titleCasePhrase(candidate);
+    }
+  }
+
+  // Bare "en X" only when X is a known zone (never rooms/fixtures).
+  const bareEn = trimmed.match(/\ben\s+([^\n,.;]{3,60})/i);
+  if (bareEn?.[1]) {
+    const candidate = stripUnitSuffixFromLocation(bareEn[1].trim());
+    if (
+      candidate &&
+      isKnownGeographicZone(candidate) &&
+      !looksLikeScheduleLocationCandidate(candidate) &&
+      !isProblemPlaceNotZone(candidate)
+    ) {
+      return titleCasePhrase(candidate);
     }
   }
 
@@ -265,7 +315,8 @@ function extractLocation(text: string, state?: ConversationState) {
     !looksLikePhoneAttempt(trimmed) &&
     !/^\d+$/.test(trimmed) &&
     !/^(si|sí|no|ok|hola|gracias)$/i.test(trimmed) &&
-    !/[¿?]/i.test(trimmed)
+    !/[¿?]/i.test(trimmed) &&
+    !isProblemPlaceNotZone(trimmed)
   ) {
     return titleCasePhrase(trimmed);
   }
@@ -516,31 +567,53 @@ export function applyPackedExtraction(state: ConversationState, text: string): C
 
   const rawLoc = packed.location || extractLocation(text, state);
   const locCandidate =
-    rawLoc && !looksLikeScheduleLocationCandidate(rawLoc) && !isScheduleOrTimeOnlyMessage(text)
+    rawLoc &&
+    !looksLikeScheduleLocationCandidate(rawLoc) &&
+    !isScheduleOrTimeOnlyMessage(text) &&
+    !isProblemPlaceNotZone(rawLoc)
       ? rawLoc
       : "";
-  const hasConfirmedLocation = Boolean(state.location || state.facts?.location);
+  const priorLocation = String(state.location || state.facts?.location || "").trim();
+  const hasConfirmedLocation = Boolean(priorLocation);
+  const priorWasProblemPlace = isProblemPlaceNotZone(priorLocation);
   const looksLikeQuestion =
     /[¿?]/.test(text) ||
     /\b(cu[aá]l\s+es|qu[eé]\s+es|c[oó]mo\s+(los|le|me)|cu[aá]nto|a\s+d[oó]nde)\b/i.test(text);
   const phoneOrNameCorrection =
     /\b(n[uú]mero|tel[eé]fono|whats?app|me\s+llamo|mi\s+nombre)\b/i.test(text) &&
     /\b(perd[oó]n|disculp|correcto|equivoqu|mejor dicho)\b/i.test(text);
+  // Real barrio may replace a fixture wrongly stored as location (integrity repair).
   const shouldUpdateLocation =
     Boolean(locCandidate) &&
     !isScheduleOrTimeOnlyMessage(text) &&
     !looksLikeQuestion &&
     !phoneOrNameCorrection &&
-    (!hasConfirmedLocation || isLocationExplicitCorrection(text));
+    (!hasConfirmedLocation ||
+      isLocationExplicitCorrection(text) ||
+      (priorWasProblemPlace && (isKnownGeographicZone(locCandidate) || Boolean(locCandidate))));
 
   if (shouldUpdateLocation && locCandidate) {
-    const location = applyLocationCorrection(text, locCandidate);
-    if (!looksLikeScheduleLocationCandidate(location)) {
+    let location = applyLocationCorrection(text, locCandidate);
+    location = stripUnitSuffixFromLocation(location).replace(/^en\s+/i, "").trim();
+    if (!looksLikeScheduleLocationCandidate(location) && !isProblemPlaceNotZone(location)) {
       next = mergeConfirmedFacts(next, {
         location,
         facts: { ...(next.facts || {}), location },
       });
       next.factConfidence = setConfidence(next.factConfidence || {}, "location", "EXPLICIT");
+    }
+  }
+
+  // Route fixture/room phrasing into problemLocation — never into geographic location.
+  if (isProblemPlaceNotZone(text) || FIXTURE_OR_ROOM_RE.test(text)) {
+    const roomHint = text.match(
+      /\b((?:debajo|bajo)\s+del?\s+)?(lavamanos|fregador|fregadero|ba[nñ]o|cocina)(?:\s+de\s+la\s+cocina)?\b/i,
+    );
+    if (roomHint && !next.facts?.problemLocation) {
+      next.facts = {
+        ...(next.facts || {}),
+        problemLocation: roomHint[0].toLowerCase(),
+      };
     }
   }
 
