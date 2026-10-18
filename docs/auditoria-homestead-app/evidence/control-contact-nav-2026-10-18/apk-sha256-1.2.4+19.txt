@@ -1,0 +1,9 @@
+
+
+Algorithm : SHA256
+Hash      : 49BFF9A6FD10EE8984E907034321497D0D21B534DDAB187EA7E89E962DF53D4C
+Path      : C:\Proyectos\HOMESTEAD SERVICES\apps\homestead_control_mobile\build\app\outputs\flutter-apk\app-release.apk
+
+
+
+

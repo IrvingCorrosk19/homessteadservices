@@ -52,6 +52,9 @@ class _RootGate extends StatefulWidget {
 class _RootGateState extends State<_RootGate> {
   final GlobalKey<ShellScreenState> _shellKey = GlobalKey<ShellScreenState>();
   bool _wasAuthenticated = false;
+  bool _navScheduled = false;
+  String? _lastHandledKey;
+  DateTime? _lastHandledAt;
 
   @override
   void initState() {
@@ -67,7 +70,29 @@ class _RootGateState extends State<_RootGate> {
     super.dispose();
   }
 
+  String _linkKey(PushDeepLink link) => "${link.type}|${link.id}|${link.route ?? ""}";
+
+  bool _isDuplicate(PushDeepLink link) {
+    final key = _linkKey(link);
+    final now = DateTime.now();
+    if (_lastHandledKey == key &&
+        _lastHandledAt != null &&
+        now.difference(_lastHandledAt!) < const Duration(seconds: 2)) {
+      return true;
+    }
+    return false;
+  }
+
+  void _markHandled(PushDeepLink link) {
+    _lastHandledKey = _linkKey(link);
+    _lastHandledAt = DateTime.now();
+  }
+
   void _handleDeepLink(PushDeepLink link) {
+    if (!PushService.instance.navigationAllowed) {
+      // Logout / tear-down in progress — drop protected destinations.
+      return;
+    }
     if (!mounted) {
       PushService.instance.setPendingNavigation(link);
       return;
@@ -77,32 +102,84 @@ class _RootGateState extends State<_RootGate> {
       PushService.instance.setPendingNavigation(link);
       return;
     }
-    _navigateDeepLink(link);
+    if (_isDuplicate(link)) return;
+    PushService.instance.setPendingNavigation(link);
+    _scheduleConsumePending();
+  }
+
+  void _scheduleConsumePending({int attempt = 0}) {
+    if (_navScheduled && attempt == 0) return;
+    _navScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _navScheduled = false;
+      if (!mounted) return;
+      if (!PushService.instance.navigationAllowed) return;
+      final session = context.read<SessionController>();
+      if (!session.isAuthenticated) return;
+      _consumePendingIfReady();
+      // Shell / navigator may not exist on the first authenticated frame (cold start).
+      if (PushService.instance.pendingNavigation != null && attempt < 12) {
+        Future<void>.delayed(const Duration(milliseconds: 120), () {
+          if (!mounted) return;
+          _scheduleConsumePending(attempt: attempt + 1);
+        });
+      }
+    });
   }
 
   void _navigateDeepLink(PushDeepLink link) {
+    if (!mounted || !PushService.instance.navigationAllowed) return;
+    final session = context.read<SessionController>();
+    if (!session.isAuthenticated) {
+      PushService.instance.setPendingNavigation(link);
+      return;
+    }
+    if (_isDuplicate(link)) return;
+
+    final navigator = Navigator.maybeOf(context);
+    if (navigator == null) {
+      PushService.instance.setPendingNavigation(link);
+      _scheduleConsumePending();
+      return;
+    }
+
     if (link.isServiceRequest && link.id.isNotEmpty) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => RequestDetailScreen(publicId: link.id)),
+      _markHandled(link);
+      navigator.push(
+        MaterialPageRoute(
+          builder: (_) => RequestDetailScreen(publicId: link.id),
+        ),
       );
       return;
     }
+
     if (link.isAppointment && link.id.isNotEmpty) {
       final shell = _shellKey.currentState;
       if (shell == null) {
+        // Shell not mounted yet — keep pending and retry next frame.
         PushService.instance.setPendingNavigation(link);
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          final pending = PushService.instance.takePendingNavigation();
-          if (pending != null) _navigateDeepLink(pending);
-        });
+        _scheduleConsumePending();
         return;
       }
+      _markHandled(link);
+      // Agenda focus + open linked HS detail when available (shows related cita).
       shell.openAgendaForAppointment(link.id);
+      return;
+    }
+
+    // Unknown / incomplete — safe fallback to solicitudes list, never arbitrary id.
+    _markHandled(link);
+    final shell = _shellKey.currentState;
+    if (shell != null) {
+      shell.openSolicitudesTab();
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text("No se pudo abrir el aviso. Revisa Solicitudes.")),
+      );
     }
   }
 
   void _consumePendingIfReady() {
+    if (!PushService.instance.navigationAllowed) return;
     final pending = PushService.instance.takePendingNavigation();
     if (pending == null) return;
     _navigateDeepLink(pending);
@@ -144,7 +221,7 @@ class _RootGateState extends State<_RootGate> {
       _wasAuthenticated = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _consumePendingIfReady();
+        _scheduleConsumePending();
       });
     } else if (!authenticated) {
       _wasAuthenticated = false;

@@ -12,19 +12,72 @@ const String kPushChannelId = "homestead_control_alerts";
 const String kPushChannelName = "Alertas Homestead";
 
 /// Deep-link payload from FCM data keys: type, id, route.
+///
+/// Contract:
+/// - `service_request` + canonical folio `HS-YYYY-######` → request detail
+/// - `appointment` + canonical id `HA-…` → agenda focus + linked request detail
+/// Route is informational only; never treated as an arbitrary trusted URL.
 class PushDeepLink {
   const PushDeepLink({
     required this.type,
     required this.id,
     this.route,
+    this.routeTrusted = false,
   });
 
   final String type;
   final String id;
   final String? route;
+  final bool routeTrusted;
 
   bool get isServiceRequest => type == "service_request";
   bool get isAppointment => type == "appointment";
+
+  String get destinationPath =>
+      isServiceRequest ? "/solicitudes/$id" : isAppointment ? "/citas/$id" : "";
+
+  static final _hsFolio = RegExp(r"^HS-\d{4}-\d{1,8}$", caseSensitive: false);
+  static final _haId = RegExp(r"^HA-[A-Za-z0-9][A-Za-z0-9_-]{2,80}$");
+
+  /// Resolve canonical navigation target from typed payload fields.
+  static PushDeepLink? resolve({
+    required String type,
+    required String id,
+    String? route,
+  }) {
+    final t = type.trim();
+    final rawId = id.trim();
+    if (t.isEmpty || rawId.isEmpty) return null;
+    if (rawId.contains("://") || rawId.contains("..") || rawId.contains("/")) {
+      return null;
+    }
+    if (t == "service_request") {
+      if (!_hsFolio.hasMatch(rawId)) return null;
+      final canonical = rawId.toUpperCase();
+      final expectedRoute = "/solicitudes/$canonical";
+      final routeTrim = (route ?? "").trim();
+      final trusted = routeTrim.isEmpty || routeTrim == expectedRoute;
+      return PushDeepLink(
+        type: t,
+        id: canonical,
+        route: trusted ? expectedRoute : routeTrim,
+        routeTrusted: trusted,
+      );
+    }
+    if (t == "appointment") {
+      if (!_haId.hasMatch(rawId)) return null;
+      final expectedRoute = "/citas/$rawId";
+      final routeTrim = (route ?? "").trim();
+      final trusted = routeTrim.isEmpty || routeTrim == expectedRoute;
+      return PushDeepLink(
+        type: t,
+        id: rawId,
+        route: trusted ? expectedRoute : routeTrim,
+        routeTrusted: trusted,
+      );
+    }
+    return null;
+  }
 }
 
 @pragma("vm:entry-point")
@@ -53,6 +106,8 @@ class PushService extends ChangeNotifier {
   HomesteadApi? _api;
   bool _initialized = false;
   bool _enabled = false;
+  bool _loggingOut = false;
+  int _navEpoch = 0;
   String _status = "not_initialized";
   String _permissionLabel = "desconocido";
   Map<String, dynamic>? _serverPush;
@@ -61,6 +116,8 @@ class PushService extends ChangeNotifier {
   void Function(PushDeepLink link)? onNavigate;
 
   bool get enabled => _enabled;
+  bool get navigationAllowed => !_loggingOut;
+  int get navigationEpoch => _navEpoch;
   String get status => _status;
   String get permissionLabel => _permissionLabel;
   Map<String, dynamic>? get serverPush => _serverPush;
@@ -91,6 +148,23 @@ class PushService extends ChangeNotifier {
       if (initial != null) {
         _storeOrNavigate(parseDeepLink(initial));
       }
+      // Local notification tap that cold-started the process (foreground-shown FCM).
+      final launch = await _local.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp == true && _pendingNav == null) {
+        final payload = launch!.notificationResponse?.payload;
+        if (payload != null && payload.isNotEmpty) {
+          final parts = payload.split("|");
+          if (parts.length >= 2) {
+            _storeOrNavigate(
+              PushDeepLink.resolve(
+                type: parts[0],
+                id: parts[1],
+                route: parts.length > 2 && parts[2].isNotEmpty ? parts[2] : null,
+              ),
+            );
+          }
+        }
+      }
       messaging.onTokenRefresh.listen((token) async {
         _token = token;
         await _storage.write(key: _kStoredToken, value: token);
@@ -114,27 +188,51 @@ class PushService extends ChangeNotifier {
   }
 
   PushDeepLink? takePendingNavigation() {
+    if (_loggingOut) {
+      _pendingNav = null;
+      return null;
+    }
     final pending = _pendingNav;
     _pendingNav = null;
     return pending;
   }
 
   void setPendingNavigation(PushDeepLink? link) {
+    if (_loggingOut) return;
     _pendingNav = link;
-    notifyListeners();
+    // Do not notifyListeners — pending nav is consumed by RootGate, not UI tiles.
+  }
+
+  void clearPendingNavigation() {
+    _pendingNav = null;
+  }
+
+  /// Call before tearing down the authenticated tree so taps / FCM cannot
+  /// push protected routes onto a disposing navigator.
+  void beginLogout() {
+    _loggingOut = true;
+    _navEpoch++;
+    _pendingNav = null;
+  }
+
+  /// Clears the logout gate only. Must NOT wipe pending deep links — cold start
+  /// stores `getInitialMessage` before session bootstrap, and `registerAfterAuth`
+  /// runs during that bootstrap. Clearing here dropped notification → detail.
+  void endLogout() {
+    _loggingOut = false;
   }
 
   static PushDeepLink? parseDeepLink(RemoteMessage message) {
     final data = message.data;
-    final type = "${data["type"] ?? ""}".trim();
-    final id = "${data["id"] ?? ""}".trim();
-    final route = "${data["route"] ?? ""}".trim();
-    if (type.isEmpty || id.isEmpty) return null;
-    if (type != "service_request" && type != "appointment") return null;
-    return PushDeepLink(type: type, id: id, route: route.isEmpty ? null : route);
+    return PushDeepLink.resolve(
+      type: "${data["type"] ?? ""}",
+      id: "${data["id"] ?? ""}",
+      route: "${data["route"] ?? ""}",
+    );
   }
 
   Future<void> registerAfterAuth() async {
+    endLogout();
     if (!_enabled) {
       _status = "disabled";
       notifyListeners();
@@ -162,11 +260,12 @@ class PushService extends ChangeNotifier {
   }
 
   Future<void> unregisterOnLogout() async {
+    beginLogout();
     final token = _token ?? await _storage.read(key: _kStoredToken);
     final api = _api;
     if (token != null && token.isNotEmpty && api != null) {
       try {
-        await api.unregisterPushDevice(token: token);
+        await api.unregisterPushDevice(token: token).timeout(const Duration(seconds: 4));
       } catch (e) {
         if (kDebugMode) debugPrint("PushService.unregisterOnLogout: $e");
       }
@@ -175,7 +274,8 @@ class PushService extends ChangeNotifier {
     await _storage.delete(key: _kStoredToken);
     _serverPush = null;
     _status = _enabled ? "unregistered" : _status;
-    notifyListeners();
+    // Avoid notifyListeners during authenticated tree tear-down — SessionController
+    // clearLocal will rebuild RootGate onto LoginScreen.
   }
 
   Future<void> refreshServerStatus() async {
@@ -221,7 +321,7 @@ class PushService extends ChangeNotifier {
         final parts = payload.split("|");
         if (parts.length < 2) return;
         _storeOrNavigate(
-          PushDeepLink(
+          PushDeepLink.resolve(
             type: parts[0],
             id: parts[1],
             route: parts.length > 2 && parts[2].isNotEmpty ? parts[2] : null,
@@ -302,12 +402,12 @@ class PushService extends ChangeNotifier {
 
   void _storeOrNavigate(PushDeepLink? link) {
     if (link == null) return;
+    if (_loggingOut) return;
     final handler = onNavigate;
     if (handler != null) {
       handler(link);
     } else {
       _pendingNav = link;
-      notifyListeners();
     }
   }
 }

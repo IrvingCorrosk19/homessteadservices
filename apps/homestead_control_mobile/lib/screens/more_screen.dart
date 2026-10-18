@@ -66,6 +66,7 @@ class _MoreScreenState extends State<MoreScreen> {
             subtitle: Text(
               "Permiso: ${push.permissionLabel}\n"
               "Cliente: ${push.enabled ? "activo" : "inactivo"} · ${push.status}\n"
+              "Token: ${push.tokenFingerprint}\n"
               "Servidor: enabled=$serverEnabled · env=$serverEnv · webhook=$webhook",
             ),
             isThreeLine: true,
@@ -89,7 +90,9 @@ class _MoreScreenState extends State<MoreScreen> {
             leading: const Icon(Icons.logout),
             title: const Text("Cerrar sesión"),
             onTap: () async {
-              final ok = await showDialog<bool>(
+              final navigator = Navigator.of(context, rootNavigator: true);
+              final localizations = MaterialLocalizations.of(context);
+              final dialogRoute = DialogRoute<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
                   title: const Text("Cerrar sesión"),
@@ -99,10 +102,24 @@ class _MoreScreenState extends State<MoreScreen> {
                     FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text("Salir")),
                   ],
                 ),
+                barrierColor: Theme.of(context).dialogTheme.barrierColor ?? Colors.black54,
+                barrierLabel: localizations.modalBarrierDismissLabel,
+                themes: InheritedTheme.capture(from: context, to: navigator.context),
+                traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
               );
-              if (ok == true && context.mounted) {
-                await context.read<SessionController>().logout();
-              }
+              navigator.push(dialogRoute);
+              // Wait for exit transition — showDialog's Future completes on pop too early.
+              final ok = await dialogRoute.completed;
+              if (ok != true || !mounted) return;
+
+              final session = context.read<SessionController>();
+
+              // Drop any detail routes pushed above the shell before session tear-down.
+              navigator.popUntil((route) => route.isFirst);
+              await WidgetsBinding.instance.endOfFrame;
+              if (!mounted) return;
+
+              await session.logout();
             },
           ),
         ],

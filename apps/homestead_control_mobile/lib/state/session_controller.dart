@@ -89,11 +89,19 @@ class SessionController extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    PushService.instance.beginLogout();
     try {
       await PushService.instance.unregisterOnLogout();
+    } catch (_) {
+      // Network / timeout must not block local sign-out.
+    }
+    try {
       await _api.logout();
+    } catch (_) {
+      // Server revoke best-effort; local session still clears.
     } finally {
       await clearLocal();
+      PushService.instance.endLogout();
     }
   }
 

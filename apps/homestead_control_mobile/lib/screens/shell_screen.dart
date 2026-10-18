@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:connectivity_plus/connectivity_plus.dart";
 import "package:flutter/material.dart";
 import "package:provider/provider.dart";
@@ -21,31 +23,39 @@ class ShellScreenState extends State<ShellScreen> with WidgetsBindingObserver {
   int _index = 0;
   String? _agendaFocusAppointmentId;
   int _agendaFocusToken = 0;
-  late final Stream<List<ConnectivityResult>> _connectivity;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _connectivity = Connectivity().onConnectivityChanged;
     Connectivity().checkConnectivity().then(_applyConnectivity);
-    _connectivity.listen(_applyConnectivity);
+    _connectivitySub = Connectivity().onConnectivityChanged.listen(_applyConnectivity);
   }
 
   @override
   void dispose() {
+    _connectivitySub?.cancel();
+    _connectivitySub = null;
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
-  /// No dedicated appointment detail screen — open Agenda and focus the day / id.
+  /// Open Agenda, focus the day / id, and open linked HS detail when resolvable.
   void openAgendaForAppointment(String appointmentId) {
     if (!mounted) return;
+    final id = appointmentId.trim();
+    if (id.isEmpty) return;
     setState(() {
       _index = 3;
-      _agendaFocusAppointmentId = appointmentId;
+      _agendaFocusAppointmentId = id;
       _agendaFocusToken++;
     });
+  }
+
+  void openSolicitudesTab() {
+    if (!mounted) return;
+    setState(() => _index = 2);
   }
 
   @override

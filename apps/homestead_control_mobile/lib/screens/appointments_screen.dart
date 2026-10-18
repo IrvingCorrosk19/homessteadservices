@@ -66,11 +66,70 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           _visibleMonth = DateTime(d.year, d.month);
         });
       }
+      final focused = match;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (focused.canOpenRequest) {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => RequestDetailScreen(
+                publicId: focused.leadId,
+                highlightAppointmentId: focused.appointmentId,
+              ),
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                "Cita $appointmentId en agenda. Sin solicitud HS vinculada para abrir detalle.",
+              ),
+            ),
+          );
+        }
+      });
+      return;
     }
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Cita $appointmentId")),
-    );
+    // Not in current window — reload then retry once.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await _load();
+      if (!mounted) return;
+      AppointmentItem? again;
+      for (final item in _items) {
+        if (item.appointmentId == appointmentId) {
+          again = item;
+          break;
+        }
+      }
+      if (again == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              "No encontramos la cita $appointmentId (cancelada, fuera de rango o inaccesible).",
+            ),
+          ),
+        );
+        return;
+      }
+      final d = again.dateLocal;
+      if (d != null) {
+        setState(() {
+          _selectedDay = d;
+          _visibleMonth = DateTime(d.year, d.month);
+        });
+      }
+      if (again.canOpenRequest) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => RequestDetailScreen(
+              publicId: again!.leadId,
+              highlightAppointmentId: again.appointmentId,
+            ),
+          ),
+        );
+      }
+    });
   }
 
   Future<void> _load() async {
@@ -183,7 +242,12 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       return;
     }
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => RequestDetailScreen(publicId: item.leadId)),
+      MaterialPageRoute(
+        builder: (_) => RequestDetailScreen(
+          publicId: item.leadId,
+          highlightAppointmentId: item.appointmentId,
+        ),
+      ),
     );
   }
 

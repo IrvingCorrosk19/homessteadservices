@@ -1,15 +1,23 @@
 import "package:flutter/material.dart";
 import "package:provider/provider.dart";
+import "package:url_launcher/url_launcher.dart";
 import "package:uuid/uuid.dart";
 
 import "../api/models.dart";
 import "../state/session_controller.dart";
 import "../theme/homestead_theme.dart";
+import "../util/client_phone.dart";
 import "../util/panama_time.dart";
 
 class RequestDetailScreen extends StatefulWidget {
-  const RequestDetailScreen({super.key, required this.publicId});
+  const RequestDetailScreen({
+    super.key,
+    required this.publicId,
+    this.highlightAppointmentId,
+  });
   final String publicId;
+  /// When opened from a citation reminder, highlight this HA id in related cita.
+  final String? highlightAppointmentId;
 
   @override
   State<RequestDetailScreen> createState() => _RequestDetailScreenState();
@@ -41,9 +49,25 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
       });
       return;
     }
+    final session = context.read<SessionController>();
+    if (!session.isAuthenticated) {
+      setState(() {
+        _error = "Sesión requerida para ver esta solicitud.";
+        _loading = false;
+      });
+      return;
+    }
     try {
-      final item = await context.read<SessionController>().api.serviceRequestDetail(id);
+      final item = await session.api.serviceRequestDetail(id);
       if (!mounted) return;
+      if (!context.read<SessionController>().isAuthenticated) {
+        setState(() {
+          _error = "Sesión requerida para ver esta solicitud.";
+          _loading = false;
+          _item = null;
+        });
+        return;
+      }
       setState(() {
         _item = item;
         _loading = false;
@@ -74,6 +98,79 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  ClientPhone _clientPhone(ServiceRequestItem item) => ClientPhone.classify(item.phone);
+
+  void _showPhoneIssue(ClientPhone phone) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(phone.errorMessage ?? "Teléfono del cliente no disponible.")),
+    );
+  }
+
+  Future<void> _openWhatsApp(ServiceRequestItem item) async {
+    final phone = _clientPhone(item);
+    if (!phone.isValid) {
+      _showPhoneIssue(phone);
+      return;
+    }
+    final message = ClientPhone.defaultContactMessage(
+      customerName: item.name,
+      folio: item.publicId,
+      service: item.service,
+    );
+    final httpsUri = phone.whatsAppUri(message: message);
+    final schemeUri = phone.whatsAppSchemeUri(message: message);
+    try {
+      if (httpsUri != null && await canLaunchUrl(httpsUri)) {
+        final ok = await launchUrl(httpsUri, mode: LaunchMode.externalApplication);
+        if (ok) return;
+      }
+      if (schemeUri != null && await canLaunchUrl(schemeUri)) {
+        final ok = await launchUrl(schemeUri, mode: LaunchMode.externalApplication);
+        if (ok) return;
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("WhatsApp no está disponible en este dispositivo."),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("No se pudo abrir WhatsApp. Comprueba que esté instalado."),
+        ),
+      );
+    }
+  }
+
+  Future<void> _openDialer(ServiceRequestItem item) async {
+    final phone = _clientPhone(item);
+    if (!phone.isValid) {
+      _showPhoneIssue(phone);
+      return;
+    }
+    final uri = phone.dialUri();
+    if (uri == null) {
+      _showPhoneIssue(phone);
+      return;
+    }
+    try {
+      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("No se pudo abrir el marcador.")),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("No se pudo abrir el marcador.")),
+      );
     }
   }
 
@@ -258,6 +355,35 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                         if (item.dispositionKind.isNotEmpty)
                           Text("Disposición: ${item.dispositionKind}", style: const TextStyle(color: HomesteadColors.mist)),
                         Text(formatPanamaIso(item.createdAt), style: const TextStyle(color: HomesteadColors.mist)),
+                        const SizedBox(height: 12),
+                        const Text("Contactar cliente", style: TextStyle(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: _busy ? null : () => _openWhatsApp(item),
+                                icon: const Icon(Icons.chat),
+                                label: const Text("WhatsApp"),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _busy ? null : () => _openDialer(item),
+                                icon: const Icon(Icons.call_outlined),
+                                label: const Text("Llamar"),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (!_clientPhone(item).isValid) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            _clientPhone(item).errorMessage ?? "Teléfono no disponible",
+                            style: const TextStyle(color: HomesteadColors.mist, fontSize: 13),
+                          ),
+                        ],
                         if (item.message.isNotEmpty) ...[
                           const SizedBox(height: 12),
                           const Text("Mensaje del cliente", style: TextStyle(fontWeight: FontWeight.w700)),
@@ -294,24 +420,51 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
                         ],
                         if (item.relatedAppointment != null) ...[
                           const SizedBox(height: 16),
-                          const Text("Cita relacionada", style: TextStyle(fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 8),
-                          Card(
-                            child: ListTile(
-                              title: Text(item.relatedAppointment!.appointmentId.isEmpty
-                                  ? "Cita"
-                                  : item.relatedAppointment!.appointmentId),
-                              subtitle: Text(
-                                [
-                                  if (item.relatedAppointment!.date.isNotEmpty) item.relatedAppointment!.date,
-                                  if (item.relatedAppointment!.startTime.isNotEmpty) item.relatedAppointment!.startTime,
-                                  if (item.relatedAppointment!.status.isNotEmpty) item.relatedAppointment!.status,
-                                  if (item.relatedAppointment!.serviceLabel.isNotEmpty)
-                                    item.relatedAppointment!.serviceLabel,
-                                  if (item.relatedAppointment!.zone.isNotEmpty) item.relatedAppointment!.zone,
-                                ].join(" · "),
-                              ),
-                            ),
+                          Builder(
+                            builder: (context) {
+                              final appt = item.relatedAppointment!;
+                              final highlight = (widget.highlightAppointmentId ?? "").trim();
+                              final isFocus = highlight.isNotEmpty &&
+                                  appt.appointmentId == highlight;
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    isFocus ? "Cita del aviso" : "Cita relacionada",
+                                    style: const TextStyle(fontWeight: FontWeight.w700),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Card(
+                                    color: isFocus
+                                        ? HomesteadColors.accent.withValues(alpha: 0.12)
+                                        : null,
+                                    shape: isFocus
+                                        ? RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            side: BorderSide(
+                                              color: HomesteadColors.accentDeep.withValues(alpha: 0.5),
+                                            ),
+                                          )
+                                        : null,
+                                    child: ListTile(
+                                      title: Text(
+                                        appt.appointmentId.isEmpty ? "Cita" : appt.appointmentId,
+                                        style: const TextStyle(fontWeight: FontWeight.w700),
+                                      ),
+                                      subtitle: Text(
+                                        [
+                                          if (appt.date.isNotEmpty) appt.date,
+                                          if (appt.startTime.isNotEmpty) appt.startTime,
+                                          if (appt.status.isNotEmpty) appt.status,
+                                          if (appt.serviceLabel.isNotEmpty) appt.serviceLabel,
+                                          if (appt.zone.isNotEmpty) appt.zone,
+                                        ].join(" · "),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
                           ),
                         ],
                         const SizedBox(height: 16),

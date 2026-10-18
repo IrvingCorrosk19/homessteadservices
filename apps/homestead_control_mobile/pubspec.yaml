@@ -1,7 +1,7 @@
 name: homestead_control_mobile
 description: Homestead Control — interfaz Flutter Android para el admin de homestead.lat
 publish_to: "none"
-version: 1.2.0+15
+version: 1.2.4+19
 
 environment:
   sdk: ^3.9.2
