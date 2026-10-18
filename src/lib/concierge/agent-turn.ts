@@ -36,7 +36,7 @@ import {
 } from "@/lib/concierge/business-tools";
 import { bumpConversationStateVersion, claimTurn, getTurn, updateTurn } from "@/lib/concierge/turn-store";
 import type { ToolResultEnvelope, TurnReplyPayload } from "@/lib/concierge/turn-protocol";
-import { clientDeniesCancellation } from "@/lib/concierge/operation-auth";
+import { clientAffirmsCancellation, clientDeniesCancellation } from "@/lib/concierge/operation-auth";
 import { isTestInjectionActive } from "@/lib/concierge/test-injection";
 import { getAppointment, getActiveAppointmentIdForLead } from "@/lib/revenue-store";
 import { isLocationExplicitCorrection } from "@/lib/concierge/schedule-phrases";

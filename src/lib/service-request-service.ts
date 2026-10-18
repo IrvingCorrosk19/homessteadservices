@@ -19,6 +19,7 @@ export type ServiceRequestInput = {
   hsRef?: string;
   isTest?: boolean;
   clientSubmissionId?: string;
+  conversationId?: string;
 };
 
 export async function persistServiceRequest(input: ServiceRequestInput): Promise<SavedServiceRequest> {
