@@ -1,39 +1,35 @@
 # Matriz ? Widget remote E2E (cierre puntos race-closed review)
 
-**SHA funcional a certificar:** `b91b1d2` (`b91b1d2a45a1c0f4277760c79c1ea56892e449d3`); tip documental `367ddfb`
-**Conv limpia previa (Ana Vargas):** `5cabd97b-?` (historial; cancel repetia confirmacion ? corregido)  
+**SHA base:** `b91b1d2` (`b91b1d2a45a1c0f4277760c79c1ea56892e449d3`)  
+**SHA probado (este cierre):** ver `SHA-FINAL.txt` / `COMMIT.txt`  
 **Entorno:** Next `:3095`, n8n `MODE=remote` v4, sim `:8791`, `DATA_DIR=data/agent-dev`  
 **Leyenda:** PASS | FAIL | BLOCKED | NO PROBADO
 
 ## Capas de evidencia (separadas)
 
-| Capa | Que demuestra | Archivos |
+| Capa | Qué demuestra | Archivos |
 |------|---------------|----------|
-| Navegador / chat API widget | Cancel A/B + card | `verify-browser-cancel-scopes.json` |
-| API (fetch, no UI) | Book + card.when | `verify-api-slot-path.json` / `smoke-api-slot-path.mjs` |
-| DB / tools dirigidos | Cancel once, recovery, dual-process | `verify-cancel-single-confirm.json`, `verify-recovery-after-persist.json`, `verify-concurrent-slot-dual-process.json` |
-| Ocupado-despues-de-ofrecer | Race post-offer | `verify-busy-slot-race.json` (nombre conservado) |
-| Auth unitaria | 27 asserts slots/cancel | `verify-auth-unit.json` (+ `verify-auth-unit-RESULTS.json`; **no** es resultado global) |
-| Sim push | Reminders | `verify-reminder-positive.json`, `verify-admin-assign-reminder-path.json` |
-| Dispositivo FCM / A06 | ? | **NO PROBADO** |
+| **Navegador** (Playwright Chromium ? widget UI) | Cancel cita 1×sí; SR abierta sin visita; reload; cancel solicitud 1×sí | `verify-browser-widget-cancel-scopes.json` + `CAPTURAS/cancel-scopes-browser/` + `CORRELACION/cancel-scopes-browser-HS068.json` |
+| **API** (fetch `/api/concierge/chat`, sin UI) | Cancel scopes A/B por endpoint; book + card.when | `verify-api-cancel-scopes.json`, `verify-api-slot-path.json` |
+| **Endpoint + inject** (turno real) | Fallo reply tras persistir ? recovery con when, sin reintentar, 1 cita | `verify-recovery-via-endpoint.json` (`REPLY_AFTER_PERSIST_FAILURE`) |
+| **Funciones** (helpers / unit) | `buildConfirmedRecovery` sin preferred-as-live; cancel once; auth unit | `verify-recovery-after-persist.json` (funciones), `verify-cancel-single-confirm.json`, `verify-auth-unit.json` |
+| **HTTP admin** (sesión real) | assign ? op:2 ? reminder PENDING; 401 sin auth | `verify-admin-assign-http.json` |
+| **DB / concurrencia** | Dual-process capacidad 1; race post-offer | `verify-concurrent-slot-dual-process.json`, `verify-busy-slot-race.json` |
+| **Sim push** | Reminders positivos / path assign | `verify-reminder-positive.json`, `verify-admin-assign-reminder-path.json` |
+| **Dispositivo FCM / A06** | ? | **NO PROBADO** |
 
-## Puntos de esta revision
+## Puntos de esta revisión
 
-| # | Caso | Resultado | Evidencia |
-|---|------|-----------|-----------|
-| 1a | Ocupado despues de ofrecer (conservado) | **PASS** | `verify-busy-slot-race.json` |
-| 1b | Concurrencia real dual-process (capacidad 1, UNIQUE `idx_rev_appt_open_slot`) | **PASS** | `verify-concurrent-slot-dual-process.json` ? 1 ganador / 1 null; reschedule `slot_taken` conserva cita |
-| 2 | Una confirmacion de cancelacion (cita y solicitud) | **PASS** | prepare+`si` ejecuta una vez; re-prepare reutiliza pending; browser: `confirmAsks=1` |
-| 3 | Recuperacion tras operacion persistida | **PASS** | `verify-recovery-after-persist.json` ? when exacto, sin "reintentar" |
-| 4 | Tarjeta tras cancel solo cita | **PASS** | `when=""`; `preferredWhen` separado; status `open` |
-| 5 | Asignacion admin op:2 ? reminder | **PASS** | `verify-admin-assign-reminder-path.json`; sin autoasignacion |
-| 6 | Evidencia precisa | **PASS** | capas renombradas; RESULTS auth aislado |
-
-## Variables efectivas (leidas por el codigo)
-
-Ver `CONFIG-EFECTIVA.md`. Incluye `CONCIERGE_TEST_INJECT` / `BUSY_SLOT_AFTER_OFFER` (lab) y camino admin assign.
+| # | Caso | Capa | Resultado | Evidencia |
+|---|------|------|-----------|-----------|
+| 1 | Cancel solo cita + SR abierta sin visita + reload + cancel solicitud (1 confirm c/u) | Navegador | **PASS** | HS-2026-000068 / HA-8735e519; capturas nuevas `CAPTURAS/cancel-scopes-browser/` |
+| 1b | Cancel scopes por fetch (no UI) | API | **PASS** | `verify-api-cancel-scopes.json` (renombrado; no es navegador) |
+| 2 | Fallo real post-persist via chat + recovery | Endpoint+inject | **PASS** | `verify-recovery-via-endpoint.json` ? when en reply, sin ?reintentar?, 1 cita, `noPreferredAsLive` |
+| 3 | Assign admin HTTP op:2 ? reminder; reject sin auth | HTTP admin | **PASS** | `verify-admin-assign-http.json` ? 401 unauth; assign 200; PENDING op:2 |
+| ? | Concurrencia dual-process (conservada) | DB | **PASS** | `verify-concurrent-slot-dual-process.json` |
+| ? | Ocupado-después-de-ofrecer (conservada) | DB | **PASS** | `verify-busy-slot-race.json` |
 
 ## No hecho
 
-- Deploy VPS / produccion
-- FCM fisico / A06
+- Deploy VPS / producción
+- FCM físico / A06

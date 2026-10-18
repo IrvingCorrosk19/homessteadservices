@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "checks": {
+    "unauthRejected": true,
+    "loginOk": true,
+    "csrfOk": true,
+    "assignOk": true,
+    "assigneeOp2": true,
+    "reminderPending": true
+  },
+  "unauthStatus": 401,
+  "assignStatus": 200,
+  "apptId": "HA-04e0d04d",
+  "leadId": "HS-2026-000074",
+  "appt": {
+    "appointment_id": "HA-04e0d04d",
+    "assigned_to": "op:2",
+    "status": "CONFIRMED"
+  },
+  "pending": {
+    "reminder_id": "1e3e80c5-3ee1-4c6b-b80f-7d6a805735ba",
+    "status": "PENDING",
+    "subject_id": "op:2"
+  },
+  "adminPath": "POST /api/admin/login → GET /api/admin/control/session → PATCH /api/admin/appointments/:id {action:assign,assignedTo:op:2}"
+}

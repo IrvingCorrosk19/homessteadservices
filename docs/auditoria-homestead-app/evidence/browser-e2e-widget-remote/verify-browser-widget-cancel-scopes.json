@@ -1,0 +1,170 @@
+{
+  "ok": true,
+  "layer": "navegador",
+  "tool": "playwright-chromium",
+  "conversationId": "09a931ef-65a2-420b-b00f-8291db3fa93e",
+  "runPrefix": "cancel-browser-2026-10-18T01-28-02",
+  "results": [
+    {
+      "name": "cookie_cid",
+      "ok": true,
+      "detail": "09a931ef-65a2-420b-b00f-8291db3fa93e"
+    },
+    {
+      "name": "booked",
+      "ok": true,
+      "detail": "lead=HS-2026-000068 appt=HA-8735e519 sr=NEW reply=La visita del técnico para atender la fuga en tu lavamanos está confirmada para "
+    },
+    {
+      "name": "cancel_appt_db",
+      "ok": true,
+      "detail": "status=CANCELLED"
+    },
+    {
+      "name": "sr_open_after_appt_cancel",
+      "ok": true,
+      "detail": "sr.status=NEW card.when= card.status=open"
+    },
+    {
+      "name": "no_live_visit_card",
+      "ok": true,
+      "detail": {
+        "when": "",
+        "status": "open",
+        "preferredWhen": "2026-10-19 12:00"
+      }
+    },
+    {
+      "name": "single_confirm_appt",
+      "ok": true,
+      "detail": "reAsk=false confirmAsks=1 prep=¿Confirmas que deseas cancelar solo la cita (la solicitud qu"
+    },
+    {
+      "name": "reload_same_lead",
+      "ok": true,
+      "detail": "lead=HS-2026-000068"
+    },
+    {
+      "name": "reload_appt_cancelled_sr_open",
+      "ok": true,
+      "detail": {
+        "appt": "CANCELLED",
+        "sr": "NEW"
+      }
+    },
+    {
+      "name": "reload_ui_keeps_open_request",
+      "ok": true,
+      "detail": "dialog after reload"
+    },
+    {
+      "name": "cancel_request_db",
+      "ok": true,
+      "detail": "sr.status=CANCELLED cancelled_at=2026-10-18T01:28:31.923Z"
+    },
+    {
+      "name": "single_confirm_request",
+      "ok": true,
+      "detail": "reAsk=false prep=¿Confirmas que deseas cancelar la solicitud HS-2026-000068 por completo? Respond conf=La solicitud HS-2026-000068 ha sido cancelada por completo. Si necesitas asisten"
+    }
+  ],
+  "transcript": [
+    {
+      "user": "Hola, tengo una fuga en el lavamanos de la cocina",
+      "at": "2026-10-18T01:28:08.783Z",
+      "apiReply": "Entiendo que tienes una fuga en el lavamanos de la cocina. Vamos a ayudarte a resolverlo. \n\nPara avanzar, ¿podrías decirme en qué zona de Panamá te encuentras? Esto nos ayudará a coordinar mejor la visita de un técnico especializado en plomería.",
+      "requestCard": null,
+      "uiSnippet": "Homestead Services\n\nASESOR DE SERVICIOS\n\nPlomería\n\nNUEVA\n—\n✕\n\nHola. Cuéntame qué está pasando en tu hogar o propiedad: una reparación, un mantenimiento o algo que quieras instalar.\n\nHola, tengo una fuga en el lavamanos de la cocina\n\nEntiendo que tienes una fuga en el lavamanos de la cocina. Vamos a ayudarte a resolverlo. \n\nPara avanzar, ¿podrías decirme en qué zona de Panamá te encuentras? Esto nos ayudará a coordinar mejor la visita de un técnico especializado en plomería.\n\nEscribe tu mensaje\nENVIAR",
+      "status": 200
+    },
+    {
+      "user": "Soy Clara Browser, teléfono 65447382, vivo en San Francisco apto 4",
+      "at": "2026-10-18T01:28:10.919Z",
+      "apiReply": "He registrado tu solicitud para atender la fuga en el lavamanos de la cocina. El número de solicitud es HS-2026-000068. \n\nSi tienes alguna preferencia de fecha y hora para la visita del técnico, házmelo saber y puedo verificar la disponibilidad.",
+      "requestCard": {
+        "publicId": "HS-2026-000068",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      },
+      "uiSnippet": "Homestead Services\n\nASESOR DE SERVICIOS\n\nPlomería\n\nNUEVA\n—\n✕\n\nHola. Cuéntame qué está pasando en tu hogar o propiedad: una reparación, un mantenimiento o algo que quieras instalar.\n\nHola, tengo una fuga en el lavamanos de la cocina\n\nEntiendo que tienes una fuga en el lavamanos de la cocina. Vamos a ayudarte a resolverlo. \n\nPara avanzar, ¿podrías decirme en qué zona de Panamá te encuentras? Esto nos ayudará a coordinar mejor la visita de un técnico especializado en plomería.\n\nSoy Clara Browser, teléfono 65447382, vivo en San Francisco apto 4\n\nHe registrado tu solicitud para atender la fuga en el lavamanos de la cocina. El número de solicitud es HS-2026-000068. \n\nSi tienes alguna preferencia de fecha y hora para la visita del técnico, házmelo saber y puedo verificar la disponibilidad.\n\nSolicitud registrada\nHS-2026-000068\nPlomería\nEscribe tu mensaje\nENVIAR",
+      "status": 200
+    },
+    {
+      "user": "¿Qué horarios tienen disponibles?",
+      "at": "2026-10-18T01:28:15.509Z",
+      "apiReply": "Tenemos los siguientes horarios disponibles para atender la fuga en tu lavamanos:\n\n- Lunes, 19 de octubre a las 12:00 p. m.\n- Lunes, 19 de octubre a las 4:00 p. m.\n- Lunes, 19 de octubre a las 6:00 p. m.\n- Martes, 20 de octubre a las 8:00 a. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para proceder con la reserva.",
+      "requestCard": {
+        "publicId": "HS-2026-000068",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      },
+      "uiSnippet": "antenimiento o algo que quieras instalar.\n\nHola, tengo una fuga en el lavamanos de la cocina\n\nEntiendo que tienes una fuga en el lavamanos de la cocina. Vamos a ayudarte a resolverlo. \n\nPara avanzar, ¿podrías decirme en qué zona de Panamá te encuentras? Esto nos ayudará a coordinar mejor la visita de un técnico especializado en plomería.\n\nSoy Clara Browser, teléfono 65447382, vivo en San Francisco apto 4\n\nHe registrado tu solicitud para atender la fuga en el lavamanos de la cocina. El número de solicitud es HS-2026-000068. \n\nSi tienes alguna preferencia de fecha y hora para la visita del técnico, házmelo saber y puedo verificar la disponibilidad.\n\n¿Qué horarios tienen disponibles?\n\nTenemos los siguientes horarios disponibles para atender la fuga en tu lavamanos:\n\n- Lunes, 19 de octubre a las 12:00 p. m.\n- Lunes, 19 de octubre a las 4:00 p. m.\n- Lunes, 19 de octubre a las 6:00 p. m.\n- Martes, 20 de octubre a las 8:00 a. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para proceder con la reserva.\n\nLUNES, 19 DE OCTUBRE A LAS\n\n12:00 p. m.\n4:00 p. m.\n6:00 p. m.\n\nMARTES, 20 DE OCTUBRE A LAS\n\n8:00 a. m.\nSolicitud registrada\nHS-2026-000068\nPlomería\nEscribe tu mensaje\nENVIAR",
+      "status": 200
+    },
+    {
+      "user": "Me sirve 12:00 p. m.",
+      "at": "2026-10-18T01:28:18.661Z",
+      "apiReply": "La visita del técnico para atender la fuga en tu lavamanos está confirmada para el lunes, 19 de octubre a las 12:00 p. m. en San Francisco. Si necesitas más ayuda o deseas modificar algo, no dudes en decírmelo. ¡Gracias por confiar en Homestead Services!",
+      "requestCard": {
+        "publicId": "HS-2026-000068",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 12:00"
+      },
+      "uiSnippet": "rme en qué zona de Panamá te encuentras? Esto nos ayudará a coordinar mejor la visita de un técnico especializado en plomería.\n\nSoy Clara Browser, teléfono 65447382, vivo en San Francisco apto 4\n\nHe registrado tu solicitud para atender la fuga en el lavamanos de la cocina. El número de solicitud es HS-2026-000068. \n\nSi tienes alguna preferencia de fecha y hora para la visita del técnico, házmelo saber y puedo verificar la disponibilidad.\n\n¿Qué horarios tienen disponibles?\n\nTenemos los siguientes horarios disponibles para atender la fuga en tu lavamanos:\n\n- Lunes, 19 de octubre a las 12:00 p. m.\n- Lunes, 19 de octubre a las 4:00 p. m.\n- Lunes, 19 de octubre a las 6:00 p. m.\n- Martes, 20 de octubre a las 8:00 a. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para proceder con la reserva.\n\nMe sirve 12:00 p. m.\n\nLa visita del técnico para atender la fuga en tu lavamanos está confirmada para el lunes, 19 de octubre a las 12:00 p. m. en San Francisco. Si necesitas más ayuda o deseas modificar algo, no dudes en decírmelo. ¡Gracias por confiar en Homestead Services!\n\n↓ Nuevo mensaje\nVisita confirmada\nHS-2026-000068\nPlomería\nVisita: 2026-10-19 12:00\nEscribe tu mensaje\nENVIAR",
+      "status": 200
+    },
+    {
+      "user": "Quiero cancelar solo la cita, no la solicitud",
+      "at": "2026-10-18T01:28:20.471Z",
+      "apiReply": "¿Confirmas que deseas cancelar solo la cita (la solicitud queda abierta)? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+      "requestCard": {
+        "publicId": "HS-2026-000068",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 12:00"
+      },
+      "uiSnippet": "vivo en San Francisco apto 4\n\nHe registrado tu solicitud para atender la fuga en el lavamanos de la cocina. El número de solicitud es HS-2026-000068. \n\nSi tienes alguna preferencia de fecha y hora para la visita del técnico, házmelo saber y puedo verificar la disponibilidad.\n\n¿Qué horarios tienen disponibles?\n\nTenemos los siguientes horarios disponibles para atender la fuga en tu lavamanos:\n\n- Lunes, 19 de octubre a las 12:00 p. m.\n- Lunes, 19 de octubre a las 4:00 p. m.\n- Lunes, 19 de octubre a las 6:00 p. m.\n- Martes, 20 de octubre a las 8:00 a. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para proceder con la reserva.\n\nMe sirve 12:00 p. m.\n\nLa visita del técnico para atender la fuga en tu lavamanos está confirmada para el lunes, 19 de octubre a las 12:00 p. m. en San Francisco. Si necesitas más ayuda o deseas modificar algo, no dudes en decírmelo. ¡Gracias por confiar en Homestead Services!\n\nQuiero cancelar solo la cita, no la solicitud\n\n¿Confirmas que deseas cancelar solo la cita (la solicitud queda abierta)? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.\n\nVisita confirmada\nHS-2026-000068\nPlomería\nVisita: 2026-10-19 12:00\nEscribe tu mensaje\nENVIAR",
+      "status": 200
+    },
+    {
+      "user": "sí",
+      "at": "2026-10-18T01:28:22.618Z",
+      "apiReply": "La cita para el lunes, 19 de octubre a las 12:00 p. m. ha sido cancelada. La solicitud para atender la fuga en tu lavamanos sigue activa. Si deseas programar una nueva cita o necesitas más ayuda, no dudes en decírmelo.",
+      "requestCard": {
+        "publicId": "HS-2026-000068",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": "",
+        "preferredWhen": "2026-10-19 12:00"
+      },
+      "uiSnippet": " saber y puedo verificar la disponibilidad.\n\n¿Qué horarios tienen disponibles?\n\nTenemos los siguientes horarios disponibles para atender la fuga en tu lavamanos:\n\n- Lunes, 19 de octubre a las 12:00 p. m.\n- Lunes, 19 de octubre a las 4:00 p. m.\n- Lunes, 19 de octubre a las 6:00 p. m.\n- Martes, 20 de octubre a las 8:00 a. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para proceder con la reserva.\n\nMe sirve 12:00 p. m.\n\nLa visita del técnico para atender la fuga en tu lavamanos está confirmada para el lunes, 19 de octubre a las 12:00 p. m. en San Francisco. Si necesitas más ayuda o deseas modificar algo, no dudes en decírmelo. ¡Gracias por confiar en Homestead Services!\n\nQuiero cancelar solo la cita, no la solicitud\n\n¿Confirmas que deseas cancelar solo la cita (la solicitud queda abierta)? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.\n\nsí\n\nLa cita para el lunes, 19 de octubre a las 12:00 p. m. ha sido cancelada. La solicitud para atender la fuga en tu lavamanos sigue activa. Si deseas programar una nueva cita o necesitas más ayuda, no dudes en decírmelo.\n\nSolicitud registrada\nHS-2026-000068\nPlomería\nPreferencia: 2026-10-19 12:00\nEscribe tu mensaje\nENVIAR",
+      "status": 200
+    },
+    {
+      "user": "Quiero cancelar la solicitud completa",
+      "at": "2026-10-18T01:28:30.398Z",
+      "apiReply": "¿Confirmas que deseas cancelar la solicitud HS-2026-000068 por completo? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+      "requestCard": {
+        "publicId": "HS-2026-000068",
+        "serviceLabel": "Plomería",
+        "status": "cancel_pending",
+        "when": "",
+        "preferredWhen": "2026-10-19 12:00"
+      },
+      "uiSnippet": "s 12:00 p. m.\n- Lunes, 19 de octubre a las 4:00 p. m.\n- Lunes, 19 de octubre a las 6:00 p. m.\n- Martes, 20 de octubre a las 8:00 a. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para proceder con la reserva.\n\nMe sirve 12:00 p. m.\n\nLa visita del técnico para atender la fuga en tu lavamanos está confirmada para el lunes, 19 de octubre a las 12:00 p. m. en San Francisco. Si necesitas más ayuda o deseas modificar algo, no dudes en decírmelo. ¡Gracias por confiar en Homestead Services!\n\nQuiero cancelar solo la cita, no la solicitud\n\n¿Confirmas que deseas cancelar solo la cita (la solicitud queda abierta)? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.\n\nsí\n\nLa cita para el lunes, 19 de octubre a las 12:00 p. m. ha sido cancelada. La solicitud para atender la fuga en tu lavamanos sigue activa. Si deseas programar una nueva cita o necesitas más ayuda, no dudes en decírmelo.\n\nQuiero cancelar la solicitud completa\n\n¿Confirmas que deseas cancelar la solicitud HS-2026-000068 por completo? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.\n\nCancelación pendiente de confirmación\nHS-2026-000068\nPlomería\nPreferencia: 2026-10-19 12:00\nEscribe tu mensaje\nENVIAR",
+      "status": 200
+    },
+    {
+      "user": "sí",
+      "at": "2026-10-18T01:28:32.906Z",
+      "apiReply": "La solicitud HS-2026-000068 ha sido cancelada por completo. Si necesitas asistencia en el futuro, no dudes en contactarnos. ¡Gracias por considerar Homestead Services!",
+      "requestCard": null,
+      "uiSnippet": "s 6:00 p. m.\n- Martes, 20 de octubre a las 8:00 a. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para proceder con la reserva.\n\nMe sirve 12:00 p. m.\n\nLa visita del técnico para atender la fuga en tu lavamanos está confirmada para el lunes, 19 de octubre a las 12:00 p. m. en San Francisco. Si necesitas más ayuda o deseas modificar algo, no dudes en decírmelo. ¡Gracias por confiar en Homestead Services!\n\nQuiero cancelar solo la cita, no la solicitud\n\n¿Confirmas que deseas cancelar solo la cita (la solicitud queda abierta)? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.\n\nsí\n\nLa cita para el lunes, 19 de octubre a las 12:00 p. m. ha sido cancelada. La solicitud para atender la fuga en tu lavamanos sigue activa. Si deseas programar una nueva cita o necesitas más ayuda, no dudes en decírmelo.\n\nQuiero cancelar la solicitud completa\n\n¿Confirmas que deseas cancelar la solicitud HS-2026-000068 por completo? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.\n\nsí\n\nLa solicitud HS-2026-000068 ha sido cancelada por completo. Si necesitas asistencia en el futuro, no dudes en contactarnos. ¡Gracias por considerar Homestead Services!\n\nEscribe tu mensaje\nENVIAR",
+      "status": 200
+    }
+  ],
+  "at": "2026-10-18T01:28:33.079Z"
+}

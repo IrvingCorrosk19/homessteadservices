@@ -1,0 +1,78 @@
+{
+  "ok": true,
+  "checks": {
+    "persisted": true,
+    "replyHasWhen": true,
+    "noRetryAsk": true,
+    "singleAppt": true,
+    "injectPath": true,
+    "noDuplicateOnRetry": true,
+    "noPreferredAsLive": true
+  },
+  "when": "2026-10-19 12:00",
+  "appt": {
+    "appointment_id": "HA-de38a9a2",
+    "date": "2026-10-19",
+    "start_time": "12:00",
+    "status": "CONFIRMED"
+  },
+  "apptsCount": 1,
+  "apptsAfterCount": 1,
+  "bookReply": "Tu solicitud HS-2026-000070 ya quedó registrada y la visita quedó en 2026-10-19 12:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso.",
+  "followReply": "La visita para atender la fuga en el fregadero ha quedado registrada para el lunes 19 de octubre a las 12:00 p. m. en Costa del Este. Si necesitas hacer algún cambio o tienes más preguntas, no dudes e",
+  "conversationId": "d768dc66-2f6a-46c1-9225-5dddfed3625c",
+  "leadId": "HS-2026-000070",
+  "inject": "REPLY_AFTER_PERSIST_FAILURE",
+  "transcript": [
+    {
+      "user": "Hola, tengo una fuga en el fregadero",
+      "status": 200,
+      "reply": "Entiendo que tienes una fuga en el fregadero. Podemos ayudarte con eso. Para proceder, necesitaría saber en qué área de Panamá te encuentras y si tienes alguna preferencia de fecha y hora para que un técnico te visite. Si prefieres, también podemos registrar la solicitud y coordinar la visita más adelante. ¿Cómo te gustaría continuar?",
+      "requestCard": null
+    },
+    {
+      "user": "Soy Nora Recovery, teléfono 65114155, estoy en Costa del Este apto 2B",
+      "status": 200,
+      "reply": "He registrado tu solicitud para atender la fuga en el fregadero en Costa del Este. El número de referencia de tu solicitud es HS-2026-000070. \n\nSi tienes alguna preferencia de fecha y hora para la visita del técnico, por favor házmelo saber. De lo contrario, podemos coordinar la visita más adelante.",
+      "requestCard": {
+        "publicId": "HS-2026-000070",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "¿Qué horarios tienen hoy o mañana?",
+      "status": 200,
+      "reply": "Actualmente, tengo disponibilidad para el lunes 19 de octubre en los siguientes horarios:\n\n- 12:00 p. m.\n- 4:00 p. m.\n- 6:00 p. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para coordinar la visita del técnico.",
+      "requestCard": {
+        "publicId": "HS-2026-000070",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "Me sirve 12:00 p. m.",
+      "status": 200,
+      "reply": "Tu solicitud HS-2026-000070 ya quedó registrada y la visita quedó en 2026-10-19 12:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso.",
+      "requestCard": {
+        "publicId": "HS-2026-000070",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 12:00"
+      }
+    },
+    {
+      "user": "ok gracias, solo confirmo que quedó",
+      "status": 200,
+      "reply": "La visita para atender la fuga en el fregadero ha quedado registrada para el lunes 19 de octubre a las 12:00 p. m. en Costa del Este. Si necesitas hacer algún cambio o tienes más preguntas, no dudes en decírmelo. ¡Gracias por confiar en Homestead Services!",
+      "requestCard": {
+        "publicId": "HS-2026-000070",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 12:00"
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /**
- * Browser-equivalent cancel scopes via /api/concierge/chat (same origin as widget).
+ * API cancel scopes via /api/concierge/chat (fetch; not browser UI).
  * A) cancel appointment only — one prepare + one "sí"
  * B) cancel request — one prepare + one "sí"
  * Verifies DB + requestCard.when after A.
@@ -127,6 +127,6 @@ record(
 db.close();
 
 const payload = { ok: results.every((r) => r.ok), results, transcript, cid, cidB };
-writeFileSync(join(OUT, "verify-browser-cancel-scopes.json"), JSON.stringify(payload, null, 2));
+writeFileSync(join(OUT, "verify-api-cancel-scopes.json"), JSON.stringify(payload, null, 2));
 console.log(JSON.stringify({ ok: payload.ok, failed: results.filter((r) => !r.ok).map((r) => r.name) }, null, 2));
 process.exit(payload.ok ? 0 : 1);

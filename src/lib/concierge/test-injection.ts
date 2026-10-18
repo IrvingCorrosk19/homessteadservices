@@ -11,6 +11,8 @@ export type ConciergeTestInjection =
   | "AI_PROVIDER_FAILURE"
   | "TOOL_TIMEOUT"
   | "BUSY_SLOT_AFTER_OFFER"
+  /** After book/reschedule tools succeed, fail final reply generation (lab only). */
+  | "REPLY_AFTER_PERSIST_FAILURE"
   | "VISION_ANALYSIS_DELAY"
   | "STALE_SUMMARY_VS_DB"
   | "";

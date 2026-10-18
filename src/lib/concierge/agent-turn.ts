@@ -36,6 +36,7 @@ import {
 import { bumpConversationStateVersion, claimTurn, getTurn, updateTurn } from "@/lib/concierge/turn-store";
 import type { ToolResultEnvelope, TurnReplyPayload } from "@/lib/concierge/turn-protocol";
 import { clientDeniesCancellation } from "@/lib/concierge/operation-auth";
+import { isTestInjectionActive } from "@/lib/concierge/test-injection";
 import { getAppointment } from "@/lib/revenue-store";
 import { logError, logInfo } from "@/lib/log";
 import { CONCIERGE_BUILD_MARKER } from "@/lib/concierge-knowledge";
@@ -535,21 +536,26 @@ export function buildConfirmedRecovery(
   const bookedOrRescheduled = okTools.some((n) =>
     /^(book_appointment|reschedule|create_appointment|reschedule_appointment)$/i.test(n),
   );
-  const appointmentId = conv?.state.appointmentId || undefined;
+  // Only a live DB appointment proves a visit — never preferredDate/Time as substitute.
+  const stateApptId = conv?.state.appointmentId || "";
+  let liveAppointmentId: string | undefined;
   let appointmentWhen = "";
-  if (appointmentId) {
-    const appt = getAppointment(appointmentId);
-    if (appt?.date && appt?.startTime && !/^(CANCELLED|COMPLETED)$/i.test(String(appt.status || ""))) {
+  if (stateApptId) {
+    const appt = getAppointment(stateApptId);
+    if (
+      appt?.date &&
+      appt?.startTime &&
+      !/^(CANCELLED|COMPLETED)$/i.test(String(appt.status || ""))
+    ) {
+      liveAppointmentId = stateApptId;
       appointmentWhen = `${appt.date} ${appt.startTime}`;
-    } else if (conv?.state.preferredDate && conv?.state.preferredTime) {
-      appointmentWhen = `${conv.state.preferredDate} ${conv.state.preferredTime}`;
     }
   }
   return {
     leadId: conv?.state.activeLeadId || undefined,
-    appointmentId,
+    appointmentId: liveAppointmentId,
     appointmentWhen: appointmentWhen || undefined,
-    bookedOrRescheduled,
+    bookedOrRescheduled: bookedOrRescheduled && Boolean(liveAppointmentId && appointmentWhen),
     tools: okTools,
   };
 }
@@ -789,6 +795,17 @@ export async function runConciergeAgentTurn(input: {
           content: JSON.stringify(payload).slice(0, 6000),
         });
       }
+      // Lab: persist succeeded (book/reschedule) then fail reply generation mid-turn.
+      if (
+        isTestInjectionActive("REPLY_AFTER_PERSIST_FAILURE") &&
+        trace.toolsExecuted.some(
+          (t) =>
+            t.ok &&
+            /^(book_appointment|reschedule|create_appointment|reschedule_appointment)$/i.test(t.name),
+        )
+      ) {
+        throw new Error("openai_reply_after_persist_failure");
+      }
       if (stopReason === "turn_budget") break;
       if (round === MAX_ROUNDS - 1 && !finalText) stopReason = "rounds_exhausted";
     }
@@ -827,6 +844,33 @@ export async function runConciergeAgentTurn(input: {
   if (!finalText) {
     const confirmed = buildConfirmedRecovery(conversationId, trace.toolsExecuted);
     finalText = recoveryReply(stopReason || "rounds_exhausted", confirmed);
+  }
+
+  // Soft LLM "confirm cancel?" without prepare_cancel leaves no pending auth.
+  // Materialize prepare so the client's next "sí" executes once.
+  {
+    const prepOk = trace.toolsExecuted.some(
+      (t) => (t.name === "prepare_cancel" || t.name === "cancel") && t.ok,
+    );
+    const softAsk =
+      /(confirmas|confirma).*(cancel|cancelaci[oó]n)|(cancel|cancelaci[oó]n).*(responde|confirm)/i.test(
+        finalText,
+      ) && /s[ií]/i.test(finalText);
+    const live = getConversation(conversationId);
+    const hasPending = Boolean(live?.state.facts?.pendingCancelAuth);
+    if (!prepOk && softAsk && !hasPending && !clientAffirmsCancellation(userText)) {
+      const scope: "appointment" | "request" = /solo\s+la\s+(cita|visita)/i.test(
+        `${userText} ${finalText}`,
+      )
+        ? "appointment"
+        : "request";
+      const prepared = await toolCancel(conversationId, scope, false, { userText, turnId });
+      const reply = String((prepared.data as { reply?: string } | undefined)?.reply || "");
+      if (prepared.ok && reply) {
+        finalText = reply;
+        trace.toolsExecuted.push({ name: "prepare_cancel", ok: true });
+      }
+    }
   }
 
   // Mixed "sí pero no canceles" / "todavía no": only rewrite when a cancel is pending.
