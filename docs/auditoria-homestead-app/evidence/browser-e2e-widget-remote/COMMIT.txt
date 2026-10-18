@@ -1,4 +1,4 @@
-fcbfb817f11cab458bd11fda4aca6c7399bee158
-Close race-closed review with real browser, endpoint recovery, and admin HTTP.
+bf9bb9576be79770c3d3eabc29b79057456bb306
+Point MATRIZ tip SHA to probed close commit.
 Homestead Concierge <concierge@homestead.local>
-2026-10-17 20:30:02 -0500
+2026-10-17 20:30:11 -0500
