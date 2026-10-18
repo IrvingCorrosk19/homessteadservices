@@ -1,7 +1,7 @@
 # Matriz ? Widget remote E2E (cierre puntos race-closed review)
 
 **SHA base:** `b91b1d2` (`b91b1d2a45a1c0f4277760c79c1ea56892e449d3`)  
-**SHA probado (este cierre):** ver `SHA-FINAL.txt` / `COMMIT.txt`  
+**SHA probado (este cierre):** `6c826a1a3b8b7c28fd61efc2ea2c900ec3936ef8`  
 **Entorno:** Next `:3095`, n8n `MODE=remote` v4, sim `:8791`, `DATA_DIR=data/agent-dev`  
 **Leyenda:** PASS | FAIL | BLOCKED | NO PROBADO
 
