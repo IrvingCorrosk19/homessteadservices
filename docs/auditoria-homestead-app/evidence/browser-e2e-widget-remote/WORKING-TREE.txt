@@ -35,15 +35,7 @@
  M docs/auditoria-homestead-app/evidence/a06-stabilize-final/COPY-BEHAVIOR.md
  M docs/auditoria-homestead-app/evidence/a06-stabilize-final/RESULTS.json
  M docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/COMMIT.txt
-M  docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/CONFIG-EFECTIVA.md
-A  docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/DIFFS/busy-slot-race.patch
-M  docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/DIFFS/concierge-affected.patch
-M  docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/MATRIZ.md
-A  docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/RESULTS.json
- M docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/SHA-FINAL.txt
  M docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/WORKING-TREE.txt
-A  docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/verify-busy-slot-race.json
-A  docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/verify-smoke-slot-path.json
  M docs/auditoria-homestead-app/evidence/concierge-n8n-remote-matrix-2026-10-16/MATRIX.md
  M docs/auditoria-homestead-app/evidence/review-fix-predeploy-2026-10-03.zip
  M docs/auditoria-homestead-app/evidence/sim-push-browser-e2e/all.json
@@ -57,7 +49,6 @@ A  docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/verify-smoke-
  M scripts/campaign-engine-behavior.ts
  M scripts/control-physical-a06-matrix.mjs
  M scripts/natural-conversation-explore.ts
-A  scripts/smoke-browser-slot-path.mjs
  M scripts/test-campaign-engine.mjs
  M scripts/test-content-studio-v3.mjs
  M scripts/test-control-stabilize-final.mjs
@@ -68,7 +59,6 @@ A  scripts/smoke-browser-slot-path.mjs
  M scripts/test-natural-conversation-engine.mjs
  M scripts/test-official-whatsapp.mjs
  M scripts/test-public-whatsapp-removal.mjs
-A  scripts/verify-busy-slot-race.mjs
  M src/app/api/admin/appointments/route.ts
  M src/app/api/admin/content/jobs/[publicId]/media/route.ts
  M src/app/api/admin/control-dev/sim/route.ts
@@ -81,8 +71,6 @@ A  scripts/verify-busy-slot-race.mjs
  M src/components/home/Hero.tsx
  M src/components/layout/Header.tsx
  M src/data/images.ts
-M  src/lib/concierge-tools.ts
-M  src/lib/concierge/business-tools.ts
  M src/lib/content-openai.ts
  M src/lib/job-store.ts
  M src/lib/ops-engine.ts
