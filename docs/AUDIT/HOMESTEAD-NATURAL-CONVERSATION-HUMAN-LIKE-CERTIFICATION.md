@@ -1,7 +1,13 @@
 # HOMESTEAD AI — NATURAL CONVERSATION HUMAN-LIKE CERTIFICATION
 
-DATE: 2026-08-31 America/Panama  
+**SUPERSEDED** for the god-level addendum by  
+`docs/AUDIT/HOMESTEAD-CONVERSATIONAL-INTELLIGENCE-GOD-LEVEL-FINAL-CERTIFICATION.md`  
+This file is retained as historical evidence.
+
+DATE: 2026-09-01 America/Panama  
 ARCHITECTURE AUDIT: `docs/AUDIT/HOMESTEAD-NATURAL-CONVERSATION-ARCHITECTURE-AUDIT.md`  
+FINAL ARCHITECTURE AUDIT: `docs/AUDIT/HOMESTEAD-CONVERSATIONAL-INTELLIGENCE-FINAL-ARCHITECTURE-AUDIT.md`  
+FINAL CERTIFICATION: `docs/AUDIT/HOMESTEAD-CONVERSATIONAL-INTELLIGENCE-FINAL-CERTIFICATION.md`  
 PRODUCTION DEPLOYMENT: **NOT PERFORMED**
 
 ```
@@ -23,13 +29,13 @@ Memory:
 9/10
 
 Naturalness:
-7/10
+7/10 (fallback Spanish; live gpt-4o unscored)
 
 Relevance:
 9/10
 
 Question Efficiency:
-9/10
+10/10 (isolated: known schedule not re-asked)
 
 Interruption Handling:
 8/10
@@ -41,16 +47,16 @@ Reference Resolution:
 8/10
 
 Multi-Intent:
-9/10
+9/10 (packed facts + second-service gate)
 
 Tool Grounding:
 10/10
 
 Business Correctness:
-9/10 (P1 catalog→HS fixed in isolation; not recertified live)
+9/10 (premature HS + packed re-ask fixed in isolation)
 
 Known-Fact Re-Asks:
-0 (packed SET-B / nextAction)
+0 (PACK-01..05, HUMAN-PACK, nextAction, fallback)
 
 Unsupported Commitments:
 0 (validator + campaign)
@@ -58,33 +64,49 @@ Unsupported Commitments:
 Stale Context References:
 0 (campaign)
 
+Premature HS (informational/vague):
+0 (INTENT-01..12, EXPLORE, HUMAN-VAGUE)
+
+Duplicate HS:
+0 (enrichment / idempotent pintura)
+
+Wrong cancellation target:
+0 (CANCEL-REF + HUMAN-02)
+
+Invented availability:
+0 (calendar query before speech)
+
 Browser Conversations:
-30/30 PASS at conciergeTurn (public chat backend)
-0/30 live Chromium + OpenAI visual tabs
+Engine/backend: INTENT + PACK + campaign via conciergeTurn
+0 live Chromium + OpenAI visual tabs this session
 
 Unseen Paraphrases:
-51/51 PASS
+≥100 intent/actionability (intent-pack)
+≥50 packed multi-fact
+≥30 cancel-ref / interruption / multi-service (final-eval)
+blind set in scripts/natural-conversation-blind.ts
+prior natural paraphrases still required
 
 50+ Turn Conversation:
-PASS
+PASS (prior campaign)
 
 Refresh Recovery:
-PASS (existing GET hydrate; not re-run as live Chromium this session)
+PASS (existing GET hydrate; not re-run as live Chromium)
 
 Two-Tab Isolation:
-PASS (two conversationIds, names/locations/services isolated)
+PASS
 
 Customer Cancellation:
-PASS (npm test includes cancellation engine)
+PASS
 
 Request/Calendar:
-PASS
+PASS (HUMAN-PACK → calendar 2026-09-02 10:00)
 
 State Machine:
 PASS
 
 Public AI Regression:
-PASS (v2, v3, v3.1 golden, AI benchmark, adversarial)
+PASS
 
 Operations Regression:
 PASS
@@ -93,17 +115,16 @@ Autonomous Regression:
 PASS
 
 npm test:
-PASS
+PASS (2026-09-01)
 
 npm run build:
-PASS
+PASS (2026-09-01)
 
 P0 OPEN:
-0
+0 (isolated). Human defects HS-114/116/117 fixed in engine; not production-deployed.
 
 P1 OPEN:
-1 FIXED in isolated tests (exploratory catalog question created HS) — HUMAN TESTING DEFECT
-Live OpenAI naturalness not scored in browser (blocks CERTIFIED)
+Live OpenAI naturalness / Browser Tab visual score — blocks CERTIFIED
 
 PRODUCTION DEPLOYMENT:
 NOT PERFORMED
@@ -284,10 +305,160 @@ Without OpenAI: ~4–15ms/turn in campaign. With OpenAI: still **one** `chat.com
 
 ## P0 / P1
 
-P0 = 0 (injection no longer creates HS before deny; foreign HS cancel still gated).  
-P1 catalog→HS = **FIXED isolated**. Live robotic speech under OpenAI remains **unscored**.
+P0 = 0 (injection no longer creates HS before deny; foreign HS cancel still gated; cancel+reference no longer creates replacement HS in isolated tests).  
+P1 catalog→HS = **FIXED isolated**. Cancel-ref P0 = **FIXED isolated**. Live robotic speech under OpenAI remains **unscored**.
+
+## HUMAN ADVERSARIAL DEFECT (P0) — CANCEL + EXPLICIT HS MUST NOT CREATE HS
+
+**STATUS OF DEFECT:** FIXED in isolated engine tests. **NOT production-deployed.** Certification remains **NOT CERTIFIED**.
+
+**Severity:** **P0**. The customer named an existing folio to cancel and preserve the other. The system created an unsolicited third HS, switched service context backwards, and failed the cancellation.
+
+**Real conversation** (`d36c5905-cd28-4023-a5b5-96e994151809`, backup `/opt/backups/homestead-cleanup-20260901-042422/homestead.sqlite`):
+
+| Folio | created_at | service | status at freeze | linked HA |
+| --- | --- | --- | --- | --- |
+| HS-2026-000114 | 2026-09-01T03:54:35.020Z | ac | NEW (never cancelled) | HA-7265c6ae 2026-09-01 15:00 RESCHEDULED |
+| HS-2026-000115 | 2026-09-01T04:20:11.696Z | plumbing | NEW | HA-b32356d9 2026-09-01 12:00 CONFIRMED |
+| HS-2026-000116 | 2026-09-01T04:22:12.707Z | ac | NEW | none |
+
+HS-116 `message` is literally `cancela la HS-2026-000114 la otra dejala activa`. `problem_summary` is the same cancel utterance. Event `REQUEST_FOLIO_CREATED` at 04:22:15.798Z — **before** any `service_request.cancelled`. Outbox: `service_request.created` for 116; **no** cancelled event for 114. Live DB was later wiped for prod tests; rows remain in that backup (not deleted as forensic evidence).
+
+**Execution order that created HS-116:**
+
+1. Conversation active context = plumbing / HS-115 (last booking).
+2. `aliasHits("ac")` matched the prefix of **`activa`** (no trailing word boundary).
+3. `resolvePrimaryFromMessage` → `ac`; `detectNewTransactionSignal` → true; `reconcileTransactionState` **cleared `activeLeadId` and `appointmentId`**.
+4. `detectCustomerCancellationIntent` then saw no HS/HA → kind **NONE** (explicit folio was extracted but ignored). The cancel interceptor did not run.
+5. `detectConversationTransition`: `ABANDON_RE` matched `cancela` + false `ac` → **SWITCH_SERVICE** plumbing→ac. Ack: “Claro, dejamos lo de la plomería. Te ayudo con el aire acondicionado.” `abandonedRequestId` empty because step 3 already cleared the lead.
+6. `classifyActionableServiceIntent` treated the cancel utterance as `declarative_trade_request` because it “detected” ac.
+7. `ensureActiveServiceRequest` created **HS-2026-000116** and announced `requestFolioIntro`.
+8. Planner goal `CHANGE_SERVICE`. LLM later attempted `cancel_service_request` and failed (“Parece que hubo un problema…”).
+
+Same architectural class as the catalog P1: **business mutation before the speech act is final.** Referencing an existing HS was treated as new service intent.
+
+**Architectural fix (not a sentence patch):**
+
+- `classifyExistingRequestOperation` establishes CANCEL / preserve / reschedule / status **before** reconcile, switch, and `ensureActiveServiceRequest`.
+- Explicit HS + cancel verb = `CANCEL_REQUEST` even when the conversation also has an HA (no cita-vs-solicitud ambiguity).
+- A cancel/preserve clause and an explicit new-job operator are **split**. Trade tokens *before* `créame otra` / `abre una` are referents. Only the remainder may CREATE. Full-text `resolvePrimaryFromMessage` is never used as a fallback for the new-job side (that was creating AC from “cancela la del aire y créame otra para pintura”).
+- `CANCEL_REQUEST` does not `SWITCH_SERVICE` the preserved conversation. Independent new work runs after successful cancel, without abandoning the other live HS.
+- Failed specific referents (`la 114`, `la del aire`, `esa`, ordinals) do **not** fall back to `activeLeadId` (that cancelled plumbing when short-folio match failed).
+- Short folio identity is numeric on the last 6 digits (`la 114` = `HS-2026-000114`), with `la|el` + 2–6 digits.
+- Short aliases of **2 characters** require a trailing word boundary (`ac` ≠ `activa`). Stems of 3–4 characters (`plom` → plomería) still match as prefixes.
+- `detectNewTransactionSignal` does not fire on cancel/reschedule even when a later new-job operator exists. Premature reconcile must not wipe targeting state.
+
+**Isolated evidence after fix:** CANCEL-REF-01..12 PASS (including REF-07 appointment-only, REF-10 cancel+explicit new painting HS, human production utterance), 30+ paraphrases, catalog explore regression, double-cancel idempotency. `service_requests_created_delta = 0` on preservation cases; REF-10 delta = 1 painting HS.
+
+## HUMAN DEFECT (P0/P1) — PREMATURE HS-117 + PACKED FACT LOSS
+
+**STATUS OF DEFECT:** FIXED in isolated engine tests. **NOT production-deployed.** Certification remains **NOT CERTIFIED**.
+
+Same architectural class as HUMAN-01 (catalog→HS-114) and HUMAN-02 (cancel-ref→HS-116): **business mutation / next-ask before final semantic resolution.**
+
+### 1. Root cause — premature HS creation (HS-2026-000117)
+
+Unscripted utterance: `seme danio algo debajo del fregador`
+
+**Code-level create path (before this change):**
+
+1. Message received as a non-question statement.
+2. `detectServices` inferred **plumbing** from the existing playbook alias `fregador` (category inference ≠ authorization).
+3. `classifyActionableServiceIntent` treated any trade in a declarative statement as CREATE (`trades.length > 0 && !interrogative`, even without a visit/need operator). Reason: `declarative_trade_request`.
+4. `hasValidServiceIntent` → true.
+5. `ensureActiveServiceRequest` ran in `conciergeTurn` **before** diagnostic conversation; INSERT `service_requests`; outbox `service_request.created`.
+6. `requestFolioIntro` injected `Listo, ya abrí tu solicitud HS-…`.
+7. Planner `ASK_LOCATION`.
+
+A problem mention was a form trigger. `se me esta` also sat in `NEED_OPERATOR`, so symptom frames were incorrectly ACTIONABLE.
+
+**After:** CREATE only if `actionability` is `ACTIONABLE` or `EXPLICIT`. PROBLEM_MENTION / DIAGNOSTIC / catalog / price → no HS. Category may still be inferred. Existing HS is enriched, not duplicated. Explicit new-job operators (`créame otra para pintura`) remain authorized (CANCEL-REF-10).
+
+### 2. Root cause — packed-message fact loss / known-fact re-ask
+
+Unscripted later turn:  
+`Sí, soy Irving Corro, mi número es 65242345. Si pueden venir mañana como a las 10 de la mañana sería perfecto porque la fuga está empeorando.`
+
+**Not** “stopped extracting after phone.” `parseNaturalDateTime` / `parseClock` already resolved Panama `mañana` + hedge clock → `HH:MM`.
+
+**Code-level re-ask path:**
+
+1. `fallbackReply` generic playbook: `hasPhone && hasLocation` → canned `Gracias, ya tengo lo esencial. ¿Qué día y hora te conviene para la visita?` without testing known schedule.
+2. `contactPreference` could write a window phrase onto `preferredTime`, defeating `hasRequestedExactWhen`.
+3. Bare-location `lastAskedField` could store a whole sentence as `location`.
+4. `NEW_NEED` matched bare `ahora`, so leak-worsening turns cleared `activeLeadId`.
+
+**After:** extract all facts every turn; pending question is not an extraction filter; clock hedges kept; `originalWhenExpression` + `resolvedLocalDate` stored; fallback/nextAction/validator refuse slot re-ask when exact when is known; calendar query is the next step.
+
+### 3. Before / after architecture
+
+```
+BEFORE: mention/trade → ensureActiveServiceRequest INSERT → ask next form field
+AFTER:  speech-act actionability → CREATE only ACTIONABLE|EXPLICIT
+        → extract ALL facts → persist → recompute → ask only unknown OR calendar
+```
+
+OpenAI interprets. Backend validates. Tools execute. DB/calendar are truth.
+
+### 4. Forensic traces (isolated engine, OpenAI off, 2026-09-01)
+
+**INTENT-01 / HUMAN-VAGUE** `seme danio algo debajo del fregador`
+
+| Step | Result |
+| --- | --- |
+| semantic extraction | problem mention; plumbing context possible |
+| service inference | plumbing (alias) ≠ authorization |
+| actionability | POSSIBLE / hold |
+| planner | CONTINUE `understand_need_before_request` |
+| ensureActiveServiceRequest | no INSERT |
+| DB / outbox | HS delta 0 |
+| composition | diagnostic continue; no folio |
+
+**HUMAN-PACK** after actionable leak + zone:
+
+| Fact | Persisted |
+| --- | --- |
+| name | Irving Corro |
+| phone | VALID |
+| preferredDate | 2026-09-02 (America/Panama +1 from 2026-09-01) |
+| preferredTime | 10:00 |
+| discarded | none of the above |
+| planner | calendar query → CONFIRM_OR_BOOK |
+| re-ask día/hora | 0 |
+
+### 5–9. Tests / paraphrases / browser / regression
+
+- INTENT-01..12; PACK-01..05; 50 intent paraphrases; 30 packed paraphrases
+- HUMAN-01 catalog and HUMAN-02 cancel-ref green
+- Anti-patch: no `seme danio` / packed Irving sentence / HS-117 in production intent module
+- Live Chromium Browser Tab **not executed** (engine substitute: `conciergeTurn`, `OPENAI_API_KEY=""`)
+- `npm test` PASS; `npm run build` PASS
+
+### 10–11. Scores / P0 / P1
+
+Header box. Isolated remaining P0/P1 for these two failures = **0**. Live naturalness still blocks CERTIFIED. **No production deploy.**
 
 ## FILES CHANGED (this phase)
+
+2026-09-01 conversation-first threshold + packed facts (in addition to prior natural-conversation files):
+
+- `src/lib/concierge/actionable-intent.ts` — PROBLEM_MENTION / DIAGNOSTIC vs ACTIONABLE|EXPLICIT; authorized new-job remainder
+- `src/lib/concierge/conversation-next-action.ts` — understand_need_before_request; known-when rewrite
+- `src/lib/concierge/packed-extraction.ts` — all-facts extract; no preferredTime clobber; short bare location
+- `src/lib/concierge-datetime.ts` — hedge clocks + `de la mañana`
+- `src/lib/concierge-tools.ts` — `originalWhenExpression` / `resolvedLocalDate`
+- `src/lib/concierge-engine.ts` — fallback honors schedule; ADD second HS when actionable
+- `src/lib/concierge/service-request-lifecycle.ts` — enrich existing HS; softer folio intro
+- `src/lib/concierge/service-transition.ts` — problem mention ≠ switch; refine/switch cues preserved
+- `src/lib/concierge-transaction.ts` — `ahora`/`mejor` no longer false new transactions
+- `src/lib/concierge/playbook-engine.ts` — urgency from worsening
+- `src/lib/concierge/turn-intelligence.ts` / `natural-response-validator.ts` — slot re-ask
+- `scripts/natural-conversation-intent-pack.ts` (new)
+- `scripts/natural-conversation-explore.ts` — INTENT-01..12; P-13/P-14 no HS
+- `scripts/test-natural-conversation-engine.mjs`
+- this certification
+
+Prior files (still listed):
 
 New:
 
@@ -302,6 +473,8 @@ New:
 - `scripts/natural-conversation-explore.ts`
 - `scripts/test-natural-conversation-engine.mjs`
 - `src/lib/concierge/actionable-intent.ts`
+- `src/lib/concierge/existing-request-operation.ts`
+- `src/lib/concierge/lexical-match.ts`
 - `docs/AUDIT/HOMESTEAD-NATURAL-CONVERSATION-ARCHITECTURE-AUDIT.md`
 - `docs/AUDIT/HOMESTEAD-NATURAL-CONVERSATION-HUMAN-LIKE-CERTIFICATION.md`
 

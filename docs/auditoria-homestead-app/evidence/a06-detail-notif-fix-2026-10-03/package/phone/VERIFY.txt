@@ -1,0 +1,6 @@
+﻿flow=lista -> detalle(HS-2026-000123) -> back -> detalle(HS-2026-000122) -> back -> Mas(baseUrl)
+detail1_title=HS-2026-000123 OK
+detail2_title=HS-2026-000122 OK
+optional_empty_history=Sin eventos en el historial (ambos)
+flutter_exception_first=NONE (solo DNS noise msys no relacionado)
+screenshots=01-after-launch 02-solicitudes-list 03-detail-first 04-back-to-list 05-detail-second 06-list-again 07-mas-baseurl

@@ -1,0 +1,78 @@
+NotificationRecord(0x0583a88e: pkg=lat.homestead.control user=UserHandle{0} id=0 tag=FCM-Notification:514291488 importance=4 key=0|lat.homestead.control|0|FCM-Notification:514291488|10315: Notification(channel=homestead_control_alerts shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=AUTO_CANCEL color=0x00000000 vis=PRIVATE semFlags=0x2008 semPriority=0 semMissedCount=0))
+tickerText=null
+extras={
+android.title=String (Nueva solicitud)
+android.template=String (android.app.Notification$BigTextStyle)
+android.text=String (Homestead · HS-2026-000133)
+androidx.core.app.extra.COMPAT_TEMPLATE=String (androidx.core.app.NotificationCompat$BigTextStyle)
+android.bigText=String (Homestead · HS-2026-000133)
+---
+NotificationRecord(0x0583a88e: pkg=lat.homestead.control user=UserHandle{0} id=0 tag=FCM-Notification:514291488 importance=4 key=0|lat.homestead.control|0|FCM-Notification:514291488|10315: Notification(channel=homestead_control_alerts shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=AUTO_CANCEL color=0x00000000 vis=PRIVATE semFlags=0x2008 semPriority=0 semMissedCount=0))
+tickerText=null
+extras={
+android.title=String (Nueva solicitud)
+android.template=String (android.app.Notification$BigTextStyle)
+android.text=String (Homestead · HS-2026-000133)
+androidx.core.app.extra.COMPAT_TEMPLATE=String (androidx.core.app.NotificationCompat$BigTextStyle)
+android.bigText=String (Homestead · HS-2026-000133)
+---
+tickerText=null
+extras={
+android.title=String (Nueva solicitud)
+android.template=String (android.app.Notification$BigTextStyle)
+android.text=String (Homestead · HS-2026-000133)
+androidx.core.app.extra.COMPAT_TEMPLATE=String (androidx.core.app.NotificationCompat$BigTextStyle)
+android.bigText=String (Homestead · HS-2026-000133)
+---
+NotificationRecord(0x0fc8b911: pkg=lat.homestead.control user=UserHandle{0} id=0 tag=FCM-Notification:514278559 importance=4 key=0|lat.homestead.control|0|FCM-Notification:514278559|10315: Notification(channel=homestead_control_alerts shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=AUTO_CANCEL color=0x00000000 vis=PRIVATE semFlags=0x2008 semPriority=0 semMissedCount=0))
+tickerText=null
+extras={
+android.title=String (Recordatorio de cita)
+android.template=String (android.app.Notification$BigTextStyle)
+android.text=String (Homestead · 2026-10-16 · 20:01 (Panamá))
+androidx.core.app.extra.COMPAT_TEMPLATE=String (androidx.core.app.NotificationCompat$BigTextStyle)
+android.bigText=String (Homestead · 2026-10-16 · 20:01 (Panamá))
+---
+NotificationRecord(0x0fc8b911: pkg=lat.homestead.control user=UserHandle{0} id=0 tag=FCM-Notification:514278559 importance=4 key=0|lat.homestead.control|0|FCM-Notification:514278559|10315: Notification(channel=homestead_control_alerts shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=AUTO_CANCEL color=0x00000000 vis=PRIVATE semFlags=0x2008 semPriority=0 semMissedCount=0))
+tickerText=null
+extras={
+android.title=String (Recordatorio de cita)
+android.template=String (android.app.Notification$BigTextStyle)
+android.text=String (Homestead · 2026-10-16 · 20:01 (Panamá))
+androidx.core.app.extra.COMPAT_TEMPLATE=String (androidx.core.app.NotificationCompat$BigTextStyle)
+android.bigText=String (Homestead · 2026-10-16 · 20:01 (Panamá))
+---
+tickerText=null
+extras={
+android.title=String (Recordatorio de cita)
+android.template=String (android.app.Notification$BigTextStyle)
+android.text=String (Homestead · 2026-10-16 · 20:01 (Panamá))
+androidx.core.app.extra.COMPAT_TEMPLATE=String (androidx.core.app.NotificationCompat$BigTextStyle)
+android.bigText=String (Homestead · 2026-10-16 · 20:01 (Panamá))
+---
+NotificationRecord(0x0aeed54d: pkg=lat.homestead.control user=UserHandle{0} id=0 tag=FCM-Notification:514273482 importance=4 key=0|lat.homestead.control|0|FCM-Notification:514273482|10315: Notification(channel=homestead_control_alerts shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=AUTO_CANCEL color=0x00000000 vis=PRIVATE semFlags=0x2008 semPriority=0 semMissedCount=0))
+tickerText=null
+extras={
+android.title=String (Nueva solicitud)
+android.template=String (android.app.Notification$BigTextStyle)
+android.text=String (Homestead · HS-2026-000133)
+androidx.core.app.extra.COMPAT_TEMPLATE=String (androidx.core.app.NotificationCompat$BigTextStyle)
+android.bigText=String (Homestead · HS-2026-000133)
+---
+NotificationRecord(0x0aeed54d: pkg=lat.homestead.control user=UserHandle{0} id=0 tag=FCM-Notification:514273482 importance=4 key=0|lat.homestead.control|0|FCM-Notification:514273482|10315: Notification(channel=homestead_control_alerts shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=AUTO_CANCEL color=0x00000000 vis=PRIVATE semFlags=0x2008 semPriority=0 semMissedCount=0))
+tickerText=null
+extras={
+android.title=String (Nueva solicitud)
+android.template=String (android.app.Notification$BigTextStyle)
+android.text=String (Homestead · HS-2026-000133)
+androidx.core.app.extra.COMPAT_TEMPLATE=String (androidx.core.app.NotificationCompat$BigTextStyle)
+android.bigText=String (Homestead · HS-2026-000133)
+---
+tickerText=null
+extras={
+android.title=String (Nueva solicitud)
+android.template=String (android.app.Notification$BigTextStyle)
+android.text=String (Homestead · HS-2026-000133)
+androidx.core.app.extra.COMPAT_TEMPLATE=String (androidx.core.app.NotificationCompat$BigTextStyle)
+android.bigText=String (Homestead · HS-2026-000133)
+---

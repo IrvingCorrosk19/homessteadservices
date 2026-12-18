@@ -1,5 +1,5 @@
 import { recordUsage } from "@/lib/content-catalog";
-import { isolatedCopyFallback, isControlIsolated, recordSimulatedCall } from "@/lib/control-isolation";
+import { awaitSimulatedOpenAiHold, isolatedCopyFallback, isControlIsolated, recordSimulatedCall } from "@/lib/control-isolation";
 import { logError } from "@/lib/log";
 
 function textModel() {
@@ -131,6 +131,7 @@ export async function rewriteCopyOnly(input: {
   instruction?: string;
 }): Promise<{ full: string; cta: string; hashtags: string[] }> {
   if (isControlIsolated()) {
+    await awaitSimulatedOpenAiHold();
     recordSimulatedCall("openai", `rewrite:${input.publicId}`);
     const copy = isolatedCopyFallback(input.publicId).copy;
     return { full: copy.full, cta: copy.cta, hashtags: copy.hashtags };

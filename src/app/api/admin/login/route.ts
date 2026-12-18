@@ -10,6 +10,7 @@ import {
   verifyAdminPassword,
 } from "@/lib/admin-auth";
 import { isControlMobileClient } from "@/lib/control-auth";
+import { isControlIsolated } from "@/lib/control-isolation";
 import { persistAdminSession } from "@/lib/admin-session-store";
 import { logError, logInfo } from "@/lib/log";
 
@@ -20,15 +21,28 @@ function clientIp(request: Request) {
   return forwarded || request.headers.get("x-real-ip") || "unknown";
 }
 
+/** Isolated test env: wider window for automation; production stays strict. */
+function loginRatePolicy() {
+  if (isControlIsolated()) {
+    return { windowMs: 60_000, maxAttempts: 40 };
+  }
+  return { windowMs: 15 * 60 * 1000, maxAttempts: 8 };
+}
+
 function tooMany(ip: string) {
   const now = Date.now();
+  const { windowMs, maxAttempts } = loginRatePolicy();
   const current = attempts.get(ip);
   if (!current || current.resetAt < now) {
-    attempts.set(ip, { count: 1, resetAt: now + 15 * 60 * 1000 });
+    attempts.set(ip, { count: 1, resetAt: now + windowMs });
     return false;
   }
   current.count += 1;
-  return current.count > 8;
+  return current.count > maxAttempts;
+}
+
+function clearAttempts(ip: string) {
+  attempts.delete(ip);
 }
 
 export async function POST(request: Request) {
@@ -49,6 +63,7 @@ export async function POST(request: Request) {
     logError("AdminLoginFailed", { ip: ip.slice(0, 40) });
     return NextResponse.json({ ok: false, error: "invalid" }, { status: 401 });
   }
+  clearAttempts(ip);
   const token = await createAdminSessionToken();
   persistAdminSession(token);
   const csrf = await createAdminCsrfToken(token);

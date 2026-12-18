@@ -1,0 +1,24 @@
+[
+  {
+    "user": "hola",
+    "status": 200,
+    "reply": "¡Hola! ¿En qué puedo ayudarte hoy?",
+    "modelCalled": true,
+    "leadId": null,
+    "agentTrace": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "1a6fee73d71571e3",
+      "providerRequestId": "req_23083490…",
+      "latencyMs": 1253,
+      "promptTokens": 1609,
+      "completionTokens": 11,
+      "toolsProposed": [],
+      "toolsExecuted": [],
+      "exception": ""
+    },
+    "engine": "n8n",
+    "ok": true
+  }
+]

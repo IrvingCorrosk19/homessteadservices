@@ -44,7 +44,7 @@ ok("WA-06 appointment message only HA-[hex8]", /HA-\[a-f0-9\]\{8\}/.test(site) &
 
 ok("WA-07 no floating WhatsApp", !/WhatsAppFloatButton|wa-float-btn/.test(layout) && /WhatsAppHeaderCta/.test(header));
 ok("WA-08 header Solicitar servicio retained", /dictionary\.common\.request/.test(header) && !/wa\.me/.test(header));
-ok("WA-09 hero/final/mobile stay AI or form", !/wa\.me|WhatsAppFloatButton/.test(hero + finalCta + mobileBar) && /OpenChatButton/.test(mobileBar));
+ok("WA-09 hero/final use official helper, mobile stays chat", /WhatsAppHeaderCta/.test(hero) && /WhatsAppHeaderCta/.test(finalCta) && !/wa\.me/.test(hero + finalCta + mobileBar) && /OpenChatButton/.test(mobileBar));
 ok("WA-10 no personal 62594210", !/62594210/.test([site, header, hero, finalCta, mobileBar, services, footer, contact, form, headerCta].join("\n")));
 
 ok("CTX-01 services secondary official link", /whatsappServiceMessage\(item\.title\)/.test(services));

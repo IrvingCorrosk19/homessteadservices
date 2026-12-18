@@ -1,0 +1,102 @@
+{
+  "label": "A-caso-real-2",
+  "cid": "391273e9-932f-4efb-bf2b-3841c598e00b",
+  "transcript": [
+    {
+      "user": "Tengo una fuga de agua en el baño, parece de plomería debajo del lavamanos.",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Anoto: debajo del lavamanos. Voy recopilando los datos para coordinar; Para que el equipo pueda contactarte y coordinar la visita, ¿me compartes un teléfono? Si prefieres darlo después, dímelo y seguimos con lo demás.",
+      "turnId": "15c24cf9-b852-42ca-9736-8e502b34c6ef",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "Antes del teléfono: es un apartamento y la fuga empezó ayer en la noche.",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Anoto apartamento y empezó ayer en la noche. Voy recopilando los datos para coordinar; Sin problema con el teléfono por ahora. Cuando quieras coordinar la visita, un número nos sirve para confirmar contigo. ¿Prefieres dejarme la zona, o retomar más tarde?",
+      "turnId": "03338af4-a462-40a0-829d-d52abb89084a",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    }
+  ],
+  "state": {
+    "service": "plumbing",
+    "problem": "Antes del teléfono: es un apartamento y la fuga empezó ayer en la noche.",
+    "location": "El Baño",
+    "name": "",
+    "phone": "",
+    "email": "",
+    "propertyType": "apartment",
+    "preferredTime": "",
+    "preferredDate": "",
+    "intent": "",
+    "funnelStage": "DISCOVERY",
+    "leadTemperature": "COLD",
+    "photoCount": 0,
+    "contactStatus": "UNKNOWN",
+    "offeredSlots": [],
+    "pendingSlot": null,
+    "appointmentId": "",
+    "awaitingSlotSelection": false,
+    "slotOfferToken": "",
+    "activeLeadId": "",
+    "historicalSlotLabels": [],
+    "humanRequested": false,
+    "lastAvailabilityAt": "",
+    "detectedServices": [
+      "plumbing"
+    ],
+    "primaryService": "plumbing",
+    "secondaryServices": [],
+    "facts": {
+      "location": "El Baño",
+      "symptom": "agua / goteo",
+      "activeLeak": "reportada",
+      "need": "agua / goteo",
+      "lastUserText": "Antes del teléfono: es un apartamento y la fuga empezó ayer en la noche.",
+      "turnAckFacts": "",
+      "problemLocation": "debajo del lavamanos",
+      "lastAskBranch": "defer_phone_soft",
+      "lastAskedField": "none",
+      "contactAskCount": "1",
+      "lastAck": "apartamento|empezó ayer en la noche",
+      "propertyType": "apartment",
+      "unit": "Y",
+      "apartment": "Y",
+      "duration": "empezó ayer en la noche",
+      "contactDeferred": "1"
+    },
+    "urgency": "normal",
+    "bookingIntent": false,
+    "bookingStrategy": "DIRECT_BOOKING",
+    "bookingSuspended": false,
+    "questionsAsked": 0,
+    "humanHandoffRequested": false,
+    "needsReview": false,
+    "factConfidence": {
+      "location": "EXPLICIT",
+      "symptom": "HIGH_CONFIDENCE",
+      "activeLeak": "HIGH_CONFIDENCE",
+      "unit": "EXPLICIT",
+      "duration": "EXPLICIT"
+    },
+    "corrections": []
+  },
+  "verdict": {
+    "t1_done": true,
+    "t2_done": true,
+    "no_hammer_t2": true,
+    "acknowledges": true,
+    "property": true,
+    "duration": true,
+    "deferred": true,
+    "not_fake_folio": true,
+    "different_from_t1": true
+  }
+}

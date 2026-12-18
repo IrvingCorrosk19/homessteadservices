@@ -1,5 +1,6 @@
 import { randomBytes } from "crypto";
 import { getHomesteadDb, isRequestEligibleForAppointment } from "@/lib/service-requests";
+import { assertSecurityReviewAllowsBooking } from "@/lib/service-request-disposition";
 import { classifyPhone } from "@/lib/phone";
 import {
   homesteadLeadScore,
@@ -382,6 +383,7 @@ export function listUnattendedHotLeads(attentionMs: number) {
          AND l.first_human_action_at IS NULL
          AND l.created_at <= ?
          AND (l.hot_reminded_at IS NULL OR l.hot_reminded_at = '')
+         AND COALESCE(l.is_test, 0) = 0
          AND c.do_not_contact = 0`,
     )
     .all(cutoff) as Array<{ lead_id: string }>;
@@ -597,6 +599,8 @@ export function createAppointment(
   extra: { notes?: string; source?: string } = {},
 ) {
   if (!isRequestEligibleForAppointment(leadId)) return null;
+  const security = assertSecurityReviewAllowsBooking(leadId);
+  if (!security.ok) return null;
   const lead = getLead(leadId);
   if (!lead) return null;
   const normalized = isAppointmentStatus(status) ? status : "PROPOSED";
@@ -717,7 +721,9 @@ export function listAppointments(input: { from?: string; to?: string; status?: s
 }
 
 export function listReminderAppointments() {
-  return listAppointments().filter((item) => reminderEligibleStatus(item.status));
+  return listAppointments().filter(
+    (item) => reminderEligibleStatus(item.status) && !getLead(item.leadId)?.isTest,
+  );
 }
 
 export function setAppointmentStatus(appointmentId: string, status: string) {

@@ -1,0 +1,20 @@
+{
+  "id": "HC-2026-000006",
+  "blocked": {
+    "ok": false,
+    "error": "image_aspect_unsupported"
+  },
+  "fixed": {
+    "ok": true,
+    "width": 1080,
+    "height": 1350,
+    "invalidatedApproval": true
+  },
+  "after": {
+    "ready": true,
+    "dims": [
+      1080,
+      1350
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "ok": true,
+  "layer": "http+db",
+  "leadId": "HS-2026-000089",
+  "apptId": "HA-d4535185",
+  "checks": [
+    {
+      "name": "seed_booked",
+      "ok": true,
+      "detail": {
+        "leadId": "HS-2026-000089",
+        "apptId": "HA-d4535185"
+      }
+    },
+    {
+      "name": "deny_appt_still_confirmed",
+      "ok": true,
+      "detail": "CONFIRMED"
+    },
+    {
+      "name": "deny_request_not_cancelled",
+      "ok": true,
+      "detail": "NEW"
+    },
+    {
+      "name": "deny_reply_not_cancelled_claim",
+      "ok": true,
+      "detail": "Entendido, no cancelo nada. Tu solicitud HS-2026-000089 y la cita del 2026-10-19 a las 16:00 siguen activas."
+    }
+  ],
+  "transcript": [
+    {
+      "user": "Hola, tengo una fuga en el lavamanos",
+      "reply": "Entiendo que tienes una fuga en el lavamanos. Para poder ayudarte mejor, necesitaría saber en qué área de Panamá te encuentras. También, si tienes alguna preferencia de fecha y hora para una visita, por favor házmelo saber.",
+      "requestCard": null
+    },
+    {
+      "user": "Soy Negativa Test, teléfono 65631633, vivo en San Francisco apto 1",
+      "reply": "He registrado tu solicitud para atender la fuga en el lavamanos en San Francisco. El número de referencia de tu solicitud es HS-2026-000089.\n\nSi tienes alguna preferencia de fecha y hora para la visita, por favor indícamela para que pueda verificar la disponibilidad.",
+      "requestCard": {
+        "publicId": "HS-2026-000089",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "¿Qué horarios tienen disponibles?",
+      "reply": "Para mañana, tengo disponibles los siguientes horarios:\n\n- Lunes, 19 de octubre a las 4:00 p. m.\n- Lunes, 19 de octubre a las 6:00 p. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para proceder con la reserva.",
+      "requestCard": {
+        "publicId": "HS-2026-000089",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "Me sirve 4:00 p. m.",
+      "reply": "La visita para atender la fuga en el lavamanos ha sido confirmada para el lunes, 19 de octubre a las 4:00 p. m. en San Francisco. Si necesitas hacer algún cambio o tienes alguna otra consulta, no dudes en decírmelo.",
+      "requestCard": {
+        "publicId": "HS-2026-000089",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "user": "Quiero cancelar solo la cita",
+      "reply": "¿Confirmas que deseas cancelar solo la cita para el lunes, 19 de octubre a las 4:00 p. m.? La solicitud de servicio quedará abierta. Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+      "requestCard": {
+        "publicId": "HS-2026-000089",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "user": "no",
+      "reply": "Entendido, no cancelo nada. Tu solicitud HS-2026-000089 y la cita del 2026-10-19 a las 16:00 siguen activas.",
+      "requestCard": {
+        "publicId": "HS-2026-000089",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    }
+  ]
+}

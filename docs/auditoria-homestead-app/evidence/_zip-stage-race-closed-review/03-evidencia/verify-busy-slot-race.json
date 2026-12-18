@@ -1,0 +1,72 @@
+{
+  "ok": true,
+  "at": "2026-10-18T01:01:33.769Z",
+  "dataDir": "C:\\Proyectos\\HOMESTEAD SERVICES\\data\\agent-dev",
+  "results": [
+    {
+      "name": "A_upsert",
+      "ok": true,
+      "detail": "lead=HS-2026-000025"
+    },
+    {
+      "name": "A_avail",
+      "ok": true,
+      "detail": "n=4"
+    },
+    {
+      "name": "A_blocker_booked",
+      "ok": true,
+      "detail": "appt=HA-566433cf slot=2026-10-18 10:00"
+    },
+    {
+      "name": "A_book_slot_taken",
+      "ok": true,
+      "detail": "ok=false code=slot_taken appts=0 msg=Ese horario ya no está libre. Tus datos siguen guardados.\nOpciones actualizadas:\n1) domingo, 18 oct, 2:00 p. m.\n2) domin"
+    },
+    {
+      "name": "A_book_offers_alternatives",
+      "ok": true,
+      "detail": "slots=4 hasAltHint=true"
+    },
+    {
+      "name": "B_avail",
+      "ok": true,
+      "detail": "n=4"
+    },
+    {
+      "name": "B_home_booked",
+      "ok": true,
+      "detail": "appt=HA-f14d61ba 2026-10-18 14:00"
+    },
+    {
+      "name": "B_occupy_target",
+      "ok": true,
+      "detail": "occupy=HA-72270e0d slot=2026-10-18 16:00"
+    },
+    {
+      "name": "B_reschedule_rejected",
+      "ok": true,
+      "detail": "ok=false code=slot_taken msg=Ese horario ya no está libre. Conservamos tu cita en 2026-10-18 14:00.\nOpciones actualizadas:\n1) domingo, 18 oct, 6:00 p. m.\n¿Cuál te queda "
+    },
+    {
+      "name": "B_prior_cita_conservada",
+      "ok": true,
+      "detail": "before=2026-10-18 14:00 after=2026-10-18 14:00 status=CONFIRMED"
+    },
+    {
+      "name": "B_alternatives_offered",
+      "ok": true,
+      "detail": "retained=HA-f14d61ba slots=1"
+    },
+    {
+      "name": "B_state_still_points_home",
+      "ok": true,
+      "detail": "stateAppt=HA-f14d61ba live=2026-10-18 14:00"
+    },
+    {
+      "name": "C_inject_busy_blocks_book",
+      "ok": true,
+      "detail": "ok=false code=slot_taken appts=0"
+    }
+  ]
+}

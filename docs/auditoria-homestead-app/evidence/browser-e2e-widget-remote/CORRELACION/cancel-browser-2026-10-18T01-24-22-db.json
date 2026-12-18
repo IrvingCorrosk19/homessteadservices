@@ -1,0 +1,359 @@
+{
+  "afterBook": {
+    "conversationId": "7891725d-59e1-4d22-a851-3d0f9f9c058e",
+    "leadId": "HS-2026-000064",
+    "state": {
+      "service": "plumbing",
+      "problem": "Hola, tengo una fuga en el lavamanos de la cocina",
+      "location": "El Lavamanos De La Cocina",
+      "name": "Clara Browser",
+      "phone": "+50765447036",
+      "email": "",
+      "propertyType": "apartment",
+      "preferredTime": "14:00",
+      "preferredDate": "2026-10-18",
+      "intent": "",
+      "funnelStage": "DISCOVERY",
+      "leadTemperature": "COLD",
+      "photoCount": 0,
+      "contactStatus": "VALID",
+      "offeredSlots": [
+        {
+          "date": "2026-10-19",
+          "time": "12:00",
+          "label": "lunes, 19 oct, 12:00 p. m.",
+          "slotId": "2026-10-19T12:00"
+        },
+        {
+          "date": "2026-10-19",
+          "time": "16:00",
+          "label": "lunes, 19 oct, 4:00 p. m.",
+          "slotId": "2026-10-19T16:00"
+        },
+        {
+          "date": "2026-10-19",
+          "time": "18:00",
+          "label": "lunes, 19 oct, 6:00 p. m.",
+          "slotId": "2026-10-19T18:00"
+        }
+      ],
+      "pendingSlot": null,
+      "appointmentId": "",
+      "awaitingSlotSelection": true,
+      "slotOfferToken": "",
+      "activeLeadId": "HS-2026-000064",
+      "historicalSlotLabels": [],
+      "humanRequested": false,
+      "lastAvailabilityAt": "2026-10-18T01:24:37.642Z",
+      "detectedServices": [
+        "plumbing",
+        "remodeling"
+      ],
+      "primaryService": "plumbing",
+      "secondaryServices": [
+        "remodeling"
+      ],
+      "facts": {
+        "location": "El Lavamanos De La Cocina",
+        "activeLeak": "reportada",
+        "lastUserText": "si",
+        "preferredWhenRaw": "si",
+        "propertyType": "apartment",
+        "unit": "4",
+        "apartment": "4",
+        "activeRequestCleared": "",
+        "lastActiveRequestId": "HS-2026-000064"
+      },
+      "urgency": "normal",
+      "bookingIntent": true,
+      "bookingStrategy": "DIRECT_BOOKING",
+      "bookingSuspended": false,
+      "questionsAsked": 0,
+      "humanHandoffRequested": false,
+      "needsReview": false,
+      "factConfidence": {
+        "location": "EXPLICIT",
+        "activeLeak": "HIGH_CONFIDENCE",
+        "name": "EXPLICIT",
+        "phone": "EXPLICIT",
+        "unit": "EXPLICIT"
+      },
+      "corrections": []
+    },
+    "sr": {
+      "public_id": "HS-2026-000064",
+      "status": "NEW",
+      "service": "plumbing",
+      "cancelled_at": null,
+      "cancellation_source": ""
+    },
+    "appts": []
+  },
+  "afterApptCancel": {
+    "conversationId": "7891725d-59e1-4d22-a851-3d0f9f9c058e",
+    "leadId": "HS-2026-000064",
+    "state": {
+      "service": "plumbing",
+      "problem": "Hola, tengo una fuga en el lavamanos de la cocina",
+      "location": "El Lavamanos De La Cocina",
+      "name": "Clara Browser",
+      "phone": "+50765447036",
+      "email": "",
+      "propertyType": "apartment",
+      "preferredTime": "14:00",
+      "preferredDate": "2026-10-18",
+      "intent": "",
+      "funnelStage": "DISCOVERY",
+      "leadTemperature": "COLD",
+      "photoCount": 0,
+      "contactStatus": "VALID",
+      "offeredSlots": [
+        {
+          "date": "2026-10-19",
+          "time": "12:00",
+          "label": "lunes, 19 oct, 12:00 p. m.",
+          "slotId": "2026-10-19T12:00"
+        },
+        {
+          "date": "2026-10-19",
+          "time": "16:00",
+          "label": "lunes, 19 oct, 4:00 p. m.",
+          "slotId": "2026-10-19T16:00"
+        },
+        {
+          "date": "2026-10-19",
+          "time": "18:00",
+          "label": "lunes, 19 oct, 6:00 p. m.",
+          "slotId": "2026-10-19T18:00"
+        }
+      ],
+      "pendingSlot": null,
+      "appointmentId": "",
+      "awaitingSlotSelection": true,
+      "slotOfferToken": "",
+      "activeLeadId": "HS-2026-000064",
+      "historicalSlotLabels": [],
+      "humanRequested": false,
+      "lastAvailabilityAt": "2026-10-18T01:24:37.642Z",
+      "detectedServices": [
+        "plumbing",
+        "remodeling"
+      ],
+      "primaryService": "plumbing",
+      "secondaryServices": [
+        "remodeling"
+      ],
+      "facts": {
+        "location": "El Lavamanos De La Cocina",
+        "activeLeak": "reportada",
+        "lastUserText": "si",
+        "preferredWhenRaw": "si",
+        "propertyType": "apartment",
+        "unit": "4",
+        "apartment": "4",
+        "activeRequestCleared": "",
+        "lastActiveRequestId": "HS-2026-000064"
+      },
+      "urgency": "normal",
+      "bookingIntent": true,
+      "bookingStrategy": "DIRECT_BOOKING",
+      "bookingSuspended": false,
+      "questionsAsked": 0,
+      "humanHandoffRequested": false,
+      "needsReview": false,
+      "factConfidence": {
+        "location": "EXPLICIT",
+        "activeLeak": "HIGH_CONFIDENCE",
+        "name": "EXPLICIT",
+        "phone": "EXPLICIT",
+        "unit": "EXPLICIT"
+      },
+      "corrections": []
+    },
+    "sr": {
+      "public_id": "HS-2026-000064",
+      "status": "NEW",
+      "service": "plumbing",
+      "cancelled_at": null,
+      "cancellation_source": ""
+    },
+    "appts": []
+  },
+  "afterReload": {
+    "conversationId": "7891725d-59e1-4d22-a851-3d0f9f9c058e",
+    "leadId": "HS-2026-000064",
+    "state": {
+      "service": "plumbing",
+      "problem": "Hola, tengo una fuga en el lavamanos de la cocina",
+      "location": "El Lavamanos De La Cocina",
+      "name": "Clara Browser",
+      "phone": "+50765447036",
+      "email": "",
+      "propertyType": "apartment",
+      "preferredTime": "14:00",
+      "preferredDate": "2026-10-18",
+      "intent": "",
+      "funnelStage": "DISCOVERY",
+      "leadTemperature": "COLD",
+      "photoCount": 0,
+      "contactStatus": "VALID",
+      "offeredSlots": [
+        {
+          "date": "2026-10-19",
+          "time": "12:00",
+          "label": "lunes, 19 oct, 12:00 p. m.",
+          "slotId": "2026-10-19T12:00"
+        },
+        {
+          "date": "2026-10-19",
+          "time": "16:00",
+          "label": "lunes, 19 oct, 4:00 p. m.",
+          "slotId": "2026-10-19T16:00"
+        },
+        {
+          "date": "2026-10-19",
+          "time": "18:00",
+          "label": "lunes, 19 oct, 6:00 p. m.",
+          "slotId": "2026-10-19T18:00"
+        }
+      ],
+      "pendingSlot": null,
+      "appointmentId": "",
+      "awaitingSlotSelection": true,
+      "slotOfferToken": "",
+      "activeLeadId": "HS-2026-000064",
+      "historicalSlotLabels": [],
+      "humanRequested": false,
+      "lastAvailabilityAt": "2026-10-18T01:24:37.642Z",
+      "detectedServices": [
+        "plumbing",
+        "remodeling"
+      ],
+      "primaryService": "plumbing",
+      "secondaryServices": [
+        "remodeling"
+      ],
+      "facts": {
+        "location": "El Lavamanos De La Cocina",
+        "activeLeak": "reportada",
+        "lastUserText": "si",
+        "preferredWhenRaw": "si",
+        "propertyType": "apartment",
+        "unit": "4",
+        "apartment": "4",
+        "activeRequestCleared": "",
+        "lastActiveRequestId": "HS-2026-000064"
+      },
+      "urgency": "normal",
+      "bookingIntent": true,
+      "bookingStrategy": "DIRECT_BOOKING",
+      "bookingSuspended": false,
+      "questionsAsked": 0,
+      "humanHandoffRequested": false,
+      "needsReview": false,
+      "factConfidence": {
+        "location": "EXPLICIT",
+        "activeLeak": "HIGH_CONFIDENCE",
+        "name": "EXPLICIT",
+        "phone": "EXPLICIT",
+        "unit": "EXPLICIT"
+      },
+      "corrections": []
+    },
+    "sr": {
+      "public_id": "HS-2026-000064",
+      "status": "NEW",
+      "service": "plumbing",
+      "cancelled_at": null,
+      "cancellation_source": ""
+    },
+    "appts": []
+  },
+  "afterRequestCancel": {
+    "conversationId": "7891725d-59e1-4d22-a851-3d0f9f9c058e",
+    "leadId": "",
+    "state": {
+      "service": "plumbing",
+      "problem": "Hola, tengo una fuga en el lavamanos de la cocina",
+      "location": "El Lavamanos De La Cocina",
+      "name": "Clara Browser",
+      "phone": "+50765447036",
+      "email": "",
+      "propertyType": "apartment",
+      "preferredTime": "14:00",
+      "preferredDate": "2026-10-18",
+      "intent": "",
+      "funnelStage": "DISCOVERY",
+      "leadTemperature": "COLD",
+      "photoCount": 0,
+      "contactStatus": "VALID",
+      "offeredSlots": [
+        {
+          "date": "2026-10-19",
+          "time": "12:00",
+          "label": "lunes, 19 oct, 12:00 p. m.",
+          "slotId": "2026-10-19T12:00"
+        },
+        {
+          "date": "2026-10-19",
+          "time": "16:00",
+          "label": "lunes, 19 oct, 4:00 p. m.",
+          "slotId": "2026-10-19T16:00"
+        },
+        {
+          "date": "2026-10-19",
+          "time": "18:00",
+          "label": "lunes, 19 oct, 6:00 p. m.",
+          "slotId": "2026-10-19T18:00"
+        }
+      ],
+      "pendingSlot": null,
+      "appointmentId": "",
+      "awaitingSlotSelection": true,
+      "slotOfferToken": "",
+      "activeLeadId": "",
+      "historicalSlotLabels": [],
+      "humanRequested": false,
+      "lastAvailabilityAt": "2026-10-18T01:24:37.642Z",
+      "detectedServices": [
+        "plumbing",
+        "remodeling"
+      ],
+      "primaryService": "plumbing",
+      "secondaryServices": [
+        "remodeling"
+      ],
+      "facts": {
+        "location": "El Lavamanos De La Cocina",
+        "activeLeak": "reportada",
+        "lastUserText": "si",
+        "preferredWhenRaw": "si",
+        "propertyType": "apartment",
+        "unit": "4",
+        "apartment": "4",
+        "activeRequestCleared": "",
+        "lastActiveRequestId": "HS-2026-000064",
+        "pendingConfirmation": "",
+        "pendingCancelAuth": "",
+        "lastCancelledRequestId": "HS-2026-000064"
+      },
+      "urgency": "normal",
+      "bookingIntent": true,
+      "bookingStrategy": "DIRECT_BOOKING",
+      "bookingSuspended": false,
+      "questionsAsked": 0,
+      "humanHandoffRequested": false,
+      "needsReview": false,
+      "factConfidence": {
+        "location": "EXPLICIT",
+        "activeLeak": "HIGH_CONFIDENCE",
+        "name": "EXPLICIT",
+        "phone": "EXPLICIT",
+        "unit": "EXPLICIT"
+      },
+      "corrections": []
+    },
+    "sr": null,
+    "appts": []
+  }
+}

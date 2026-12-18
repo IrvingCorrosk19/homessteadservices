@@ -37,7 +37,20 @@ ok("CAM-06 handler wires campaign", /handleCampaignText/.test(handler) && /handl
 ok("CAM-07 schema campaigns", /CREATE TABLE IF NOT EXISTS campaigns/.test(schema) && /campaign_public_id/.test(schema));
 ok("CAM-08 form keeps utm", /utm_campaign/.test(form) && /hs_ref/.test(form));
 ok("CAM-09 contact saves campaign", /campaignPublicId/.test(contactApi) && /hs_test/.test(contactApi));
-ok("CAM-10 scheduler honors pause", /campaignJobPaused/.test(scheduler));
+ok("CAM-09b tests skip n8n outbox", /if \(!isTest\)/.test(schema) && /enqueueOutbox/.test(schema));
+const opsStore = read("src/lib/ops-store.ts");
+ok("CAM-09c SLA excludes is_test", /COALESCE\(r\.is_test, 0\) = 0/.test(opsStore) && /COALESCE\(l\.is_test, 0\) = 0/.test(opsStore));
+ok("CAM-09d rescue excludes is_test", /listRescueDue[\s\S]*COALESCE\(l\.is_test, 0\) = 0/.test(opsStore));
+ok("CAM-09e hot leads exclude is_test", /COALESCE\(l\.is_test, 0\) = 0/.test(read("src/lib/revenue-store.ts")));
+ok("CAM-09f recovery skips is_test", /job\.isTest/.test(read("src/lib/post-service.ts")) && /job\.isTest/.test(read("src/lib/job-store.ts")));
+ok("CAM-10 scheduler honors pause", /campaignJobPaused/.test(scheduler) && /campaignJobExcludedFromAutoPublish/.test(scheduler));
+ok("CAM-10e cadence holds extra live posts", /max_posts_per_day/.test(scheduler) && /min_hours_between_posts/.test(scheduler));
+ok("CAM-10f live publish route exists", /confirm !== \"LIVE\"/.test(read("src/app/api/internal/content/publish-live/route.ts")));
+const publisher = read("src/lib/content-publish.ts");
+ok("CAM-10b publisher honors campaign pause", /campaignJobPaused/.test(publisher) && /already_simulated/.test(publisher));
+const ops = read("src/app/api/internal/content/campaign-ops/route.ts");
+ok("CAM-10c ops refuse live", /live_blocked/.test(ops) && /dryRunRequired/.test(ops));
+ok("CAM-10d preview-piece is dry-run only", /preview-piece/.test(ops) && /live_blocked/.test(ops));
 ok("CAM-11 weekly campaign block", /campaignWeeklyBlock/.test(weekly));
 ok("CAM-12 n8n weekly not duplicated", /homestead.lat\/api\/internal\/content\/weekly-report/.test(n8nWeek));
 ok("CAM-13 no 24/7 in engine copy", !/24\/7/.test(copy));
@@ -57,6 +70,16 @@ const run = spawnSync("npx", ["tsx", "scripts/campaign-engine-behavior.ts"], {
 if (run.stdout) process.stdout.write(run.stdout);
 if (run.stderr) process.stderr.write(run.stderr);
 ok("CAM-16 behavioral pass", run.status === 0);
+
+const excludeRun = spawnSync("npx", ["tsx", "scripts/test-exclusion-behavior.ts"], {
+  cwd: root,
+  encoding: "utf8",
+  shell: true,
+  env: childEnv,
+});
+if (excludeRun.stdout) process.stdout.write(excludeRun.stdout);
+if (excludeRun.stderr) process.stderr.write(excludeRun.stderr);
+ok("CAM-17 is_test excluded from reminders and recovery", excludeRun.status === 0);
 
 if (failed) {
   console.error(`\nCAMPAIGN ENGINE FAILED: ${failed}`);

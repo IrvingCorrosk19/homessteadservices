@@ -1,0 +1,96 @@
+{
+  "public_id": "HS-2026-000141",
+  "captured_at": "2026-10-17T20:50:00Z",
+  "source": "VPS SQLite read-only + concierge_turns",
+  "conversation_id": "f3c7f89e-66b6-4ec8-95af-85113450961b",
+  "sr": {
+    "status": "NEW",
+    "service": "plumbing",
+    "created_at": "2026-10-17T20:45:25.478Z",
+    "has_phone": true,
+    "has_name": true,
+    "conversation_id_column": null
+  },
+  "final_state_keys": {
+    "contactStatus": "VALID",
+    "primaryService": "plumbing",
+    "problem": "tengo un problema con mi lava manos",
+    "location_zone": "San Miguelito (truncated)",
+    "activeLeadId": "HS-2026-000141",
+    "preferredDate": "",
+    "preferredTime": "",
+    "offeredSlotCount": 0,
+    "appointmentId": ""
+  },
+  "turns": [
+    {
+      "at": "2026-10-17T06:57:18.311Z",
+      "user": "hola",
+      "nextAction": "ASK_MISSING",
+      "n8nExecutionId": "9782",
+      "reply": "Para completar el registro, ¿me compartes un teléfono de contacto?"
+    },
+    {
+      "at": "2026-10-17T20:44:30.556Z",
+      "user": "hola",
+      "nextAction": "GREET",
+      "n8nExecutionId": "9979",
+      "reply": "Hola, soy el asesor de Homestead. ¿En qué servicio te puedo ayudar hoy?"
+    },
+    {
+      "at": "2026-10-17T20:44:42.861Z",
+      "user": "tengo un problema con mi lava manos",
+      "nextAction": "ASK_MISSING",
+      "n8nExecutionId": "9980",
+      "reply": "Voy recopilando… ¿me compartes un teléfono?…"
+    },
+    {
+      "at": "2026-10-17T20:45:02.943Z",
+      "user": "[phone]",
+      "nextAction": "ASK_MISSING",
+      "n8nExecutionId": "9981",
+      "reply": "¿En qué zona o barrio estás?…"
+    },
+    {
+      "at": "2026-10-17T20:45:14.719Z",
+      "user": "como sabes que es obarrio?",
+      "nextAction": "ASK_MISSING",
+      "n8nExecutionId": "9982",
+      "reply": "Voy recopilando… ¿En qué zona o barrio estás?…"
+    },
+    {
+      "at": "2026-10-17T20:45:25.241Z",
+      "user": "estoy en san miguelito",
+      "nextAction": "UPSERT_AND_CONTINUE",
+      "n8nExecutionId": "9983",
+      "reply": "Quedó registrada HS-2026-000141 de plomería…"
+    },
+    {
+      "at": "2026-10-17T20:46:25.548Z",
+      "user": "te oarece manana a las 3 de la atre",
+      "nextAction": "ASK_MISSING",
+      "n8nExecutionId": "9986",
+      "reply": "¿Qué día y franja te conviene para la visita…?"
+    },
+    {
+      "at": "2026-10-17T20:46:31.254Z",
+      "user": "manana",
+      "nextAction": "ASK_MISSING",
+      "n8nExecutionId": "9987",
+      "reply": "¿Qué día y franja te conviene para la visita…?"
+    }
+  ],
+  "outbox": [
+    {
+      "event_type": "service_request.created",
+      "status": "DELIVERED",
+      "delivered_at": "2026-10-17T20:45:26.496Z"
+    },
+    {
+      "event_type": "control.push.new_request",
+      "status": "DELIVERED",
+      "delivered_at": "2026-10-17T20:45:26.301Z"
+    }
+  ],
+  "appointments": []
+}

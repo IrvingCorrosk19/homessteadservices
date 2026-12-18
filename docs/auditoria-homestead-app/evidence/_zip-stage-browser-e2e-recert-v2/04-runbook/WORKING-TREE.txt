@@ -1,0 +1,461 @@
+﻿ M apps/homestead_control_mobile/android/app/GOOGLE_SERVICES_PLACEHOLDER.txt
+ M apps/homestead_control_mobile/android/app/google-services.json.example
+ M apps/homestead_control_mobile/android/app/src/debug/AndroidManifest.xml
+ M apps/homestead_control_mobile/android/app/src/main/res/drawable-v21/launch_background.xml
+ M apps/homestead_control_mobile/android/app/src/main/res/drawable/launch_background.xml
+ M apps/homestead_control_mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+ M apps/homestead_control_mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+ M apps/homestead_control_mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+ M apps/homestead_control_mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+ M apps/homestead_control_mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+ M apps/homestead_control_mobile/lib/config.dart
+ M apps/homestead_control_mobile/lib/main.dart
+ M apps/homestead_control_mobile/lib/push/push_service.dart
+ M apps/homestead_control_mobile/lib/screens/appointments_screen.dart
+ M apps/homestead_control_mobile/lib/screens/home_screen.dart
+ M apps/homestead_control_mobile/lib/screens/login_screen.dart
+ M apps/homestead_control_mobile/lib/screens/more_screen.dart
+ M apps/homestead_control_mobile/lib/screens/request_detail_screen.dart
+ M apps/homestead_control_mobile/lib/screens/shell_screen.dart
+ M apps/homestead_control_mobile/lib/state/session_controller.dart
+ M apps/homestead_control_mobile/lib/util/panama_time.dart
+ M apps/homestead_control_mobile/pubspec.yaml
+ M deploy/vps/backup-before-concierge-n8n.sh
+ M deploy/vps/deploy-content-meta.sh
+ M deploy/vps/env.concierge-n8n.production.example
+ M deploy/vps/preflight-concierge-n8n.sh
+ M deploy/vps/rollback-concierge-n8n-engine.sh
+ M deploy/vps/verify-n8n-vars-readonly.sh
+ M docs/AUDIT/HOMESTEAD-NATURAL-CONVERSATION-HUMAN-LIKE-CERTIFICATION.md
+ M docs/AUDIT/multi-photo-album-2026-10-07T01-11-15/DIAGNOSIS-AND-FIX.md
+ M docs/DEPLOY/HOMESTEAD-CONCIERGE-N8N-GO-LIVE.md
+ M docs/auditoria-homestead-app/evidence/a06-fisica-ui-r3/job-before.json
+ M docs/auditoria-homestead-app/evidence/a06-stabilize-final/01-album-job.json
+ M docs/auditoria-homestead-app/evidence/a06-stabilize-final/02-partial-uncertain.json
+ M docs/auditoria-homestead-app/evidence/a06-stabilize-final/COPY-BEHAVIOR.md
+ M docs/auditoria-homestead-app/evidence/a06-stabilize-final/RESULTS.json
+ M docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/COMMIT.txt
+ M docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/WORKING-TREE.txt
+ M docs/auditoria-homestead-app/evidence/concierge-n8n-remote-matrix-2026-10-16/MATRIX.md
+ M docs/auditoria-homestead-app/evidence/review-fix-predeploy-2026-10-03.zip
+ M docs/auditoria-homestead-app/evidence/sim-push-browser-e2e/all.json
+ M docs/auditoria-homestead-app/evidence/sim-push-browser-e2e/latest.json
+ M docs/auditoria-homestead-app/evidence/sim-push-browser-e2e/received.ndjson
+ M n8n/homestead-n8n-concierge-turn.json
+ M n8n/homestead-n8n-concierge-turn.prod.json
+ M public/images/CREDITS.txt
+ M public/images/hero.webp
+ M scripts/build-concierge-n8n-prod-workflow.mjs
+ M scripts/campaign-engine-behavior.ts
+ M scripts/control-physical-a06-matrix.mjs
+ M scripts/natural-conversation-explore.ts
+ M scripts/test-campaign-engine.mjs
+ M scripts/test-content-studio-v3.mjs
+ M scripts/test-control-stabilize-final.mjs
+ M scripts/test-conversational-ai-v3.mjs
+ M scripts/test-customer-cancellation-engine.mjs
+ M scripts/test-image-to-chat.mjs
+ M scripts/test-master-conversation-state.mjs
+ M scripts/test-natural-conversation-engine.mjs
+ M scripts/test-official-whatsapp.mjs
+ M scripts/test-public-whatsapp-removal.mjs
+ M src/app/api/admin/appointments/route.ts
+ M src/app/api/admin/content/jobs/[publicId]/media/route.ts
+ M src/app/api/admin/control-dev/sim/route.ts
+ M src/app/api/admin/control/session/route.ts
+ M src/app/api/admin/login/route.ts
+ M src/app/globals.css
+ M src/components/admin/RequestDetailClient.tsx
+ M src/components/brand/WhatsAppHeaderCta.tsx
+ M src/components/home/FinalCTA.tsx
+ M src/components/home/Hero.tsx
+ M src/components/layout/Header.tsx
+ M src/data/images.ts
+ M src/lib/content-openai.ts
+ M src/lib/job-store.ts
+ M src/lib/ops-engine.ts
+ M src/lib/ops-store.ts
+ M src/lib/post-service.ts
+ M src/lib/revenue-store.ts
+ M src/lib/revenue-telegram.ts
+ M src/lib/service-request-cancellation.ts
+ M src/lib/service-request-service.ts
+ M src/lib/service-requests.ts
+ M tools/n8n-isolated/patch-workflow-code.mjs
+?? 04-Votaciones.pdf
+?? Asamblea-0f00478558f147f5bda3c022fdabece4-0f22b178b4be4017b08a9610a4af2328.mp4
+?? Asamblea-0f00478558f147f5bda3c022fdabece4-96ce35ee19e84ba9ab2ba2cf1229113c.mp4
+?? Asamblea-44444444444444444444444444444401-ae2fe7bbf5a74626b6a600d5ea6c1e93.mp4
+?? "CARTA re referencia.docx"
+?? CERTIFICACION_OPERATIVA_HOMESTEAD_CAMPANIAS.md
+?? "ChatGPT Image 16 ago 2026, 07_39_31 p.m.png"
+?? "ChatGPT Image 16 ago 2026, 07_44_30 p.m.png"
+?? "FARID ALBERTO ALAIN CORRO cv banco.docx"
+?? "HOMESTEAD \342\200\224 24H POST GO-LIVE FINAL CHECK.txt"
+?? HomesteadPaginaFace.png
+?? Homestead_Plan_Pruebas_Manuales_End_to_End.docx
+?? Perfilface.png
+?? WassapHomestead.png
+?? apps/homestead_control_mobile/android/app/src/debug/res/
+?? apps/homestead_control_mobile/android/app/src/main/res/drawable/ic_launcher_background.png
+?? apps/homestead_control_mobile/android/app/src/main/res/drawable/ic_launcher_foreground.png
+?? apps/homestead_control_mobile/android/app/src/main/res/drawable/ic_launcher_monochrome.png
+?? apps/homestead_control_mobile/android/app/src/main/res/drawable/splash_logo.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-anydpi-v26/
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher_background.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher_background.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher_background.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_background.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+?? apps/homestead_control_mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+?? apps/homestead_control_mobile/android/app/src/main/res/values/colors.xml
+?? apps/homestead_control_mobile/assets/
+?? apps/homestead_control_mobile/lib/widgets/
+?? consumo_inventario_2026-08-18.csv
+?? deploy/vps/activate-concierge-n8n-go-live.sh
+?? deploy/vps/activate-content-live.py
+?? deploy/vps/apply-meta-ids.sh
+?? deploy/vps/apply-meta-token.sh
+?? deploy/vps/audit-readonly-final.py
+?? deploy/vps/audit-readonly-inventory.py
+?? deploy/vps/audit-readonly-leftovers.py
+?? deploy/vps/audit-readonly-n8n.py
+?? deploy/vps/backup-ai-v2.sh
+?? deploy/vps/canary-ai-v2-confirm.py
+?? deploy/vps/canary-ai-v2.py
+?? deploy/vps/canary-appointments.py
+?? deploy/vps/canary-campaign-engine.py
+?? deploy/vps/canary-wave-a-b.py
+?? deploy/vps/canary-wave-a-b2.py
+?? deploy/vps/canary-wave-a-c-retry.py
+?? deploy/vps/canary-wave-a-c.py
+?? deploy/vps/canary-wave-a-security.py
+?? deploy/vps/canary-wave-b-due.py
+?? deploy/vps/canary-wave-b-e2e.py
+?? deploy/vps/canary-wave-b-n8n-insert.py
+?? deploy/vps/canary-wave-b-n8n.py
+?? deploy/vps/canary-wave-b-telfix.py
+?? deploy/vps/check-appts.py
+?? deploy/vps/check-campaign-schema.py
+?? deploy/vps/check-canary-cleanup.py
+?? deploy/vps/check-content-migrate.py
+?? deploy/vps/check-hc059.sh
+?? deploy/vps/check-hotfix.py
+?? deploy/vps/check-hs-recent.py
+?? deploy/vps/check-wave-a-email.py
+?? deploy/vps/check-wave-a-sqlite.py
+?? deploy/vps/check-wave-b-outbox.py
+?? deploy/vps/check-wave-b-queue.py
+?? deploy/vps/check-wave-b.py
+?? deploy/vps/debug-campaign-ops.py
+?? deploy/vps/debug-concierge-route.sh
+?? deploy/vps/debug-last-conv.py
+?? deploy/vps/debug-route-upsert.sh
+?? deploy/vps/debug-state-persist.py
+?? deploy/vps/deploy-multi-op.sh
+?? deploy/vps/deploy-photo-batch.sh
+?? deploy/vps/drain-wave-b.py
+?? deploy/vps/dump-indices.py
+?? deploy/vps/dump-n8n-exec.py
+?? deploy/vps/dump-n8n-exec2.py
+?? deploy/vps/dump-n8n-exec3.py
+?? deploy/vps/dump-wave-c.py
+?? deploy/vps/exchange-long-lived-page-token.py
+?? deploy/vps/exchange-long-lived-page-token.sh
+?? deploy/vps/finish-pending-photos.py
+?? deploy/vps/fix-033-slot-after-approve.py
+?? deploy/vps/fix-033-slot.py
+?? deploy/vps/fix-sqlite-perms.sh
+?? deploy/vps/forensic-audit.py
+?? deploy/vps/forensic-digital-lock-incident.py
+?? deploy/vps/forensic-digital-lock-incident2.py
+?? deploy/vps/forensic-dl-incident3.py
+?? deploy/vps/forensic-dump.py
+?? deploy/vps/forensic-hs-000026.mjs
+?? deploy/vps/forensic-hs-000026.py
+?? deploy/vps/forensic-hs-114-116-backup.py
+?? deploy/vps/forensic-hs-114-116.py
+?? deploy/vps/forensic-logs.py
+?? deploy/vps/forensic-messages.py
+?? deploy/vps/forensic-n8n.py
+?? deploy/vps/forensic-v2-logs.py
+?? deploy/vps/grep-appt-logs.sh
+?? deploy/vps/inspect-approvals.py
+?? deploy/vps/inspect-campaign-deploy.py
+?? deploy/vps/inspect-content-phase.py
+?? deploy/vps/inspect-control-059.sh
+?? deploy/vps/inspect-control-059b.sh
+?? deploy/vps/inspect-first-piece-preview.py
+?? deploy/vps/inspect-go-live.py
+?? deploy/vps/inspect-hc018.py
+?? deploy/vps/inspect-hc059-assets.py
+?? deploy/vps/inspect-hc059.py
+?? deploy/vps/inspect-journey-lead.js
+?? deploy/vps/inspect-journey-lead.py
+?? deploy/vps/inspect-last-photos.py
+?? deploy/vps/inspect-meta-secret-presence.py
+?? deploy/vps/inspect-meta-token-hygiene.py
+?? deploy/vps/inspect-n8n-exec.py
+?? deploy/vps/inspect-n8n-execs.py
+?? deploy/vps/inspect-n8n-schema.py
+?? deploy/vps/inspect-n8n-versions.py
+?? deploy/vps/inspect-recent-content-fail.py
+?? deploy/vps/inspect-recover-state.py
+?? deploy/vps/inspect-switch-greet.py
+?? deploy/vps/inspect-telegram-webhook.py
+?? deploy/vps/install-meta-token-file.py
+?? deploy/vps/list-hs-wf.py
+?? deploy/vps/list-hs.sql
+?? deploy/vps/list-telegram-operators.py
+?? deploy/vps/live-publish-first-piece.py
+?? deploy/vps/n8n-content-audit-readonly.py
+?? deploy/vps/n8n-content-audit-readonly2.py
+?? deploy/vps/n8n-content-audit-readonly3.py
+?? deploy/vps/n8n-master-audit-backup.sh
+?? deploy/vps/n8n-master-audit-form-canary.py
+?? deploy/vps/n8n-master-audit-inventory.py
+?? deploy/vps/n8n-master-audit-inventory2.py
+?? deploy/vps/n8n-master-audit-schema.py
+?? deploy/vps/n8n-master-audit-status.py
+?? deploy/vps/n8n-master-audit-telegram-vars.py
+?? deploy/vps/notify-recovered-batch.py
+?? deploy/vps/post-brand-deploy-verify.sh
+?? deploy/vps/post-canary-preview.py
+?? deploy/vps/post-canary-smoke.py
+?? deploy/vps/post-cleanup-smoke.py
+?? deploy/vps/post-control-deploy.sh
+?? deploy/vps/post-go-live-evidence.py
+?? deploy/vps/prepare-cs-import.py
+?? deploy/vps/prepare-meta-ids.py
+?? deploy/vps/probe-route-after-contact.py
+?? deploy/vps/pull-hc059-assets.sh
+?? deploy/vps/purge-solicitudes-oportunidades.py
+?? deploy/vps/reactivate-concierge-webhook.sh
+?? deploy/vps/readonly-concierge-status.sh
+?? deploy/vps/readonly-export-wf.py
+?? deploy/vps/readonly-find-db-turns.sh
+?? deploy/vps/readonly-inspect-hs141.py
+?? deploy/vps/readonly-turns-hs141-host.py
+?? deploy/vps/readonly-turns-hs141.mjs
+?? deploy/vps/readonly-turns-hs141.py
+?? deploy/vps/rebuild-homestead-web-concierge.sh
+?? deploy/vps/reconcile-concierge-n8n-outage.sh
+?? deploy/vps/recover-photo-batch.py
+?? deploy/vps/repair-and-preview.py
+?? deploy/vps/reprocess-hc059-api.sh
+?? deploy/vps/reprocess-hc059-inline.sh
+?? deploy/vps/restore-sqlite-from-backup.sh
+?? deploy/vps/run-activate-content-live.sh
+?? deploy/vps/safe-test-data-cleanup.py
+?? deploy/vps/set-dry-run-false.py
+?? deploy/vps/set-env-key.py
+?? deploy/vps/set-meta-page-token.sh
+?? deploy/vps/smoke-cancel-path.sh
+?? deploy/vps/smoke-concierge-journey.py
+?? deploy/vps/smoke-concierge-journey.sh
+?? deploy/vps/smoke-concierge-vps-chat.sh
+?? deploy/vps/smoke-full-journey.py
+?? deploy/vps/smoke-mobile-hc059.sh
+?? deploy/vps/suppress-wave-b-backlog.py
+?? deploy/vps/test-packed-local.mjs
+?? deploy/vps/tmp-a06-push-run.sh
+?? deploy/vps/tmp-a06-repost.sh
+?? deploy/vps/tmp-chat-e2e2.sh
+?? deploy/vps/tmp-check-hs129.js
+?? deploy/vps/tmp-clean-129.js
+?? deploy/vps/tmp-clean-appt.js
+?? deploy/vps/tmp-diag-concierge.sh
+?? deploy/vps/tmp-diag-concierge2.sh
+?? deploy/vps/tmp-final-status.sh
+?? deploy/vps/tmp-fix-webhook.sh
+?? deploy/vps/tmp-inspect-chat-push.js
+?? deploy/vps/tmp-inspect-conv.js
+?? deploy/vps/tmp-inspect-conv2.js
+?? deploy/vps/tmp-inspect-conv3.js
+?? deploy/vps/tmp-inspect-n8n-go-live.sh
+?? deploy/vps/tmp-inspect-n8n-go-live2.sh
+?? deploy/vps/tmp-prod-folio.txt
+?? deploy/vps/tmp-reimport-switch-v3.sh
+?? deploy/vps/tmp-resume-concierge-go-live.sh
+?? deploy/vps/tmp-run-deploy.sh
+?? deploy/vps/tmp-verify-concierge-live.sh
+?? deploy/vps/upload-concierge-n8n-workflow.sh
+?? deploy/vps/verify-content-followup.py
+?? deploy/vps/verify-content-live.py
+?? deploy/vps/verify-live-posts.py
+?? deploy/vps/verify-meta-readonly.py
+?? deploy/vps/verify-multi-op.sh
+?? deploy/vps/verify-ops-ux-deploy.sh
+?? deploy/vps/verify-simulated-publish.py
+?? deploy/vps/verify-test-outbox.py
+?? deploy/vps/wave-a-final-evidence.py
+?? deploy/vps/wave-a-logs.py
+?? docs/AUDIT/HOMESTEAD-CONVERSATIONAL-INTELLIGENCE-EVIDENCE-MANIFEST.md
+?? docs/AUDIT/HOMESTEAD-CONVERSATIONAL-INTELLIGENCE-FINAL-ARCHITECTURE-AUDIT.md
+?? docs/AUDIT/HOMESTEAD-CONVERSATIONAL-INTELLIGENCE-FINAL-CERTIFICATION.md
+?? docs/AUDIT/HOMESTEAD-CONVERSATIONAL-INTELLIGENCE-GOD-LEVEL-FINAL-CERTIFICATION.md
+?? docs/AUDIT/HOMESTEAD-CONVERSATIONAL-INTELLIGENCE-ZERO-DEFECT-FINAL-CERTIFICATION.md
+?? docs/AUDIT/HOMESTEAD-CONVERSATIONAL-MUTATION-MAP.md
+?? docs/AUDIT/HOMESTEAD-CONVERSATIONAL-POLICY-DECISIONS.md
+?? docs/AUDIT/ZERO-DEFECT/
+?? docs/AUDIT/multi-photo-album-2026-10-07T01-09-53/
+?? docs/AUDIT/multi-photo-album-2026-10-07T01-10-31/
+?? docs/AUDIT/multi-photo-album-2026-10-07T01-11-15/DEPLOY.txt
+?? docs/auditoria-homestead-app/concierge-agent-v4-delivery-sanitized.zip
+?? docs/auditoria-homestead-app/concierge-agent-v4-delivery/codigo/src/lib/concierge/canonical-state.ts
+?? docs/auditoria-homestead-app/concierge-architecture-review-sanitized.zip
+?? docs/auditoria-homestead-app/concierge-architecture-review/
+?? docs/auditoria-homestead-app/evidence/_zip-stage-browser-e2e-recert/
+?? docs/auditoria-homestead-app/evidence/a06-aspect-fix/
+?? docs/auditoria-homestead-app/evidence/a06-branding/
+?? docs/auditoria-homestead-app/evidence/a06-detail-notif-fix-2026-10-03/
+?? docs/auditoria-homestead-app/evidence/a06-fisica-ui-r2/
+?? docs/auditoria-homestead-app/evidence/a06-isolated/
+?? docs/auditoria-homestead-app/evidence/a06-login.png
+?? docs/auditoria-homestead-app/evidence/a06-now-fail.png
+?? docs/auditoria-homestead-app/evidence/a06-now.png
+?? docs/auditoria-homestead-app/evidence/a06-preview-album-note/login.json
+?? docs/auditoria-homestead-app/evidence/a06-preview-album-note/phone/ui-contenido.xml
+?? docs/auditoria-homestead-app/evidence/a06-preview-album-note/phone/ui-contenido2.xml
+?? docs/auditoria-homestead-app/evidence/a06-preview-album-note/phone/ui-detail-new.xml
+?? docs/auditoria-homestead-app/evidence/a06-preview-album-note/phone/ui-detail.xml
+?? docs/auditoria-homestead-app/evidence/a06-preview-album-note/phone/ui-home.xml
+?? docs/auditoria-homestead-app/evidence/a06-preview-album-note/phone/ui-list.xml
+?? docs/auditoria-homestead-app/evidence/a06-preview-album-note/phone/ui-login.xml
+?? docs/auditoria-homestead-app/evidence/a06-preview-album-note/phone/ui-login2.xml
+?? docs/auditoria-homestead-app/evidence/a06-preview-album-note/phone/ui-now.xml
+?? docs/auditoria-homestead-app/evidence/a06-preview-album-note/phone/ui-tmp.xml
+?? docs/auditoria-homestead-app/evidence/a06-preview-album-note/tmp-home.json
+?? docs/auditoria-homestead-app/evidence/a06-preview-album-note/tmp-probe.json
+?? docs/auditoria-homestead-app/evidence/a06-prod-deploy-2026-10-03.zip
+?? docs/auditoria-homestead-app/evidence/a06-prod-deploy-2026-10-03/
+?? docs/auditoria-homestead-app/evidence/a06-push-live-2026-10-16/
+?? docs/auditoria-homestead-app/evidence/a06-stabilize-final/media/HC-2026-000022-slide1.jpg
+?? docs/auditoria-homestead-app/evidence/a06-stabilize-final/media/HC-2026-000027-slide1.jpg
+?? docs/auditoria-homestead-app/evidence/a06-stabilize-final/media/HC-2026-000034-slide1.jpg
+?? docs/auditoria-homestead-app/evidence/a06-stabilize-final/sim-graph/HC-2026-000022-calls.json
+?? docs/auditoria-homestead-app/evidence/a06-stabilize-final/sim-graph/HC-2026-000027-calls.json
+?? docs/auditoria-homestead-app/evidence/a06-stabilize-final/sim-graph/HC-2026-000034-calls.json
+?? docs/auditoria-homestead-app/evidence/a06-stabilize-final/stabilize-round2.txt
+?? docs/auditoria-homestead-app/evidence/a06-stabilize/phone/ui-post.xml
+?? docs/auditoria-homestead-app/evidence/a06-stabilize/phone/ui-post2.xml
+?? docs/auditoria-homestead-app/evidence/a06-stabilize/phone/ui0.xml
+?? docs/auditoria-homestead-app/evidence/a06-stabilize/phone/ui1.xml
+?? docs/auditoria-homestead-app/evidence/a06-v1.1.0.png
+?? docs/auditoria-homestead-app/evidence/biz-customer-sep-2026-10-07T01-35-08/
+?? docs/auditoria-homestead-app/evidence/biz-customer-sep-2026-10-07T01-36-38/
+?? docs/auditoria-homestead-app/evidence/biz-customer-sep-2026-10-07T02-02-15/
+?? docs/auditoria-homestead-app/evidence/bizsep-e2e-2026-10-07T01-35-55/
+?? docs/auditoria-homestead-app/evidence/bizsep-e2e-2026-10-07T01-36-40/
+?? docs/auditoria-homestead-app/evidence/bizsep-e2e-2026-10-07T01-37-10/
+?? docs/auditoria-homestead-app/evidence/bizsep-e2e-2026-10-07T01-37-44/
+?? docs/auditoria-homestead-app/evidence/bizsep-e2e-2026-10-07T01-38-28/
+?? docs/auditoria-homestead-app/evidence/bizsep-e2e-2026-10-07T01-38-44/
+?? docs/auditoria-homestead-app/evidence/bizsep-e2e-2026-10-07T01-39-06/
+?? docs/auditoria-homestead-app/evidence/bizsep-e2e-2026-10-07T01-41-39/
+?? docs/auditoria-homestead-app/evidence/bizsep-e2e-2026-10-07T02-02-11/DEPLOY.txt
+?? docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote-2026-10-18-recert.zip
+?? docs/auditoria-homestead-app/evidence/concierge-agent-fase1-2026-10-17/
+?? docs/auditoria-homestead-app/evidence/concierge-agent-journey-2026-10-17T21-17-31/
+?? docs/auditoria-homestead-app/evidence/concierge-agent-journey-2026-10-17T21-17-52/
+?? docs/auditoria-homestead-app/evidence/concierge-agent-v4-2026-10-17T21-16-38/
+?? docs/auditoria-homestead-app/evidence/concierge-auth-2026-10-18T00-18-47/
+?? docs/auditoria-homestead-app/evidence/concierge-auth-2026-10-18T00-19-20/
+?? docs/auditoria-homestead-app/evidence/concierge-auth-2026-10-18T00-19-35/
+?? docs/auditoria-homestead-app/evidence/concierge-engine-rollback-2026-10-16T20-32-30/
+?? docs/auditoria-homestead-app/evidence/concierge-engine-rollback-2026-10-16T20-32-52/
+?? docs/auditoria-homestead-app/evidence/concierge-engine-rollback-2026-10-16T20-33-41/
+?? docs/auditoria-homestead-app/evidence/concierge-engine-rollback-2026-10-16T20-33-55/
+?? docs/auditoria-homestead-app/evidence/concierge-n8n-plumbing-2026-10-16T19-29-24/
+?? docs/auditoria-homestead-app/evidence/concierge-n8n-plumbing-2026-10-16T19-30-00/
+?? docs/auditoria-homestead-app/evidence/concierge-pending-2026-10-16T19-57-49/
+?? docs/auditoria-homestead-app/evidence/concierge-pending-2026-10-16T20-00-34/
+?? docs/auditoria-homestead-app/evidence/concierge-pending-2026-10-16T20-01-13/
+?? docs/auditoria-homestead-app/evidence/concierge-phone-loop-fix-2026-10-17T00-35-13/
+?? docs/auditoria-homestead-app/evidence/concierge-phone-loop-fix-2026-10-17T00-35-58/
+?? docs/auditoria-homestead-app/evidence/concierge-postdeploy-2026-10-16/
+?? docs/auditoria-homestead-app/evidence/concierge-remote-full-2026-10-17T23-02-30/
+?? docs/auditoria-homestead-app/evidence/concierge-resume-2026-10-16/
+?? docs/auditoria-homestead-app/evidence/control-push-2026-10-03/control-push-2026-10-03.zip
+?? docs/auditoria-homestead-app/evidence/control-push-2026-10-03/package/entorno/
+?? docs/auditoria-homestead-app/evidence/control-push-a06-e2e-2026-10-03/
+?? docs/auditoria-homestead-app/evidence/control-push-a06-e2e-2026-10-04/
+?? docs/auditoria-homestead-app/evidence/desktop-cola.png
+?? docs/auditoria-homestead-app/evidence/desktop-errores.png
+?? docs/auditoria-homestead-app/evidence/desktop-inicio.png
+?? docs/auditoria-homestead-app/evidence/desktop-lotes.png
+?? docs/auditoria-homestead-app/evidence/desktop-pieza.png
+?? docs/auditoria-homestead-app/evidence/fail-diag/
+?? docs/auditoria-homestead-app/evidence/mobile-citas.png
+?? docs/auditoria-homestead-app/evidence/mobile-cola.png
+?? docs/auditoria-homestead-app/evidence/mobile-solicitudes.png
+?? docs/auditoria-homestead-app/evidence/n8n-vars-isolated-2026-10-16T20-34-10/
+?? docs/auditoria-homestead-app/evidence/phone-regression-2026-10-03/
+?? docs/auditoria-homestead-app/evidence/phone/
+?? docs/auditoria-homestead-app/evidence/review-fix-predeploy-2026-10-03-r2.zip
+?? docs/auditoria-homestead-app/evidence/review-fix-predeploy-2026-10-03-r2/
+?? docs/auditoria-homestead-app/evidence/review-stabilize-2026-10-03/
+?? docs/auditoria-homestead-app/evidence/review-stabilize-final-2026-10-03/
+?? docs/auditoria-homestead-app/evidence/ssh-access-blocked-2026-10-16/
+?? docs/auditoria-homestead-app/evidence/synthetic/
+?? docs/auditoria-homestead-app/evidence/v2-cola.png
+?? docs/auditoria-homestead-app/evidence/v2-inicio.png
+?? docs/auditoria-homestead-app/evidence/v2-offline.png
+?? docs/auditoria-homestead-app/evidence/v2-solicitudes-390.png
+?? evidence/
+?? final.png
+?? gmail.png
+?? homesteadservices.png
+?? homesteadservicesGmail.png
+?? instagram.png
+?? negativas.png
+?? portadaFace.png
+?? process.exit(1))
+?? scripts/cancel-ref-paraphrases.ts
+?? scripts/content-photo-batch-behavior.ts
+?? scripts/control-physical-a06-ui.mjs
+?? scripts/control-push-a06-e2e.mjs
+?? scripts/generate-control-android-icons.mjs
+?? scripts/god-level-hardening.ts
+?? scripts/god-level-holdout.ts
+?? scripts/hs-a06-push-e2e.js
+?? scripts/inspect-agent-dev-notify.mjs
+?? scripts/natural-conversation-blind.ts
+?? scripts/natural-conversation-final-eval.ts
+?? scripts/natural-conversation-intent-pack.ts
+?? scripts/peek-hs016-017.mjs
+?? scripts/peek-hs016.mjs
+?? scripts/peek-latest-card.mjs
+?? scripts/phys-approve-publish-005.mjs
+?? scripts/seed-agenda-a06-isolated.mjs
+?? scripts/seed-control-physical.mjs
+?? scripts/seed-fisica-album.mjs
+?? scripts/seed-sim-push-device.mjs
+?? scripts/slot-same-turn-book-behavior.ts
+?? scripts/test-concierge-a01-greet.mjs
+?? scripts/test-concierge-service-journey-e2e.mjs
+?? scripts/test-control-aspect-brand.mjs
+?? scripts/test-control-aspect-physical.mjs
+?? scripts/test-control-fail-reprocess.mjs
+?? scripts/test-exclusion-behavior.ts
+?? scripts/tmp-agent-db-check.mjs
+?? scripts/tmp-cancel-probe.mjs
+?? scripts/tmp-db2.mjs
+?? scripts/unpause-control-dev.mjs
+?? scripts/zero-defect-invariants.ts
+?? scripts/zero-defect-runtime-api.ts
+?? src/components/admin/RequestDispositionPanel.tsx
+?? src/lib/concierge/supervised-improvement.ts
+?? tmp-brand-deploy-wip/
+?? tmp-homestead-deploy.tar.gz
+?? tmp-incident/
+?? tmp-login.json

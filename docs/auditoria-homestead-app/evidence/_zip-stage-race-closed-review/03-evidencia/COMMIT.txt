@@ -1,0 +1,4 @@
+﻿b91b1d2a45a1c0f4277760c79c1ea56892e449d3
+Close race-closed review gaps: real dual-process concurrency, single cancel confirm, recovery after persist, card after appt cancel.
+Homestead Concierge <concierge@homestead.local>
+2026-10-17 20:15:43 -0500

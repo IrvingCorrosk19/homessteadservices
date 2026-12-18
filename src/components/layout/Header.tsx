@@ -15,6 +15,7 @@ export function Header() {
   const dictionary = getDictionary();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const overHero = pathname === "/" && !scrolled && !open;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -40,7 +41,7 @@ export function Header() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        scrolled || open ? "header-solid" : "header-clear"
+        overHero ? "header-over-hero" : "header-solid"
       }`}
     >
       <div className="container-home flex h-[72px] items-center justify-between gap-3 md:h-[80px] md:gap-4">
@@ -58,7 +59,13 @@ export function Header() {
                 key={item.key}
                 href={to}
                 className={`text-[0.92rem] transition-colors ${
-                  current ? "text-navy" : "text-navy-soft hover:text-navy"
+                  overHero
+                    ? current
+                      ? "text-cream"
+                      : "text-cream/80 hover:text-cream"
+                    : current
+                      ? "text-navy"
+                      : "text-navy-soft hover:text-navy"
                 }`}
               >
                 {dictionary.nav[item.key]}
@@ -81,7 +88,9 @@ export function Header() {
           </div>
           <button
             type="button"
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-navy lg:hidden"
+            className={`flex h-11 w-11 items-center justify-center rounded-lg lg:hidden ${
+              overHero ? "text-cream" : "text-navy"
+            }`}
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Cerrar menú" : "Abrir menú"}

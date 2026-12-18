@@ -1,13 +1,13 @@
 ﻿{
     "ok":  true,
     "job":  {
-                "publicId":  "HC-2026-000071",
+                "publicId":  "HC-2026-000083",
                 "status":  "AWAITING_APPROVAL",
                 "displayState":  "pending_approval",
                 "displayLabel":  "Pendiente de aprobaciÃ³n",
                 "version":  1,
                 "approvedVersion":  null,
-                "copy":  "Trabajo documentado por Homestead. Folio HC-2026-000071. Texto generado en modo aislado: no describe un resultado que no estÃ© en la foto.",
+                "copy":  "Trabajo documentado por Homestead. Folio HC-2026-000083. Texto generado en modo aislado: no describe un resultado que no estÃ© en la foto.",
                 "serviceType":  "",
                 "batchId":  "",
                 "campaignId":  "",
@@ -18,9 +18,9 @@
                 "publications":  [
 
                                  ],
-                "previewAssetId":  413,
-                "originalAssetId":  412,
-                "brandedAssetId":  413,
+                "previewAssetId":  507,
+                "originalAssetId":  506,
+                "brandedAssetId":  507,
                 "publishImageReady":  true,
                 "publishImageIssue":  "",
                 "publishImageIssueLabel":  "",
@@ -29,8 +29,8 @@
                 "brandedHeight":  1350,
                 "originalWidth":  null,
                 "originalHeight":  null,
-                "updatedAt":  "2026-10-03T18:25:01.839Z",
-                "createdAt":  "2026-10-03T18:25:00.825Z",
+                "updatedAt":  "2026-10-03T21:23:18.613Z",
+                "createdAt":  "2026-10-03T21:23:17.612Z",
                 "paused":  false,
                 "dryRun":  false,
                 "description":  "fisica ui r2",
@@ -40,14 +40,14 @@
                                 {
                                     "event":  "CONTENT_READY",
                                     "detail":  "control-intake-album-fallback",
-                                    "createdAt":  "2026-10-03T18:25:01.839Z"
+                                    "createdAt":  "2026-10-03T21:23:18.613Z"
                                 }
                             ],
                 "format":  "CAROUSEL",
                 "publishMode":  "album",
                 "mediaItems":  [
                                    {
-                                       "assetId":  413,
+                                       "assetId":  507,
                                        "index":  0,
                                        "width":  1080,
                                        "height":  1350,
@@ -55,7 +55,7 @@
                                        "role":  "PRIMARY"
                                    },
                                    {
-                                       "assetId":  415,
+                                       "assetId":  509,
                                        "index":  1,
                                        "width":  1080,
                                        "height":  1350,
@@ -63,7 +63,7 @@
                                        "role":  "SECONDARY"
                                    },
                                    {
-                                       "assetId":  417,
+                                       "assetId":  511,
                                        "index":  2,
                                        "width":  1080,
                                        "height":  1350,

@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "results": [
+    {
+      "name": "seed_appt",
+      "ok": true,
+      "detail": "lead=HS-2026-000080 appt=HA-bd789d05"
+    },
+    {
+      "name": "A_prepare",
+      "ok": true,
+      "detail": "token=14b8e83c"
+    },
+    {
+      "name": "A_si_executes_once",
+      "ok": true,
+      "detail": "status=CANCELLED apptIdState= card.when= card.status=open"
+    },
+    {
+      "name": "A_card_when_empty",
+      "ok": true,
+      "detail": "when= preferredWhen=2026-10-27 10:00 status=open"
+    },
+    {
+      "name": "A_second_si_no_target",
+      "ok": true,
+      "detail": "ok=false code=no_target"
+    },
+    {
+      "name": "B_reprepare_reuses",
+      "ok": true,
+      "detail": "reused=true sameToken=true"
+    },
+    {
+      "name": "B_si_cancels_request",
+      "ok": true,
+      "detail": "status=CANCELLED code="
+    }
+  ],
+  "leadId": "HS-2026-000080",
+  "apptId": "HA-bd789d05",
+  "lead2": "HS-2026-000081"
+}

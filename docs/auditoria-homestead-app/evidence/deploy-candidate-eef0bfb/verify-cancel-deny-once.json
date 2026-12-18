@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "leadId": "HS-2026-000088",
+  "apptId": "HA-d7d4b371",
+  "checks": [
+    {
+      "name": "prepare_ok",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "tool": "cancel",
+        "data": {
+          "awaitingConfirmation": true,
+          "scope": "appointment",
+          "targetId": "HA-d7d4b371",
+          "reply": "¿Confirmas que cancelo solo la cita (la solicitud queda abierta)? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+          "preparedTurnId": "prep-deny-8145",
+          "expiresAt": "2026-10-18T03:29:09.632Z"
+        }
+      }
+    },
+    {
+      "name": "deny_does_not_cancel_appt",
+      "ok": true,
+      "detail": {
+        "appt": "CONFIRMED",
+        "denyOk": true,
+        "denyData": {
+          "awaitingConfirmation": true,
+          "scope": "appointment",
+          "targetId": "HA-d7d4b371",
+          "reusedPending": true,
+          "reply": "¿Confirmas que cancelo solo la cita (la solicitud queda abierta)? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+          "preparedTurnId": "prep-deny-8145",
+          "expiresAt": "2026-10-18T03:29:09.632Z"
+        }
+      }
+    },
+    {
+      "name": "deny_keeps_request_open",
+      "ok": true,
+      "detail": "NEW"
+    },
+    {
+      "name": "deny_reply_affirms_kept",
+      "ok": true,
+      "detail": {
+        "reply": "¿Confirmas que cancelo solo la cita (la solicitud queda abierta)? Responde \"sí\" para confirmar o \"no\" para dejarlo como está."
+      }
+    }
+  ]
+}

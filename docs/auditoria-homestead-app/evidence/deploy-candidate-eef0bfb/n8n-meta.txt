@@ -1,0 +1,3 @@
+n8n_db_user=n8nuser
+n8n_db_name=n8n
+n8n_db_host=postgres

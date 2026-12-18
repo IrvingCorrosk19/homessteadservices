@@ -1,0 +1,14 @@
+﻿fecha=2026-10-03T11:27:59-05:00
+device=SM-A065M / R8YYA17KR3V / Android 15
+installed_versionName=1.1.6
+installed_versionCode=8
+installed_lastUpdate=lastUpdateTime=2026-10-03 11:01:14
+pubspec_source=1.1.6+8
+apk=apps/homestead_control_mobile/dist/homestead-control-1.1.6+8-isolated-debug.apk
+sha256=6BC1D39173F9535A949F526B4D06EEEE2276E1263067AAC4DBD4316F82E5EE36
+api=http://127.0.0.1:3000 (adb reverse)
+backend_isolated=true
+backend_commit=2964773eb9784d62637067a0333de47c7c3a6a7f
+control_dev=running (no restart for rate-limit; isolated login policy 40/min)
+fisica_ui=PASS (2/2 cases + recorridos)
+prod_deploy=NO

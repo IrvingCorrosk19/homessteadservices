@@ -1,0 +1,7 @@
+CAxj8CqpOL01WC9L|HOMESTEAD — Concierge Turn Coordinator (prod v2)|active=true
+nGiCm9Yt3PzPzDP9|HOMESTEAD — Content Scheduler|active=true
+x9PZMUr4NNvvlv8i|HOMESTEAD — Content Studio|active=true
+nUmjwWOtfUOb4d6h|HOMESTEAD — Control Push FCM|active=true
+ZiQfUIPtEq3RsqVW|HOMESTEAD — Marketing Analytics Collector|active=true
+i4t4Bw8JTQB8A2KE|HOMESTEAD — Nueva solicitud → Telegram|active=true
+aSGBqm6D5SjSsYGL|HOMESTEAD — Weekly Marketing Report|active=true

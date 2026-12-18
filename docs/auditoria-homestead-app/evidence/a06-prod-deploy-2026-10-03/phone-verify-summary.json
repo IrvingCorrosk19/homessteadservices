@@ -1,0 +1,13 @@
+{
+    "at":  "2026-10-03T23:08:53.3927375Z",
+    "backendSha":  "6cb42085e4e020862da283a9861833ade6c683e9",
+    "apk":  "1.1.11+13",
+    "apkSha256":  "AB81C8561C0CC496E45B4C8421E8C0956CC04CE57108082B94918833390CAE79",
+    "applicationId":  "lat.homestead.control",
+    "signing":  "Android Debug (internal delivery; not Play)",
+    "certSha256":  "f6fcdc3e0ffb4980be253d9c110fdd2c207c40370ec117f09abef2b4838220c5",
+    "loginOk":  true,
+    "isolatedBanner":  false,
+    "noReverse":  true,
+    "apiBaseInApk":  "https://homestead.lat"
+}

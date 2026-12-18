@@ -1,0 +1,4 @@
+﻿68b33f5da8d1a3316e1d3440f08459208bdf726f
+Prove concurrent busy-slot race: keep prior cita and refresh alternatives.
+Homestead Concierge <concierge@homestead.local>
+2026-10-17 20:02:57 -0500

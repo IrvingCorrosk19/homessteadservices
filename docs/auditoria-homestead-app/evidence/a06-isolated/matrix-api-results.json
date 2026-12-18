@@ -1,0 +1,375 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "failed": 0,
+  "passed": 27,
+  "total": 29,
+  "classificationNote": "Ninguna prueba aquí publica en Meta real ni escribe en producción. fisica_ui se documenta aparte con screenshots adb.",
+  "results": [
+    {
+      "name": "Entorno aislado visible en session API",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "isolated": true
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:52.597Z"
+    },
+    {
+      "name": "Meta/mensajería: endpoint sim solo en aislado",
+      "kind": "simulacion",
+      "result": "PASS",
+      "detail": {
+        "graph": "ok",
+        "calls": 0
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:52.678Z"
+    },
+    {
+      "name": "Álbum fresco con 3 fotos (no seed publicado)",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "count": 3,
+        "publishMode": "album",
+        "publicId": "HC-2026-000047",
+        "ingestOk": true
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:56.843Z"
+    },
+    {
+      "name": "Cambio de imágenes invalida aprobación",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "updOk": true,
+        "status": "AWAITING_APPROVAL",
+        "approvedVersion": null,
+        "displayState": "pending_approval",
+        "lastError": "media_changed",
+        "contentVersion": 2,
+        "publicId": "HC-2026-000047"
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:56.923Z"
+    },
+    {
+      "name": "Media sin expectedVersion rechazada",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "error": "version_required",
+        "status": 409
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:56.924Z"
+    },
+    {
+      "name": "Publicaciones separadas seed (2 jobs)",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "ids": [
+          "HC-2026-000003",
+          "HC-2026-000002"
+        ]
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:57.042Z"
+    },
+    {
+      "name": "Publicación álbum usa Meta simulado (sin Graph real)",
+      "kind": "simulacion",
+      "result": "PASS",
+      "detail": {
+        "pubOk": true,
+        "pubError": "",
+        "metaCalls": 0,
+        "status": 200
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:57.217Z"
+    },
+    {
+      "name": "Fallo parcial por plataforma (FB fail / IG ok)",
+      "kind": "simulacion",
+      "result": "PASS",
+      "detail": {
+        "publications": [
+          {
+            "platform": "instagram",
+            "status": "PUBLISHED"
+          },
+          {
+            "platform": "facebook",
+            "status": "FAILED"
+          }
+        ],
+        "publicId": "HC-2026-000048",
+        "pubOk": false
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:58.187Z"
+    },
+    {
+      "name": "Reintento parcial sin duplicar IG",
+      "kind": "simulacion",
+      "result": "PASS",
+      "detail": {
+        "results": [
+          {
+            "platform": "instagram",
+            "outcome": "already",
+            "id": "sim-1791045898157",
+            "permalink": "https://example.invalid/sim"
+          },
+          {
+            "platform": "facebook",
+            "outcome": "published",
+            "id": "sim-feed-1791045898252",
+            "permalink": "https://example.invalid/sim"
+          }
+        ],
+        "beforeMeta": 1,
+        "afterMeta": 5
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:58.273Z"
+    },
+    {
+      "name": "Resultado incierto FB: bloqueo real sin nuevas peticiones de publicación",
+      "kind": "simulacion",
+      "result": "PASS",
+      "detail": {
+        "publications": [
+          {
+            "platform": "instagram",
+            "status": "PUBLISHED"
+          },
+          {
+            "platform": "facebook",
+            "status": "UNCERTAIN"
+          }
+        ],
+        "uncOk": false,
+        "blockedError": "uncertain_pending",
+        "newMetaCalls": 0
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:58.468Z"
+    },
+    {
+      "name": "Edición con versión obsoleta rechazada",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "error": "stale_version",
+        "status": 409,
+        "publicId": "HC-2026-000047"
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:58.552Z"
+    },
+    {
+      "name": "Idempotencia: misma clave con copy distinto → conflicto",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "aOk": true,
+        "aError": "",
+        "bError": "idempotency_conflict"
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:58.615Z"
+    },
+    {
+      "name": "UI A06: preview watermark contain + álbum reorder",
+      "kind": "fisica_ui",
+      "result": "PENDING",
+      "detail": {
+        "note": "Ejecutar scripts/control-physical-a06-ui.mjs en A06; no se auto-aprueba por HTTP",
+        "pending": true
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:58.616Z"
+    },
+    {
+      "name": "UI A06: disposición / notas internas / security forms",
+      "kind": "fisica_ui",
+      "result": "PENDING",
+      "detail": {
+        "note": "Ejecutar scripts/control-physical-a06-ui.mjs en A06; no se auto-aprueba por HTTP",
+        "pending": true
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:44:58.617Z"
+    },
+    {
+      "name": "Rechazo sin cita",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "status": "CANCELLED",
+        "disposition": "REJECT"
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:45:00.578Z"
+    },
+    {
+      "name": "Nota interna no aparece en mensaje al cliente",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "customerMessage": "Mensaje público al cliente: no podemos atender esta solicitud ficticia."
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:45:00.578Z"
+    },
+    {
+      "name": "Doble toque / idempotencia rechazo",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "aStatus": 200,
+        "bStatus": 200,
+        "bAlready": true
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:45:00.578Z"
+    },
+    {
+      "name": "Marcar revisión de seguridad",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {},
+      "evidence": "",
+      "at": "2026-10-03T16:45:01.567Z"
+    },
+    {
+      "name": "Security bloquea confirmar cita existente",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "status": 409,
+        "body": {
+          "ok": false,
+          "error": "security_review_required",
+          "reason": "security_review_required"
+        }
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:45:02.525Z"
+    },
+    {
+      "name": "Security bloquea reprogramar cita existente",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "status": 409,
+        "body": {
+          "ok": false,
+          "error": "security_review_required",
+          "reason": "security_review_required"
+        }
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:45:02.525Z"
+    },
+    {
+      "name": "Rechazo con cita (cancela/libera)",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "error": "not_rejectable",
+        "action": "reject",
+        "priorStatus": "CANCELLED",
+        "apptStatus": "CANCELLED",
+        "note": "seed already cancelled+freed from prior run"
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:45:02.591Z"
+    },
+    {
+      "name": "Resolver revisión de seguridad",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {},
+      "evidence": "",
+      "at": "2026-10-03T16:45:02.620Z"
+    },
+    {
+      "name": "Cancelación libera horario",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "before": "CANCELLED",
+        "after": "CANCELLED"
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:45:02.677Z"
+    },
+    {
+      "name": "Nota interna cancel no en mensaje cliente",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "msg": ""
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:45:02.677Z"
+    },
+    {
+      "name": "Reapertura a CONTACTED",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {},
+      "evidence": "",
+      "at": "2026-10-03T16:45:02.709Z"
+    },
+    {
+      "name": "Solicitar información",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {},
+      "evidence": "",
+      "at": "2026-10-03T16:45:02.735Z"
+    },
+    {
+      "name": "Notificación fallida simulada con reintento",
+      "kind": "simulacion",
+      "result": "PASS",
+      "detail": {
+        "afterFail": "PENDING",
+        "afterOk": "SENT",
+        "n1": true,
+        "n2": true,
+        "note": "fail_once en drain aislado; SMS/SMTP real no usado"
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:45:02.965Z"
+    },
+    {
+      "name": "Sesión revocada (logout invalida Bearer)",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "logoutStatus": 200
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:45:03.203Z"
+    },
+    {
+      "name": "API rechaza sesión revocada",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "status": 401,
+        "error": "unauthorized"
+      },
+      "evidence": "",
+      "at": "2026-10-03T16:45:03.203Z"
+    }
+  ]
+}

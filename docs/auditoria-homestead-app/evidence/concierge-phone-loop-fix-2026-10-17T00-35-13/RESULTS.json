@@ -1,0 +1,15 @@
+{
+  "results": [
+    "PASS A-caso-real-1 · {\"t1_done\":true,\"t2_done\":true,\"no_hammer_t2\":true,\"acknowledges\":true,\"property\":true,\"duration\":true,\"deferred\":true,\"not_fake_folio\":true,\"different_from_t1\":true}",
+    "PASS A-caso-real-2 · {\"t1_done\":true,\"t2_done\":true,\"no_hammer_t2\":true,\"acknowledges\":true,\"property\":true,\"duration\":true,\"deferred\":true,\"not_fake_folio\":true,\"different_from_t1\":true}",
+    "PASS A-caso-real-3 · {\"t1_done\":true,\"t2_done\":true,\"no_hammer_t2\":true,\"acknowledges\":true,\"property\":true,\"duration\":true,\"deferred\":true,\"not_fake_folio\":true,\"different_from_t1\":true}",
+    "PASS B-tres-detalles · {\"no_hammer\":true,\"uses_facts\":true,\"deferred\":true}",
+    "PASS C-precio · {\"answers_price\":true,\"no_invented_price\":true,\"no_hammer\":true}",
+    "PASS D-rechaza-telefono · {\"respects\":true,\"deferred\":true,\"useful\":true}",
+    "PASS E-todo-junto · {\"phone_valid\":true,\"has_location\":true,\"no_reask_phone\":true,\"progressed\":true}",
+    "FAIL F-correccion · {\"phone_corrected\":true,\"location_corrected\":false}",
+    "PASS G-segundo-servicio · {\"asks_choice\":true,\"no_silent_replace\":true}",
+    "PASS H-agendar · {\"phone_ok\":true,\"advances\":true,\"no_fake_confirm\":true}"
+  ],
+  "failed": 1
+}

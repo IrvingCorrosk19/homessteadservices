@@ -1,0 +1,2901 @@
+﻿diff --git a/apps/homestead_control_mobile/lib/api/api_client.dart b/apps/homestead_control_mobile/lib/api/api_client.dart
+index b38927b..0986b1a 100644
+--- a/apps/homestead_control_mobile/lib/api/api_client.dart
++++ b/apps/homestead_control_mobile/lib/api/api_client.dart
+@@ -62,8 +62,11 @@ class HomesteadApi {
+     Map<String, dynamic> body = {};
+     if (response.body.isNotEmpty) {
+       final parsed = jsonDecode(response.body);
+-      if (parsed is Map<String, dynamic>) body = parsed;
+-      else if (parsed is Map) body = Map<String, dynamic>.from(parsed);
++      if (parsed is Map<String, dynamic>) {
++        body = parsed;
++      } else if (parsed is Map) {
++        body = Map<String, dynamic>.from(parsed);
++      }
+     }
+     if (response.statusCode >= 400) {
+       throw ApiException(
+@@ -164,12 +167,16 @@ class HomesteadApi {
+     required int version,
+     bool confirm = false,
+     String? idempotencyKey,
++    String? copy,
++    String? note,
+   }) {
+     return _post("/api/admin/content/jobs/$publicId/action", {
+       "action": action,
+       "version": version,
+       "confirm": confirm,
+       "idempotencyKey": idempotencyKey ?? const Uuid().v4(),
++      if (copy != null) "copy": copy,
++      if (note != null) "note": note,
+     });
+   }
+ 
+@@ -197,12 +204,14 @@ class HomesteadApi {
+   Future<Map<String, dynamic>> ingestPhotos({
+     required List<File> files,
+     String note = "",
++    String publishMode = PublishMode.separate,
+     void Function(int sent, int total)? onProgress,
+   }) async {
+     try {
+       final request = http.MultipartRequest("POST", _u("/api/admin/content/intake"));
+       request.headers.addAll(await _headers(mutating: true, json: false));
+       request.fields["note"] = note;
++      request.fields["publishMode"] = publishMode;
+       for (final file in files) {
+         final bytes = await file.readAsBytes();
+         request.files.add(
+@@ -226,6 +235,18 @@ class HomesteadApi {
+     }
+   }
+ 
++  /// Reorder / remove photos on a job. Invalidates approval on the server.
++  Future<Map<String, dynamic>> updateJobMedia({
++    required String publicId,
++    required List<int> order,
++    List<int>? remove,
++  }) {
++    return _post("/api/admin/content/jobs/$publicId/media", {
++      "order": order,
++      if (remove != null && remove.isNotEmpty) "remove": remove,
++    });
++  }
++
+   Future<Map<String, dynamic>> studio() => _get("/api/admin/content/studio");
+ 
+   Future<Map<String, dynamic>> setStudioPaused(bool paused) =>
+@@ -260,11 +281,58 @@ class HomesteadApi {
+     return list.whereType<Map>().map((e) => ServiceRequestItem(Map<String, dynamic>.from(e))).toList();
+   }
+ 
++  Future<ServiceRequestItem> serviceRequestDetail(String publicId) async {
++    final body = await _get("/api/admin/service-requests/$publicId");
++    final req = body["request"] ?? body["serviceRequest"] ?? body;
++    if (req is! Map) {
++      throw ApiException("Respuesta de solicitud inv├ílida");
++    }
++    return ServiceRequestItem(Map<String, dynamic>.from(req));
++  }
++
+   Future<Map<String, dynamic>> patchRequestStatus(String publicId, String status) =>
+       _patch("/api/admin/service-requests/$publicId", {"status": status});
+ 
+-  Future<List<AppointmentItem>> appointments() async {
+-    final body = await _get("/api/admin/appointments");
++  Future<Map<String, dynamic>> disposeServiceRequest({
++    required String publicId,
++    required String action,
++    required String reasonCategory,
++    String? reason,
++    String? internalNote,
++    String? customerMessage,
++    bool sendCustomerMessage = false,
++    String? idempotencyKey,
++  }) {
++    return _post("/api/admin/service-requests/$publicId/disposition", {
++      "action": action,
++      "reasonCategory": reasonCategory,
++      if (reason != null && reason.isNotEmpty) "reason": reason,
++      if (internalNote != null && internalNote.isNotEmpty) "internalNote": internalNote,
++      if (customerMessage != null && customerMessage.isNotEmpty) "customerMessage": customerMessage,
++      "sendCustomerMessage": sendCustomerMessage,
++      "confirm": true,
++      "idempotencyKey": idempotencyKey ?? const Uuid().v4(),
++    });
++  }
++
++  Future<Map<String, dynamic>> securityReviewServiceRequest({
++    required String publicId,
++    required String action,
++    String? reason,
++  }) {
++    return _post("/api/admin/service-requests/$publicId/security-review", {
++      "action": action,
++      if (reason != null && reason.isNotEmpty) "reason": reason,
++      "confirm": true,
++    });
++  }
++
++  Future<List<AppointmentItem>> appointments({String? from, String? to, String status = "ALL"}) async {
++    final query = <String, String>{};
++    if (from != null && from.isNotEmpty) query["from"] = from;
++    if (to != null && to.isNotEmpty) query["to"] = to;
++    if (status.isNotEmpty && status != "ALL") query["status"] = status;
++    final body = await _get("/api/admin/appointments", query.isEmpty ? null : query);
+     final list = body["appointments"];
+     if (list is! List) return const [];
+     return list.whereType<Map>().map((e) => AppointmentItem(Map<String, dynamic>.from(e))).toList();
+diff --git a/apps/homestead_control_mobile/lib/api/models.dart b/apps/homestead_control_mobile/lib/api/models.dart
+index 91604cc..c778377 100644
+--- a/apps/homestead_control_mobile/lib/api/models.dart
++++ b/apps/homestead_control_mobile/lib/api/models.dart
+@@ -30,6 +30,47 @@ class HomeSummary {
+   static int _int(dynamic v) => v is int ? v : int.tryParse("$v") ?? 0;
+ }
+ 
++/// Intake / job publish modality.
++class PublishMode {
++  static const album = "album";
++  static const separate = "separate";
++
++  static String label(String? mode) {
++    switch (mode) {
++      case album:
++        return "Una publicaci├│n con varias fotos";
++      case separate:
++        return "Una publicaci├│n por foto";
++      default:
++        return mode == null || mode.isEmpty ? "ΓÇö" : mode;
++    }
++  }
++}
++
++class MediaItem {
++  MediaItem(this.raw);
++  final Map<String, dynamic> raw;
++
++  int get assetId => int.tryParse("${raw["assetId"] ?? 0}") ?? 0;
++  int? get width {
++    final v = raw["width"];
++    if (v == null) return null;
++    return int.tryParse("$v");
++  }
++
++  int? get height {
++    final v = raw["height"];
++    if (v == null) return null;
++    return int.tryParse("$v");
++  }
++
++  int? get order {
++    final v = raw["order"] ?? raw["index"];
++    if (v == null) return null;
++    return int.tryParse("$v");
++  }
++}
++
+ class ContentJobCard {
+   ContentJobCard(this.raw);
+   final Map<String, dynamic> raw;
+@@ -40,14 +81,72 @@ class ContentJobCard {
+   String get displayLabel => "${raw["displayLabel"] ?? displayState}";
+   int get version => int.tryParse("${raw["version"] ?? 0}") ?? 0;
+   String get copy => "${raw["copy"] ?? ""}";
++  /// Operator AI context (stored as job.description). Not published as-is.
++  String get aiContext => "${raw["description"] ?? raw["aiContext"] ?? ""}";
+   String get recommendedPublishLabel => "${raw["recommendedPublishLabel"] ?? ""}";
+   String get lastErrorLabel => "${raw["lastErrorLabel"] ?? raw["lastError"] ?? ""}";
++  String get format => "${raw["format"] ?? ""}";
++  String get publishMode => "${raw["publishMode"] ?? ""}";
++  String get laterNote => "${raw["laterNote"] ?? ""}";
++
++  String get modalityLabel {
++    if (publishMode.isNotEmpty) return PublishMode.label(publishMode);
++    if (format.toUpperCase() == "CAROUSEL") return PublishMode.label(PublishMode.album);
++    if (format.isNotEmpty) return format;
++    return "ΓÇö";
++  }
++
+   int? get previewAssetId {
+     final v = raw["previewAssetId"];
+     if (v == null) return null;
+     return int.tryParse("$v");
+   }
+ 
++  int? get originalAssetId {
++    final v = raw["originalAssetId"];
++    if (v == null) return null;
++    return int.tryParse("$v");
++  }
++
++  int? get brandedAssetId {
++    final v = raw["brandedAssetId"] ?? raw["previewAssetId"];
++    if (v == null) return null;
++    return int.tryParse("$v");
++  }
++
++  bool get publishImageReady => raw["publishImageReady"] == true;
++  String get publishImageIssueLabel =>
++      "${raw["publishImageIssueLabel"] ?? raw["publishImageIssue"] ?? ""}";
++  String get processingPhase => "${raw["processingPhase"] ?? ""}";
++
++  String get processingPhaseLabel {
++    switch (processingPhase) {
++      case "uploading":
++        return "Subiendo";
++      case "processing":
++        return "Procesando";
++      case "ready":
++        return "Lista para revisar";
++      case "error":
++        return "Error de imagen";
++      default:
++        return processingPhase.isEmpty ? displayLabel : processingPhase;
++    }
++  }
++
++  String get brandedDims {
++    final w = raw["brandedWidth"];
++    final h = raw["brandedHeight"];
++    if (w == null || h == null) return "";
++    return "${w}├ù$h";
++  }
++
++  List<MediaItem> get mediaItems {
++    final list = raw["mediaItems"];
++    if (list is! List) return const [];
++    return list.whereType<Map>().map((e) => MediaItem(Map<String, dynamic>.from(e))).toList();
++  }
++
+   List<PlatformPub> get publications {
+     final list = raw["publications"];
+     if (list is! List) return const [];
+@@ -72,6 +171,57 @@ class PlatformPub {
+   bool get dryRun => raw["dryRun"] == true;
+ }
+ 
++/// Admin reject / cancel reason categories (API values + Spanish labels).
++class DispositionReasonCategory {
++  static const securityRisk = "SECURITY_RISK";
++  static const outOfCoverage = "OUT_OF_COVERAGE";
++  static const serviceNotOffered = "SERVICE_NOT_OFFERED";
++  static const requirementsNotMet = "REQUIREMENTS_NOT_MET";
++  static const noAvailability = "NO_AVAILABILITY";
++  static const other = "OTHER";
++
++  static const List<({String value, String label})> rejectChoices = [
++    (value: securityRisk, label: "Riesgo de seguridad"),
++    (value: outOfCoverage, label: "Fuera de cobertura"),
++    (value: serviceNotOffered, label: "Servicio no ofrecido"),
++    (value: requirementsNotMet, label: "Condiciones o requisitos incumplidos"),
++    (value: noAvailability, label: "Falta de disponibilidad"),
++    (value: other, label: "Otro"),
++  ];
++
++  static String labelFor(String? value) {
++    for (final c in rejectChoices) {
++      if (c.value == value) return c.label;
++    }
++    if (value == null || value.isEmpty) return "ΓÇö";
++    return value;
++  }
++}
++
++class ServiceRequestHistoryEntry {
++  ServiceRequestHistoryEntry(this.raw);
++  final Map<String, dynamic> raw;
++
++  String get at => "${raw["at"] ?? raw["createdAt"] ?? raw["timestamp"] ?? ""}";
++  String get action => "${raw["action"] ?? raw["kind"] ?? raw["event"] ?? ""}";
++  String get actor => "${raw["actor"] ?? ""}";
++  String get note => "${raw["note"] ?? raw["summary"] ?? ""}";
++  /// Never treat as customer-facing unless explicitly marked.
++  bool get isInternal => raw["internal"] == true || raw["visibility"] == "internal";
++}
++
++class RelatedAppointment {
++  RelatedAppointment(this.raw);
++  final Map<String, dynamic> raw;
++
++  String get appointmentId => "${raw["appointmentId"] ?? raw["id"] ?? ""}";
++  String get date => "${raw["date"] ?? ""}";
++  String get startTime => "${raw["startTime"] ?? ""}";
++  String get status => "${raw["status"] ?? ""}";
++  String get serviceLabel => "${raw["serviceLabel"] ?? ""}";
++  String get zone => "${raw["zone"] ?? ""}";
++}
++
+ class ServiceRequestItem {
+   ServiceRequestItem(this.raw);
+   final Map<String, dynamic> raw;
+@@ -82,18 +232,84 @@ class ServiceRequestItem {
+   String get status => "${raw["status"] ?? ""}";
+   String get message => "${raw["message"] ?? ""}";
+   String get createdAt => "${raw["createdAt"] ?? ""}";
++  String get dispositionKind => "${raw["dispositionKind"] ?? ""}";
++  /// Admin-only. Never show as if it were sent to the customer.
++  String get internalNote => "${raw["internalNote"] ?? ""}";
++  String get customerMessageDraft => "${raw["customerMessageDraft"] ?? ""}";
++  bool get securityReviewRequired =>
++      raw["securityReviewRequired"] == true || status.toUpperCase().contains("SECURITY");
++  String get securityReviewReason => "${raw["securityReviewReason"] ?? ""}";
++
++  List<ServiceRequestHistoryEntry> get history {
++    final list = raw["history"];
++    if (list is! List) return const [];
++    return list
++        .whereType<Map>()
++        .map((e) => ServiceRequestHistoryEntry(Map<String, dynamic>.from(e)))
++        .toList();
++  }
++
++  RelatedAppointment? get relatedAppointment {
++    final a = raw["relatedAppointment"];
++    if (a is Map) return RelatedAppointment(Map<String, dynamic>.from(a));
++    return null;
++  }
++
++  bool get canCancel => status == "IN_PROGRESS";
++  bool get canReopen => status == "CANCELLED";
++  bool get canReject =>
++      status == "NEW" || status == "CONTACTED" || status == "IN_PROGRESS" || status == "NEEDS_INFO";
++  bool get canRequestInfo => status != "CANCELLED" && status != "COMPLETED" && status != "REJECTED";
+ }
+ 
+ class AppointmentItem {
+   AppointmentItem(this.raw);
+   final Map<String, dynamic> raw;
+   String get appointmentId => "${raw["appointmentId"] ?? ""}";
++  /// Service-request folio when linked (HS-ΓÇª).
++  String get leadId => "${raw["leadId"] ?? raw["publicId"] ?? ""}";
+   String get date => "${raw["date"] ?? ""}";
+   String get startTime => "${raw["startTime"] ?? ""}";
++  String get endTime => "${raw["endTime"] ?? ""}";
+   String get status => "${raw["status"] ?? ""}";
+   String get customerName => "${raw["customerName"] ?? raw["customerFirst"] ?? ""}";
+   String get serviceLabel => "${raw["serviceLabel"] ?? ""}";
+   String get zone => "${raw["zone"] ?? ""}";
++  String get assignedTo => "${raw["assignedTo"] ?? ""}";
++  String get phone => "${raw["phone"] ?? ""}";
++  String get originLabel => "${raw["originLabel"] ?? ""}";
++
++  bool get hasAssignee => assignedTo.trim().isNotEmpty;
++  bool get canOpenRequest => leadId.startsWith("HS-");
++
++  DateTime? get dateLocal {
++    final parts = date.split("-");
++    if (parts.length != 3) return null;
++    final y = int.tryParse(parts[0]);
++    final m = int.tryParse(parts[1]);
++    final d = int.tryParse(parts[2]);
++    if (y == null || m == null || d == null) return null;
++    return DateTime(y, m, d);
++  }
++
++  String get statusLabel {
++    switch (status.toUpperCase()) {
++      case "REQUESTED":
++        return "Solicitada";
++      case "PROPOSED":
++        return "Propuesta";
++      case "CONFIRMED":
++        return "Confirmada";
++      case "RESCHEDULED":
++        return "Reprogramada";
++      case "COMPLETED":
++        return "Completada";
++      case "CANCELLED":
++        return "Cancelada";
++      default:
++        return status.isEmpty ? "ΓÇö" : status;
++    }
++  }
+ }
+ 
+ class CustomerItem {
+diff --git a/apps/homestead_control_mobile/lib/config.dart b/apps/homestead_control_mobile/lib/config.dart
+index 5e4097d..7cfc667 100644
+--- a/apps/homestead_control_mobile/lib/config.dart
++++ b/apps/homestead_control_mobile/lib/config.dart
+@@ -8,3 +8,15 @@ const String kMobileClientHeader = "control-mobile";
+ const String kAppName = "Homestead Control";
+ const String kTimeZoneLabel = "America/Panama";
+ const int kMaxContentPhotos = 8;
++
++bool get kIsProductionApi =>
++    kApiBase == "https://homestead.lat" || kApiBase == "https://homestead.lat/";
++
++/// Visible banner when the APK is not talking to production.
++String get kApiEnvironmentLabel {
++  if (kIsProductionApi) return "";
++  final uri = Uri.tryParse(kApiBase);
++  final host = uri?.host.isNotEmpty == true ? uri!.host : kApiBase;
++  final port = uri?.hasPort == true ? ":${uri!.port}" : "";
++  return "ENTORNO DE PRUEBA ┬╖ $host$port";
++}
+diff --git a/apps/homestead_control_mobile/lib/screens/content_create_screen.dart b/apps/homestead_control_mobile/lib/screens/content_create_screen.dart
+index 4b9262b..5c18ee9 100644
+--- a/apps/homestead_control_mobile/lib/screens/content_create_screen.dart
++++ b/apps/homestead_control_mobile/lib/screens/content_create_screen.dart
+@@ -21,6 +21,7 @@ class _ContentCreateScreenState extends State<ContentCreateScreen> {
+   final _picker = ImagePicker();
+   final _note = TextEditingController();
+   final List<XFile> _files = [];
++  String? _publishMode;
+   bool _busy = false;
+   String? _status;
+   Map<String, dynamic>? _result;
+@@ -31,53 +32,117 @@ class _ContentCreateScreenState extends State<ContentCreateScreen> {
+     super.dispose();
+   }
+ 
++  bool get _needsModeChoice => _files.length >= 2;
++  bool get _canUpload {
++    if (_files.isEmpty || _busy) return false;
++    if (_needsModeChoice && _publishMode == null) return false;
++    return true;
++  }
++
+   Future<void> _pick(ImageSource source, {bool multi = false}) async {
+     if (multi) {
+       final remaining = kMaxContentPhotos - _files.length;
+       if (remaining <= 0) return;
+       final picked = await _picker.pickMultiImage(imageQuality: 92, limit: remaining);
+-      setState(() => _files.addAll(picked.take(remaining)));
++      setState(() {
++        _files.addAll(picked.take(remaining));
++        if (_files.length < 2) _publishMode = null;
++      });
+       return;
+     }
+     final file = await _picker.pickImage(source: source, imageQuality: 92);
+     if (file == null) return;
+     if (_files.length >= kMaxContentPhotos) return;
+-    setState(() => _files.add(file));
++    setState(() {
++      _files.add(file);
++      if (_files.length < 2) _publishMode = null;
++    });
++  }
++
++  void _move(int index, int delta) {
++    final next = index + delta;
++    if (next < 0 || next >= _files.length) return;
++    setState(() {
++      final item = _files.removeAt(index);
++      _files.insert(next, item);
++    });
++  }
++
++  void _removeAt(int index) {
++    setState(() {
++      _files.removeAt(index);
++      if (_files.length < 2) _publishMode = null;
++    });
+   }
+ 
+   Future<void> _upload() async {
+-    if (_files.isEmpty || _busy) return;
++    if (!_canUpload) return;
++    if (_busy) return;
+     if (!context.read<SessionController>().online) {
+       ScaffoldMessenger.of(context).showSnackBar(
+         const SnackBar(content: Text("Sin conexi├│n. No se encola la carga para reintento autom├ítico.")),
+       );
+       return;
+     }
++    final mode = _files.length >= 2 ? (_publishMode ?? PublishMode.separate) : PublishMode.separate;
+     setState(() {
+       _busy = true;
+-      _status = "Subiendo ${_files.length} foto(s). El servidor genera el textoΓÇª";
++      _status = "Subiendo ${_files.length} foto(s)ΓÇª";
+       _result = null;
+     });
+     try {
+       final result = await context.read<SessionController>().api.ingestPhotos(
+             files: _files.map((f) => File(f.path)).toList(),
+             note: _note.text.trim(),
++            publishMode: mode,
+             onProgress: (sent, total) {
+               if (!mounted) return;
+-              setState(() => _status = "Progreso $sent / $total");
++              setState(() {
++                _status = sent < total
++                    ? "Subiendo $sent / $totalΓÇª"
++                    : "Procesando recorte feed y marca HomesteadΓÇª";
++              });
+             },
+           );
+       if (!mounted) return;
++      final items = (result["items"] ?? result["results"] ?? result["created"] ?? []) as Object?;
++      final list = items is List ? items.whereType<Map>().toList() : const <Map>[];
++      final anyFail = list.any((item) => item["ok"] == false);
++      final allOk = result["ok"] == true && !anyFail && list.isNotEmpty;
++      final isAlbum = mode == PublishMode.album;
++      final uniqueIds = list
++          .map((item) => "${item["publicId"] ?? ""}")
++          .where((id) => id.isNotEmpty)
++          .toSet();
+       setState(() {
+         _result = result;
+         _busy = false;
+-        _status = result["ok"] == true ? "Carga aceptada. Revisa piezas creadas." : "Carga con errores.";
++        if (allOk) {
++          if (isAlbum && uniqueIds.length == 1) {
++            _status =
++                "├ülbum listo: 1 pieza con ${list.length} fotos. ├übrela y revisa cada imagen final (marca y orden) antes de aprobar.";
++          } else if (isAlbum) {
++            _status =
++                "Carga ├ílbum incompleta o inesperada (${uniqueIds.length} piezas). Revisa el detalle; no se asume ├⌐xito.";
++          } else {
++            _status =
++                "Lista para revisar. Abre cada pieza y confirma la imagen final antes de aprobar.";
++          }
++        } else if (anyFail) {
++          final err = list
++              .where((item) => item["ok"] == false)
++              .map((item) => "${item["publicId"] ?? item["filename"]}: ${item["error"] ?? "error"}")
++              .join(" ┬╖ ");
++          _status = "Error en el procesamiento. No se anunci├│ ├⌐xito. $err";
++        } else {
++          _status = "Carga con errores. Revisa el detalle antes de aprobar.";
++        }
+       });
+     } on ApiException catch (e) {
+       if (!mounted) return;
+       setState(() {
+         _busy = false;
+-        _status = e.message;
++        _status = "Error: ${e.message}";
+       });
+     }
+   }
+@@ -86,18 +151,34 @@ class _ContentCreateScreenState extends State<ContentCreateScreen> {
+   Widget build(BuildContext context) {
+     final items = (_result?["items"] ?? _result?["results"] ?? _result?["created"] ?? []) as Object?;
+     final list = items is List ? items.whereType<Map>().toList() : const <Map>[];
++    final online = context.watch<SessionController>().online;
+     return Scaffold(
+       appBar: AppBar(title: const Text("Crear contenido")),
+       body: ListView(
+         padding: const EdgeInsets.all(16),
+         children: [
++          if (!online)
++            Container(
++              margin: const EdgeInsets.only(bottom: 12),
++              padding: const EdgeInsets.all(12),
++              decoration: BoxDecoration(
++                color: HomesteadColors.danger.withValues(alpha: 0.1),
++                borderRadius: BorderRadius.circular(12),
++              ),
++              child: const Text(
++                "Sin conexi├│n. La carga necesita internet.",
++                style: TextStyle(color: HomesteadColors.danger),
++              ),
++            ),
+           const Text(
+-            "Hasta 8 fotos (l├¡mite del backend). Una pieza por foto. El texto lo genera la integraci├│n existente en el servidor. Video/carrusel no soportados.",
++            "Hasta 8 fotos. El texto se orienta con el contexto que indiques. "
++            "El servidor no analiza visualmente las fotos. El video no est├í soportado.",
+             style: TextStyle(color: HomesteadColors.mist),
+           ),
+           const SizedBox(height: 12),
+           Wrap(
+             spacing: 8,
++            runSpacing: 8,
+             children: [
+               OutlinedButton.icon(
+                 onPressed: _busy ? null : () => _pick(ImageSource.gallery, multi: true),
+@@ -114,42 +195,122 @@ class _ContentCreateScreenState extends State<ContentCreateScreen> {
+           const SizedBox(height: 12),
+           TextField(
+             controller: _note,
+-            decoration: const InputDecoration(labelText: "Nota opcional"),
+-            maxLines: 2,
++            decoration: const InputDecoration(
++              labelText: "Contexto para la IA",
++              helperText:
++                  "Describe qu├⌐ muestran las fotos y qu├⌐ quieres destacar. Esta nota orienta el texto y no se publica autom├íticamente",
++              hintText:
++                  "Ej.: Instalamos esta cerradura digital en un apartamento. Destaca la comodidad y el acceso sin llaves",
++              alignLabelWithHint: true,
++            ),
++            maxLines: 4,
++          ),
++          const SizedBox(height: 16),
++          Text(
++            "${_files.length} / $kMaxContentPhotos seleccionadas",
++            style: const TextStyle(fontWeight: FontWeight.w600),
+           ),
+-          const SizedBox(height: 12),
+-          Text("${_files.length} / $kMaxContentPhotos seleccionadas"),
+           const SizedBox(height: 8),
+-          Wrap(
+-            spacing: 8,
+-            runSpacing: 8,
+-            children: [
+-              for (var i = 0; i < _files.length; i++)
+-                Stack(
++          if (_files.isEmpty)
++            const Text("Elige fotos para continuar.", style: TextStyle(color: HomesteadColors.mist)),
++          ...List.generate(_files.length, (i) {
++            return Card(
++              margin: const EdgeInsets.only(bottom: 8),
++              child: Padding(
++                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
++                child: Row(
+                   children: [
+                     ClipRRect(
+                       borderRadius: BorderRadius.circular(10),
+-                      child: Image.file(File(_files[i].path), width: 88, height: 88, fit: BoxFit.cover),
++                      child: Image.file(
++                        File(_files[i].path),
++                        width: 72,
++                        height: 72,
++                        fit: BoxFit.cover,
++                      ),
+                     ),
+-                    Positioned(
+-                      right: 0,
+-                      top: 0,
+-                      child: IconButton(
+-                        iconSize: 18,
+-                        style: IconButton.styleFrom(backgroundColor: Colors.black54),
+-                        onPressed: _busy
+-                            ? null
+-                            : () => setState(() => _files.removeAt(i)),
+-                        icon: const Icon(Icons.close, color: Colors.white),
++                    const SizedBox(width: 12),
++                    Expanded(
++                      child: Text(
++                        "Foto ${i + 1}",
++                        style: const TextStyle(fontWeight: FontWeight.w600),
+                       ),
+                     ),
++                    IconButton(
++                      tooltip: "Subir",
++                      onPressed: _busy || i == 0 ? null : () => _move(i, -1),
++                      icon: const Icon(Icons.arrow_upward),
++                      iconSize: 22,
++                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
++                    ),
++                    IconButton(
++                      tooltip: "Bajar",
++                      onPressed: _busy || i >= _files.length - 1 ? null : () => _move(i, 1),
++                      icon: const Icon(Icons.arrow_downward),
++                      iconSize: 22,
++                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
++                    ),
++                    IconButton(
++                      tooltip: "Quitar",
++                      onPressed: _busy ? null : () => _removeAt(i),
++                      icon: const Icon(Icons.delete_outline, color: HomesteadColors.danger),
++                      iconSize: 22,
++                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
++                    ),
+                   ],
+                 ),
+-            ],
+-          ),
++              ),
++            );
++          }),
++          if (_needsModeChoice) ...[
++            const SizedBox(height: 8),
++            const Text(
++              "┬┐C├│mo quieres publicar estas fotos?",
++              style: TextStyle(fontWeight: FontWeight.w700),
++            ),
++            const SizedBox(height: 4),
++            const Text(
++              "Elige una opci├│n para continuar. Con varias fotos es obligatorio.",
++              style: TextStyle(color: HomesteadColors.mist, fontSize: 13),
++            ),
++            const SizedBox(height: 8),
++            RadioGroup<String>(
++              groupValue: _publishMode,
++              onChanged: _busy
++                  ? (_) {}
++                  : (v) {
++                      if (v == null) return;
++                      setState(() => _publishMode = v);
++                    },
++              child: Column(
++                children: const [
++                  RadioListTile<String>(
++                    contentPadding: EdgeInsets.zero,
++                    title: Text("Una publicaci├│n con varias fotos"),
++                    subtitle: Text("Una sola pieza (├ílbum) con todas las fotos en orden."),
++                    value: PublishMode.album,
++                  ),
++                  RadioListTile<String>(
++                    contentPadding: EdgeInsets.zero,
++                    title: Text("Una publicaci├│n por foto"),
++                    subtitle: Text("Se crea una pieza independiente por cada foto."),
++                    value: PublishMode.separate,
++                  ),
++                ],
++              ),
++            ),
++            if (_publishMode == null)
++              const Padding(
++                padding: EdgeInsets.only(top: 4),
++                child: Text(
++                  "Selecciona el modo de publicaci├│n.",
++                  style: TextStyle(color: HomesteadColors.accentDeep),
++                ),
++              ),
++          ],
+           const SizedBox(height: 16),
+           FilledButton(
+-            onPressed: _busy || _files.isEmpty ? null : _upload,
++            onPressed: _canUpload ? _upload : null,
+             child: Text(_busy ? "SubiendoΓÇª" : "Subir y generar"),
+           ),
+           if (_status != null) ...[
+@@ -161,6 +322,7 @@ class _ContentCreateScreenState extends State<ContentCreateScreen> {
+             final id = "${item["publicId"] ?? item["id"] ?? ""}";
+             final ok = item["ok"] != false && (item["error"] == null || "${item["error"]}" == "");
+             return ListTile(
++              contentPadding: EdgeInsets.zero,
+               title: Text(id.isEmpty ? "├¡tem" : id),
+               subtitle: Text(ok ? "OK" : "${item["error"] ?? "error"}"),
+               trailing: id.isEmpty
+diff --git a/apps/homestead_control_mobile/lib/screens/content_detail_screen.dart b/apps/homestead_control_mobile/lib/screens/content_detail_screen.dart
+index 82014a2..a9e5175 100644
+--- a/apps/homestead_control_mobile/lib/screens/content_detail_screen.dart
++++ b/apps/homestead_control_mobile/lib/screens/content_detail_screen.dart
+@@ -1,3 +1,5 @@
++import "dart:typed_data";
++
+ import "package:flutter/material.dart";
+ import "package:provider/provider.dart";
+ import "package:url_launcher/url_launcher.dart";
+@@ -21,6 +23,14 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
+   bool _busy = false;
+   String? _error;
+   final _idempotency = const Uuid();
++  final _copyCtrl = TextEditingController();
++  final _contextCtrl = TextEditingController();
++  final _pageCtrl = PageController();
++  int _pageIndex = 0;
++  bool _copyDirty = false;
++  bool _contextDirty = false;
++  /// Busts FutureBuilder cache after reprocess / reload.
++  int _mediaEpoch = 0;
+ 
+   @override
+   void initState() {
+@@ -28,6 +38,19 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
+     _load();
+   }
+ 
++  @override
++  void dispose() {
++    _copyCtrl.dispose();
++    _contextCtrl.dispose();
++    _pageCtrl.dispose();
++    super.dispose();
++  }
++
++  void _syncEditors(ContentJobCard job) {
++    if (!_copyDirty) _copyCtrl.text = job.copy;
++    if (!_contextDirty) _contextCtrl.text = job.aiContext;
++  }
++
+   Future<void> _load() async {
+     setState(() {
+       _loading = true;
+@@ -39,7 +62,18 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
+       setState(() {
+         _job = job;
+         _loading = false;
++        _mediaEpoch++;
++        _syncEditors(job);
+       });
++      final ids = _finalAssetIds(job);
++      if (ids.isEmpty) {
++        _pageIndex = 0;
++      } else if (_pageIndex >= ids.length) {
++        _pageIndex = ids.length - 1;
++        if (_pageCtrl.hasClients) _pageCtrl.jumpToPage(_pageIndex);
++      } else if (_pageCtrl.hasClients && _pageCtrl.page?.round() != _pageIndex) {
++        _pageCtrl.jumpToPage(_pageIndex);
++      }
+     } on ApiException catch (e) {
+       if (!mounted) return;
+       setState(() {
+@@ -49,7 +83,12 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
+     }
+   }
+ 
+-  Future<void> _runAction(String action, {bool needsConfirm = false}) async {
++  Future<void> _runAction(
++    String action, {
++    bool needsConfirm = false,
++    String? copy,
++    String? note,
++  }) async {
+     final job = _job;
+     if (job == null || _busy) return;
+     var confirm = !needsConfirm;
+@@ -59,14 +98,16 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
+         preview = await context.read<SessionController>().api.publishPreview(job.publicId);
+       } catch (_) {}
+       if (!mounted) return;
++      final modality = job.modalityLabel;
+       confirm = await showDialog<bool>(
+             context: context,
+             builder: (ctx) => AlertDialog(
+               title: const Text("Confirmar publicaci├│n"),
+               content: Text(
+                 "Pieza ${job.publicId} ┬╖ versi├│n ${job.version}.\n"
++                "Modalidad: $modality.\n"
+                 "Facebook e Instagram se publican en el servidor Homestead.\n"
+-                "Video/Reels/carrusel no est├ín soportados.\n"
++                "El video no est├í soportado.\n"
+                 "${preview != null ? "Vista previa recibida del API." : "Sin vista previa adicional."}\n\n"
+                 "Un timeout no autoriza repetir a ciegas.",
+               ),
+@@ -78,16 +119,19 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
+           ) ??
+           false;
+     }
+-    if (!confirm) return;
++    if (!confirm || !mounted) return;
+     setState(() => _busy = true);
+     final key = _idempotency.v4();
++    final api = context.read<SessionController>().api;
+     try {
+-      final result = await context.read<SessionController>().api.jobAction(
++      final result = await api.jobAction(
+             publicId: job.publicId,
+             action: action,
+             version: job.version,
+             confirm: needsConfirm,
+             idempotencyKey: key,
++            copy: copy,
++            note: note,
+           );
+       if (!mounted) return;
+       if (result["ok"] != true) {
+@@ -99,8 +143,139 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
+         } else {
+           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+         }
++      } else {
++        if (action == "save_copy") _copyDirty = false;
++        if (action == "regenerate_copy" || action == "update_ai_context") {
++          _copyDirty = false;
++          _contextDirty = false;
++        }
++        if (result["invalidatedApproval"] == true) {
++          ScaffoldMessenger.of(context).showSnackBar(
++            const SnackBar(content: Text("Aprobaci├│n invalidada. Revisa de nuevo antes de publicar.")),
++          );
++        }
+       }
+       await _load();
++    } on ApiException catch (e) {
++      if (!mounted) return;
++      if (e.code == "timeout") {
++        ScaffoldMessenger.of(context).showSnackBar(
++          const SnackBar(
++            content: Text(
++              "Tiempo de espera agotado. No se asume ├⌐xito ni se reintenta solo. Revisa el estado antes de repetir.",
++            ),
++          ),
++        );
++      } else {
++        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
++      }
++    } finally {
++      if (mounted) setState(() => _busy = false);
++    }
++  }
++
++  Future<void> _saveCopy() async {
++    final text = _copyCtrl.text.trim();
++    if (text.isEmpty) {
++      ScaffoldMessenger.of(context).showSnackBar(
++        const SnackBar(content: Text("El texto no puede quedar vac├¡o.")),
++      );
++      return;
++    }
++    await _runAction("save_copy", copy: text);
++  }
++
++  Future<void> _offerRegenerateAfterContextChange() async {
++    if (!_contextDirty) {
++      await _runAction("regenerate_copy", note: _contextCtrl.text.trim());
++      return;
++    }
++    final choice = await showDialog<String>(
++          context: context,
++          builder: (ctx) => AlertDialog(
++            title: const Text("Contexto modificado"),
++            content: const Text(
++              "Cambiaste el contexto despu├⌐s de generar el texto. "
++              "┬┐Regenerar el texto con el nuevo contexto? "
++              "Tus ediciones actuales del texto se reemplazar├ín.",
++            ),
++            actions: [
++              TextButton(onPressed: () => Navigator.pop(ctx, "cancel"), child: const Text("Cancelar")),
++              TextButton(
++                onPressed: () => Navigator.pop(ctx, "save_context"),
++                child: const Text("Solo guardar contexto"),
++              ),
++              FilledButton(
++                onPressed: () => Navigator.pop(ctx, "regenerate"),
++                child: const Text("Regenerar texto"),
++              ),
++            ],
++          ),
++        ) ??
++        "cancel";
++    if (!mounted || choice == "cancel") return;
++    if (choice == "save_context") {
++      await _runAction("update_ai_context", note: _contextCtrl.text.trim());
++      // update_ai_context also regenerates on server ΓÇö warn if copy was dirty
++      return;
++    }
++    await _runAction("regenerate_copy", note: _contextCtrl.text.trim());
++  }
++
++  Future<void> _reorderMedia(int from, int to) async {
++    final job = _job;
++    if (job == null || _busy) return;
++    final items = [...job.mediaItems];
++    if (from < 0 || from >= items.length || to < 0 || to >= items.length) return;
++    final moved = items.removeAt(from);
++    items.insert(to, moved);
++    final order = items.map((m) => m.assetId).where((id) => id > 0).toList();
++    if (order.length != items.length) return;
++    setState(() => _busy = true);
++    try {
++      await context.read<SessionController>().api.updateJobMedia(publicId: job.publicId, order: order);
++      if (!mounted) return;
++      ScaffoldMessenger.of(context).showSnackBar(
++        const SnackBar(content: Text("Orden actualizado. La aprobaci├│n queda invalidada.")),
++      );
++      await _load();
++    } on ApiException catch (e) {
++      if (!mounted) return;
++      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
++    } finally {
++      if (mounted) setState(() => _busy = false);
++    }
++  }
++
++  Future<void> _removeMedia(int assetId) async {
++    final job = _job;
++    if (job == null || _busy) return;
++    final ok = await showDialog<bool>(
++          context: context,
++          builder: (ctx) => AlertDialog(
++            title: const Text("Quitar foto"),
++            content: const Text(
++              "Se quitar├í esta foto del orden. La aprobaci├│n de la pieza quedar├í invalidada.",
++            ),
++            actions: [
++              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text("Cancelar")),
++              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text("Quitar")),
++            ],
++          ),
++        ) ??
++        false;
++    if (!ok || !mounted) return;
++    final remaining = job.mediaItems.map((m) => m.assetId).where((id) => id > 0 && id != assetId).toList();
++    setState(() => _busy = true);
++    final api = context.read<SessionController>().api;
++    try {
++      await api.updateJobMedia(
++            publicId: job.publicId,
++            order: remaining,
++            remove: [assetId],
++          );
++      if (!mounted) return;
++      await _load();
+     } on ApiException catch (e) {
+       if (!mounted) return;
+       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+@@ -109,60 +284,464 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
+     }
+   }
+ 
++  String _platformLabel(String platform) {
++    switch (platform.toLowerCase()) {
++      case "facebook":
++      case "fb":
++        return "Facebook";
++      case "instagram":
++      case "ig":
++        return "Instagram";
++      default:
++        return platform.isEmpty ? "Red" : platform;
++    }
++  }
++
++  List<int> _finalAssetIds(ContentJobCard job) {
++    if (job.mediaItems.isNotEmpty) {
++      return job.mediaItems.map((m) => m.assetId).where((id) => id > 0).toList();
++    }
++    if (job.previewAssetId != null) return [job.previewAssetId!];
++    return const [];
++  }
++
++  Future<void> _openZoom(Uint8List bytes, String title) async {
++    if (!mounted) return;
++    await Navigator.of(context).push(
++      MaterialPageRoute(
++        builder: (_) => _ZoomImageScreen(bytes: bytes, title: title),
++      ),
++    );
++  }
++
++  Widget _finalPreview(ContentJobCard job) {
++    final api = context.read<SessionController>().api;
++    final ids = _finalAssetIds(job);
++    if (ids.isEmpty) {
++      return const Text(
++        "Sin imagen final todav├¡a.",
++        style: TextStyle(color: HomesteadColors.mist),
++      );
++    }
++    final total = ids.length;
++    return Column(
++      crossAxisAlignment: CrossAxisAlignment.start,
++      children: [
++        Text(
++          total > 1
++              ? "Im├ígenes finales (las que se publican) ┬╖ ${total} fotos"
++              : "Imagen final (la que se publica)",
++          style: const TextStyle(fontWeight: FontWeight.w700),
++        ),
++        const SizedBox(height: 4),
++        const Text(
++          "Recorte 4:5 y marca Homestead. Toca para ampliar. Contiene = sin recortar la marca.",
++          style: TextStyle(color: HomesteadColors.mist, fontSize: 13),
++        ),
++        const SizedBox(height: 8),
++        AspectRatio(
++          aspectRatio: 4 / 5,
++          child: DecoratedBox(
++            decoration: BoxDecoration(
++              color: const Color(0x110B1F33),
++              borderRadius: BorderRadius.circular(16),
++              border: Border.all(color: HomesteadColors.navy.withValues(alpha: 0.12)),
++            ),
++            child: ClipRRect(
++              borderRadius: BorderRadius.circular(16),
++              child: PageView.builder(
++                controller: _pageCtrl,
++                itemCount: total,
++                onPageChanged: (i) => setState(() => _pageIndex = i),
++                itemBuilder: (context, i) {
++                  final assetId = ids[i];
++                  return FutureBuilder<Uint8List>(
++                    key: ValueKey("final-$_mediaEpoch-$assetId"),
++                    future: api.mediaBytes(assetId),
++                    builder: (context, snap) {
++                      if (snap.hasError) {
++                        return Center(
++                          child: Text(
++                            "Error imagen #$assetId",
++                            style: const TextStyle(color: HomesteadColors.danger),
++                          ),
++                        );
++                      }
++                      if (!snap.hasData) {
++                        return const Center(child: CircularProgressIndicator());
++                      }
++                      return GestureDetector(
++                        onTap: () => _openZoom(
++                          snap.data!,
++                          total > 1 ? "Final ${i + 1}/$total ┬╖ asset $assetId" : "Final ┬╖ asset $assetId",
++                        ),
++                        child: InteractiveViewer(
++                          minScale: 1,
++                          maxScale: 4,
++                          child: Image.memory(
++                            snap.data!,
++                            fit: BoxFit.contain,
++                            width: double.infinity,
++                            height: double.infinity,
++                            gaplessPlayback: true,
++                          ),
++                        ),
++                      );
++                    },
++                  );
++                },
++              ),
++            ),
++          ),
++        ),
++        const SizedBox(height: 8),
++        Row(
++          children: [
++            Text(
++              total > 1 ? "${_pageIndex + 1} / $total" : "1 / 1",
++              style: const TextStyle(fontWeight: FontWeight.w700),
++            ),
++            const SizedBox(width: 12),
++            if (job.brandedDims.isNotEmpty)
++              Text("Feed ${job.brandedDims}", style: const TextStyle(color: HomesteadColors.mist, fontSize: 13)),
++            const Spacer(),
++            Text(
++              "asset ${ids[_pageIndex.clamp(0, ids.length - 1)]}",
++              style: const TextStyle(color: HomesteadColors.mist, fontSize: 12),
++            ),
++          ],
++        ),
++      ],
++    );
++  }
++
++  Widget _compareOriginal(ContentJobCard job) {
++    final api = context.read<SessionController>().api;
++    final originalId = job.originalAssetId;
++    final brandedId = job.previewAssetId ?? job.brandedAssetId;
++    if (originalId == null || brandedId == null || originalId == brandedId) {
++      return const SizedBox.shrink();
++    }
++    return ExpansionTile(
++      tilePadding: EdgeInsets.zero,
++      title: const Text("Comparar con original"),
++      subtitle: Text(
++        "Original #$originalId ┬╖ Final #$brandedId (archivos distintos)",
++        style: const TextStyle(fontSize: 12, color: HomesteadColors.mist),
++      ),
++      children: [
++        Row(
++          crossAxisAlignment: CrossAxisAlignment.start,
++          children: [
++            Expanded(
++              child: Column(
++                children: [
++                  const Text("Original", style: TextStyle(fontWeight: FontWeight.w600)),
++                  const SizedBox(height: 6),
++                  AspectRatio(
++                    aspectRatio: 3 / 4,
++                    child: FutureBuilder<Uint8List>(
++                      key: ValueKey("orig-$_mediaEpoch-$originalId"),
++                      future: api.mediaBytes(originalId),
++                      builder: (context, snap) {
++                        if (!snap.hasData) {
++                          return const Center(child: CircularProgressIndicator());
++                        }
++                        return GestureDetector(
++                          onTap: () => _openZoom(snap.data!, "Original ┬╖ asset $originalId"),
++                          child: Image.memory(snap.data!, fit: BoxFit.contain),
++                        );
++                      },
++                    ),
++                  ),
++                ],
++              ),
++            ),
++            const SizedBox(width: 8),
++            Expanded(
++              child: Column(
++                children: [
++                  const Text("Final + marca", style: TextStyle(fontWeight: FontWeight.w600)),
++                  const SizedBox(height: 6),
++                  AspectRatio(
++                    aspectRatio: 3 / 4,
++                    child: FutureBuilder<Uint8List>(
++                      key: ValueKey("brand-$_mediaEpoch-$brandedId"),
++                      future: api.mediaBytes(brandedId),
++                      builder: (context, snap) {
++                        if (!snap.hasData) {
++                          return const Center(child: CircularProgressIndicator());
++                        }
++                        return GestureDetector(
++                          onTap: () => _openZoom(snap.data!, "Final ┬╖ asset $brandedId"),
++                          child: Image.memory(snap.data!, fit: BoxFit.contain),
++                        );
++                      },
++                    ),
++                  ),
++                ],
++              ),
++            ),
++          ],
++        ),
++        const SizedBox(height: 8),
++      ],
++    );
++  }
++
+   @override
+   Widget build(BuildContext context) {
+     final job = _job;
+-    final api = context.read<SessionController>().api;
++    final online = context.watch<SessionController>().online;
+     return Scaffold(
+-      appBar: AppBar(title: Text(widget.publicId)),
++      appBar: AppBar(
++        title: Text(widget.publicId),
++        actions: [
++          IconButton(
++            onPressed: _loading || _busy ? null : _load,
++            icon: const Icon(Icons.refresh),
++            tooltip: "Actualizar",
++          ),
++        ],
++      ),
+       body: _loading
+           ? const Center(child: CircularProgressIndicator())
+           : _error != null
+-              ? Center(child: Text(_error!, style: const TextStyle(color: HomesteadColors.danger)))
++              ? Center(
++                  child: Padding(
++                    padding: const EdgeInsets.all(24),
++                    child: Column(
++                      mainAxisSize: MainAxisSize.min,
++                      children: [
++                        Text(_error!, style: const TextStyle(color: HomesteadColors.danger), textAlign: TextAlign.center),
++                        const SizedBox(height: 12),
++                        OutlinedButton(onPressed: _load, child: const Text("Reintentar")),
++                      ],
++                    ),
++                  ),
++                )
+               : job == null
+                   ? const Center(child: Text("No encontrada"))
+                   : ListView(
+                       padding: const EdgeInsets.all(16),
+                       children: [
+-                        if (job.previewAssetId != null)
+-                          FutureBuilder(
+-                            future: api.mediaBytes(job.previewAssetId!),
+-                            builder: (context, snap) {
+-                              if (!snap.hasData) {
+-                                return const SizedBox(height: 220, child: Center(child: CircularProgressIndicator()));
+-                              }
+-                              return ClipRRect(
+-                                borderRadius: BorderRadius.circular(16),
+-                                child: Image.memory(snap.data!, fit: BoxFit.cover, height: 240, width: double.infinity),
+-                              );
+-                            },
++                        if (!online)
++                          Container(
++                            margin: const EdgeInsets.only(bottom: 12),
++                            padding: const EdgeInsets.all(12),
++                            decoration: BoxDecoration(
++                              color: HomesteadColors.danger.withValues(alpha: 0.1),
++                              borderRadius: BorderRadius.circular(12),
++                            ),
++                            child: const Text(
++                              "Sin conexi├│n. Las acciones necesitan internet.",
++                              style: TextStyle(color: HomesteadColors.danger),
++                            ),
+                           ),
++                        _finalPreview(job),
+                         const SizedBox(height: 12),
+-                        Text(job.displayLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
++                        _compareOriginal(job),
++                        const SizedBox(height: 12),
++                        Text(job.processingPhaseLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
+                         Text("Versi├│n ${job.version} ┬╖ ${job.status}"),
++                        if (!job.publishImageReady) ...[
++                          const SizedBox(height: 8),
++                          Container(
++                            width: double.infinity,
++                            padding: const EdgeInsets.all(12),
++                            decoration: BoxDecoration(
++                              color: HomesteadColors.danger.withValues(alpha: 0.1),
++                              borderRadius: BorderRadius.circular(12),
++                            ),
++                            child: Text(
++                              job.publishImageIssueLabel.isEmpty
++                                  ? "La imagen final no est├í lista. No se puede aprobar ni publicar."
++                                  : job.publishImageIssueLabel,
++                              style: const TextStyle(color: HomesteadColors.danger),
++                            ),
++                          ),
++                        ],
++                        if (job.lastErrorLabel.isNotEmpty) ...[
++                          const SizedBox(height: 8),
++                          Text(
++                            "Detalle: ${job.lastErrorLabel}",
++                            style: const TextStyle(color: HomesteadColors.danger),
++                          ),
++                        ],
+                         const SizedBox(height: 8),
+-                        Text(job.copy.isEmpty ? "(Sin texto)" : job.copy),
++                        Text(
++                          "Modalidad: ${job.modalityLabel}",
++                          style: const TextStyle(fontWeight: FontWeight.w600),
++                        ),
++                        if (job.format.isNotEmpty)
++                          Text("Formato: ${job.format}", style: const TextStyle(color: HomesteadColors.mist)),
++                        if (job.laterNote.isNotEmpty) ...[
++                          const SizedBox(height: 4),
++                          Text(job.laterNote, style: const TextStyle(color: HomesteadColors.mist, fontSize: 13)),
++                        ],
++                        const SizedBox(height: 16),
++                        const Text("Contexto para la IA", style: TextStyle(fontWeight: FontWeight.w700)),
++                        const SizedBox(height: 4),
++                        const Text(
++                          "Describe qu├⌐ muestran las fotos y qu├⌐ quieres destacar. "
++                          "Esta nota orienta el texto y no se publica autom├íticamente. "
++                          "El servidor no analiza visualmente las fotos: solo usa este contexto y metadatos.",
++                          style: TextStyle(color: HomesteadColors.mist, fontSize: 13),
++                        ),
+                         const SizedBox(height: 8),
++                        TextField(
++                          controller: _contextCtrl,
++                          maxLines: 4,
++                          onChanged: (_) => setState(() => _contextDirty = true),
++                          decoration: const InputDecoration(
++                            hintText:
++                                "Ej.: Instalamos esta cerradura digital en un apartamento. Destaca la comodidad y el acceso sin llaves",
++                          ),
++                        ),
++                        const SizedBox(height: 8),
++                        Wrap(
++                          spacing: 8,
++                          runSpacing: 8,
++                          children: [
++                            if (job.actionEnabled("regenerateCopy") || job.actionEnabled("updateAiContext"))
++                              FilledButton.tonal(
++                                onPressed: _busy || !online ? null : _offerRegenerateAfterContextChange,
++                                child: Text(_contextDirty ? "Aplicar contexto / regenerar" : "Regenerar texto"),
++                              ),
++                          ],
++                        ),
++                        const SizedBox(height: 16),
++                        const Text("Texto de publicaci├│n", style: TextStyle(fontWeight: FontWeight.w700)),
++                        const SizedBox(height: 4),
+                         const Text(
+-                          "Video, Reels y carrusel no est├ín soportados en esta entrega.",
++                          "Puedes editar antes de aprobar. Guardar o regenerar invalida la aprobaci├│n.",
++                          style: TextStyle(color: HomesteadColors.mist, fontSize: 13),
++                        ),
++                        const SizedBox(height: 8),
++                        TextField(
++                          controller: _copyCtrl,
++                          maxLines: 6,
++                          onChanged: (_) => setState(() => _copyDirty = true),
++                          decoration: const InputDecoration(hintText: "Texto generadoΓÇª"),
++                        ),
++                        const SizedBox(height: 8),
++                        if (job.actionEnabled("saveCopy"))
++                          OutlinedButton(
++                            onPressed: _busy || !online || !_copyDirty ? null : _saveCopy,
++                            child: const Text("Guardar texto editado"),
++                          ),
++                        const SizedBox(height: 8),
++                        const Text(
++                          "El video no est├í soportado en esta entrega.",
+                           style: TextStyle(color: HomesteadColors.mist),
+                         ),
++                        if (job.mediaItems.length > 1) ...[
++                          const SizedBox(height: 16),
++                          const Text("Fotos (orden de publicaci├│n)", style: TextStyle(fontWeight: FontWeight.w700)),
++                          const SizedBox(height: 4),
++                          const Text(
++                            "Reordenar o quitar invalida la aprobaci├│n.",
++                            style: TextStyle(color: HomesteadColors.mist, fontSize: 13),
++                          ),
++                          const SizedBox(height: 8),
++                          ...List.generate(job.mediaItems.length, (i) {
++                            final item = job.mediaItems[i];
++                            final dims = [
++                              if (item.width != null) "${item.width}",
++                              if (item.height != null) "${item.height}",
++                            ].join("├ù");
++                            final api = context.read<SessionController>().api;
++                            return Card(
++                              margin: const EdgeInsets.only(bottom: 8),
++                              child: Padding(
++                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
++                                child: Row(
++                                  children: [
++                                    SizedBox(
++                                      width: 64,
++                                      height: 64,
++                                      child: item.assetId > 0
++                                          ? FutureBuilder<Uint8List>(
++                                              key: ValueKey("thumb-$_mediaEpoch-${item.assetId}"),
++                                              future: api.mediaBytes(item.assetId),
++                                              builder: (context, snap) {
++                                                if (!snap.hasData) {
++                                                  return const Center(
++                                                    child: SizedBox(
++                                                      width: 20,
++                                                      height: 20,
++                                                      child: CircularProgressIndicator(strokeWidth: 2),
++                                                    ),
++                                                  );
++                                                }
++                                                return ClipRRect(
++                                                  borderRadius: BorderRadius.circular(8),
++                                                  child: Image.memory(snap.data!, fit: BoxFit.contain),
++                                                );
++                                              },
++                                            )
++                                          : const ColoredBox(color: Color(0x220B1F33)),
++                                    ),
++                                    const SizedBox(width: 12),
++                                    Expanded(
++                                      child: Text(
++                                        "#${i + 1}${dims.isEmpty ? "" : " ┬╖ $dims"} ┬╖ #${item.assetId}",
++                                        style: const TextStyle(fontWeight: FontWeight.w600),
++                                      ),
++                                    ),
++                                    IconButton(
++                                      tooltip: "Subir",
++                                      onPressed: _busy || i == 0 ? null : () => _reorderMedia(i, i - 1),
++                                      icon: const Icon(Icons.arrow_upward),
++                                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
++                                    ),
++                                    IconButton(
++                                      tooltip: "Bajar",
++                                      onPressed: _busy || i >= job.mediaItems.length - 1
++                                          ? null
++                                          : () => _reorderMedia(i, i + 1),
++                                      icon: const Icon(Icons.arrow_downward),
++                                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
++                                    ),
++                                    IconButton(
++                                      tooltip: "Quitar",
++                                      onPressed: _busy || item.assetId <= 0
++                                          ? null
++                                          : () => _removeMedia(item.assetId),
++                                      icon: const Icon(Icons.delete_outline, color: HomesteadColors.danger),
++                                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
++                                    ),
++                                  ],
++                                ),
++                              ),
++                            );
++                          }),
++                        ],
+                         const SizedBox(height: 16),
++                        const Text("Resultado por red", style: TextStyle(fontWeight: FontWeight.w700)),
++                        const SizedBox(height: 8),
++                        if (job.publications.isEmpty)
++                          const Text("Sin publicaciones registradas a├║n.", style: TextStyle(color: HomesteadColors.mist)),
+                         ...job.publications.map((p) {
+                           return Card(
++                            margin: const EdgeInsets.only(bottom: 8),
+                             child: ListTile(
+-                              title: Text(p.platform.toUpperCase()),
++                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
++                              title: Text(_platformLabel(p.platform), style: const TextStyle(fontWeight: FontWeight.w700)),
+                               subtitle: Text(
+                                 [
+-                                  p.status,
+-                                  if (p.errorLabel.isNotEmpty) p.errorLabel,
++                                  "Estado: ${p.status.isEmpty ? "ΓÇö" : p.status}",
++                                  if (p.errorLabel.isNotEmpty) "Error: ${p.errorLabel}",
+                                   if (p.dryRun) "dry-run",
+-                                ].join(" ┬╖ "),
++                                ].join("\n"),
+                               ),
++                              isThreeLine: p.errorLabel.isNotEmpty || p.dryRun,
+                               trailing: p.permalink.isNotEmpty
+                                   ? IconButton(
+                                       icon: const Icon(Icons.open_in_new),
+-                                      onPressed: () => launchUrl(Uri.parse(p.permalink), mode: LaunchMode.externalApplication),
++                                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
++                                      onPressed: () =>
++                                          launchUrl(Uri.parse(p.permalink), mode: LaunchMode.externalApplication),
+                                     )
+                                   : null,
+                             ),
+@@ -182,17 +761,43 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
+                           runSpacing: 8,
+                           children: [
+                             if (job.actionEnabled("approve"))
+-                              OutlinedButton(onPressed: _busy ? null : () => _runAction("approve"), child: const Text("Aprobar")),
++                              OutlinedButton(
++                                onPressed: _busy || !online ? null : () => _runAction("approve"),
++                                child: const Text("Aprobar"),
++                              ),
+                             if (job.actionEnabled("approveAndSchedule"))
+-                              FilledButton(onPressed: _busy ? null : () => _runAction("approve_and_schedule"), child: const Text("Aprobar y programar")),
++                              FilledButton(
++                                onPressed: _busy || !online ? null : () => _runAction("approve_and_schedule"),
++                                child: const Text("Aprobar y programar"),
++                              ),
+                             if (job.actionEnabled("reschedule"))
+-                              OutlinedButton(onPressed: _busy ? null : () => _runAction("reschedule"), child: const Text("Reprogramar")),
++                              OutlinedButton(
++                                onPressed: _busy || !online ? null : () => _runAction("reschedule"),
++                                child: const Text("Reprogramar"),
++                              ),
+                             if (job.actionEnabled("reject"))
+-                              OutlinedButton(onPressed: _busy ? null : () => _runAction("reject"), child: const Text("Rechazar")),
++                              OutlinedButton(
++                                onPressed: _busy || !online ? null : () => _runAction("reject"),
++                                child: const Text("Rechazar"),
++                              ),
+                             if (job.actionEnabled("publishNow"))
+-                              FilledButton(onPressed: _busy ? null : () => _runAction("publish_now", needsConfirm: true), child: const Text("Publicar ahora")),
+-                            if (job.actionEnabled("retryPlatform"))
+-                              OutlinedButton(onPressed: _busy ? null : () => _runAction("retry_platform", needsConfirm: true), child: const Text("Reintentar red fallida")),
++                              FilledButton(
++                                onPressed: _busy || !online ? null : () => _runAction("publish_now", needsConfirm: true),
++                                child: const Text("Publicar ahora"),
++                              ),
++                            if (job.actionEnabled("reprocessMedia"))
++                              FilledButton.tonal(
++                                onPressed: _busy || !online ? null : () => _runAction("reprocess_media"),
++                                child: const Text("Reprocesar imagen"),
++                              ),
++                            if (job.actionEnabled("blockedByIncompleteImage") == true)
++                              const Padding(
++                                padding: EdgeInsets.only(top: 8),
++                                child: Text(
++                                  "Aprobaci├│n y publicaci├│n bloqueadas hasta tener imagen feed v├ílida.",
++                                  style: TextStyle(color: HomesteadColors.danger, fontSize: 13),
++                                ),
++                              ),
+                           ],
+                         ),
+                         if (_busy) const Padding(padding: EdgeInsets.only(top: 16), child: LinearProgressIndicator()),
+@@ -201,3 +806,28 @@ class _ContentDetailScreenState extends State<ContentDetailScreen> {
+     );
+   }
+ }
++
++class _ZoomImageScreen extends StatelessWidget {
++  const _ZoomImageScreen({required this.bytes, required this.title});
++  final Uint8List bytes;
++  final String title;
++
++  @override
++  Widget build(BuildContext context) {
++    return Scaffold(
++      backgroundColor: Colors.black,
++      appBar: AppBar(
++        backgroundColor: Colors.black,
++        foregroundColor: Colors.white,
++        title: Text(title, style: const TextStyle(fontSize: 14)),
++      ),
++      body: Center(
++        child: InteractiveViewer(
++          minScale: 0.5,
++          maxScale: 6,
++          child: Image.memory(bytes, fit: BoxFit.contain),
++        ),
++      ),
++    );
++  }
++}
+diff --git a/apps/homestead_control_mobile/lib/screens/shell_screen.dart b/apps/homestead_control_mobile/lib/screens/shell_screen.dart
+index b42bac4..ec523eb 100644
+--- a/apps/homestead_control_mobile/lib/screens/shell_screen.dart
++++ b/apps/homestead_control_mobile/lib/screens/shell_screen.dart
+@@ -3,6 +3,7 @@ import "package:flutter/material.dart";
+ import "package:provider/provider.dart";
+ 
+ import "../state/session_controller.dart";
++import "../config.dart";
+ import "appointments_screen.dart";
+ import "content_queue_screen.dart";
+ import "home_screen.dart";
+@@ -16,18 +17,32 @@ class ShellScreen extends StatefulWidget {
+   State<ShellScreen> createState() => _ShellScreenState();
+ }
+ 
+-class _ShellScreenState extends State<ShellScreen> {
++class _ShellScreenState extends State<ShellScreen> with WidgetsBindingObserver {
+   int _index = 0;
+   late final Stream<List<ConnectivityResult>> _connectivity;
+ 
+   @override
+   void initState() {
+     super.initState();
++    WidgetsBinding.instance.addObserver(this);
+     _connectivity = Connectivity().onConnectivityChanged;
+     Connectivity().checkConnectivity().then(_applyConnectivity);
+     _connectivity.listen(_applyConnectivity);
+   }
+ 
++  @override
++  void dispose() {
++    WidgetsBinding.instance.removeObserver(this);
++    super.dispose();
++  }
++
++  @override
++  void didChangeAppLifecycleState(AppLifecycleState state) {
++    if (state == AppLifecycleState.resumed && mounted) {
++      context.read<SessionController>().resumeFromBackground();
++    }
++  }
++
+   void _applyConnectivity(List<ConnectivityResult> results) {
+     final online = results.any((r) => r != ConnectivityResult.none);
+     if (!mounted) return;
+@@ -47,6 +62,20 @@ class _ShellScreenState extends State<ShellScreen> {
+     return Scaffold(
+       body: Column(
+         children: [
++          if (kApiEnvironmentLabel.isNotEmpty)
++            Material(
++              color: const Color(0xFF7A2E0B),
++              child: SafeArea(
++                bottom: false,
++                child: Padding(
++                  padding: const EdgeInsets.all(10),
++                  child: Text(
++                    kApiEnvironmentLabel,
++                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white),
++                  ),
++                ),
++              ),
++            ),
+           if (!online)
+             Material(
+               color: const Color(0xFF9B1C1C),
+diff --git a/apps/homestead_control_mobile/lib/state/session_controller.dart b/apps/homestead_control_mobile/lib/state/session_controller.dart
+index 712fea4..7f9845d 100644
+--- a/apps/homestead_control_mobile/lib/state/session_controller.dart
++++ b/apps/homestead_control_mobile/lib/state/session_controller.dart
+@@ -1,3 +1,4 @@
++import "package:connectivity_plus/connectivity_plus.dart";
+ import "package:flutter/foundation.dart";
+ import "package:flutter_secure_storage/flutter_secure_storage.dart";
+ 
+@@ -102,4 +103,31 @@ class SessionController extends ChangeNotifier {
+     online = value;
+     notifyListeners();
+   }
++
++  /// Re-check connectivity and session after returning from background.
++  Future<void> resumeFromBackground() async {
++    try {
++      final results = await Connectivity().checkConnectivity();
++      setOnline(results.any((r) => r != ConnectivityResult.none));
++    } catch (_) {}
++    if (!isAuthenticated || !online) return;
++    try {
++      final probe = await _api.sessionProbe();
++      if (probe["csrf"] is String && (probe["csrf"] as String).isNotEmpty) {
++        csrf = probe["csrf"] as String;
++        await _storage.write(key: _kCsrf, value: csrf);
++      }
++      lastError = null;
++      notifyListeners();
++    } on ApiException catch (e) {
++      if (e.isUnauthorized) {
++        await clearLocal();
++      } else if (e.isOffline) {
++        setOnline(false);
++      } else {
++        lastError = e.message;
++        notifyListeners();
++      }
++    }
++  }
+ }
+diff --git a/apps/homestead_control_mobile/pubspec.yaml b/apps/homestead_control_mobile/pubspec.yaml
+index 77c215f..a8262ea 100644
+--- a/apps/homestead_control_mobile/pubspec.yaml
++++ b/apps/homestead_control_mobile/pubspec.yaml
+@@ -1,7 +1,7 @@
+ name: homestead_control_mobile
+ description: Homestead Control ΓÇö interfaz Flutter Android para el admin de homestead.lat
+ publish_to: "none"
+-version: 1.0.0+1
++version: 1.1.4+6
+ 
+ environment:
+   sdk: ^3.9.2
+@@ -28,3 +28,6 @@ dev_dependencies:
+ 
+ flutter:
+   uses-material-design: true
++  assets:
++    - assets/branding/homestead-logo-full.png
++    - assets/branding/homestead-mark.png
+diff --git a/src/app/api/admin/content/intake/route.ts b/src/app/api/admin/content/intake/route.ts
+index d51f190..3691fb8 100644
+--- a/src/app/api/admin/content/intake/route.ts
++++ b/src/app/api/admin/content/intake/route.ts
+@@ -12,6 +12,8 @@ export async function POST(request: Request) {
+   }
+   const form = await request.formData();
+   const note = String(form.get("note") || "");
++  const publishModeRaw = String(form.get("publishMode") || form.get("publish_mode") || "separate").toLowerCase();
++  const publishMode = publishModeRaw === "album" ? "album" : "separate";
+   const files = form.getAll("files").filter((item) => item instanceof File);
+   if (!files.length) {
+     return NextResponse.json({ ok: false, error: "no_files" }, { status: 400 });
+@@ -30,6 +32,7 @@ export async function POST(request: Request) {
+     files: buffers,
+     note,
+     actor: controlActor(request),
++    publishMode,
+   });
+   return NextResponse.json(result, { status: result.ok ? 202 : 400 });
+ }
+diff --git a/src/app/api/admin/content/jobs/[publicId]/action/route.ts b/src/app/api/admin/content/jobs/[publicId]/action/route.ts
+index 112c302..a3a4e00 100644
+--- a/src/app/api/admin/content/jobs/[publicId]/action/route.ts
++++ b/src/app/api/admin/content/jobs/[publicId]/action/route.ts
+@@ -13,6 +13,9 @@ const ACTIONS = new Set<ControlJobAction>([
+   "publish_now",
+   "retry_platform",
+   "reprocess_media",
++  "regenerate_copy",
++  "save_copy",
++  "update_ai_context",
+ ]);
+ 
+ export async function POST(
+@@ -29,6 +32,8 @@ export async function POST(
+     version?: number;
+     confirm?: boolean;
+     idempotencyKey?: string;
++    copy?: string;
++    note?: string;
+   } | null;
+   const action = body?.action as ControlJobAction;
+   if (!ACTIONS.has(action)) {
+@@ -41,6 +46,8 @@ export async function POST(
+     actor: controlActor(request),
+     confirm: Boolean(body?.confirm),
+     idempotencyKey: String(body?.idempotencyKey || request.headers.get("idempotency-key") || ""),
++    copy: body?.copy,
++    note: body?.note,
+   });
+   logInfo("ControlJobAction", {
+     contentJobId: publicId,
+diff --git a/src/app/api/admin/content/media/route.ts b/src/app/api/admin/content/media/route.ts
+index b581504..6a7ab6d 100644
+--- a/src/app/api/admin/content/media/route.ts
++++ b/src/app/api/admin/content/media/route.ts
+@@ -18,8 +18,10 @@ export async function GET(request: Request) {
+     status: 200,
+     headers: {
+       "Content-Type": asset.mimeType || "image/jpeg",
+-      "Cache-Control": "private, max-age=120",
++      // BRANDED can be overwritten in place (same asset id) after reprocess ΓÇö do not cache.
++      "Cache-Control": "private, no-store",
+       "X-Content-Type-Options": "nosniff",
++      ETag: `"${asset.id}-${asset.size}-${asset.width || 0}x${asset.height || 0}"`,
+     },
+   });
+ }
+diff --git a/src/lib/content-images.ts b/src/lib/content-images.ts
+index 78f836a..aec7059 100644
+--- a/src/lib/content-images.ts
++++ b/src/lib/content-images.ts
+@@ -33,7 +33,7 @@ export async function enhanceDeterministic(bytes: Buffer) {
+ async function coverCrop(bytes: Buffer, width: number, height: number) {
+   return sharp(bytes)
+     .rotate()
+-    .resize(width, height, { fit: "cover", position: "attention" })
++    .resize(width, height, { fit: "cover", position: "centre" })
+     .jpeg({ quality: 90, mozjpeg: true })
+     .toBuffer();
+ }
+@@ -42,7 +42,13 @@ export async function applyHomesteadWatermark(bytes: Buffer) {
+   const meta = await sharp(bytes).rotate().metadata();
+   const width = meta.width || 1080;
+   const logoWidth = Math.max(96, Math.round(width * 0.16));
+-  const logo = await sharp(readFileSync(logoPath())).resize({ width: logoWidth }).png().toBuffer();
++  // Force sRGB/alpha so libvips never hits invalid Interpretation "space=32" on logo PNG.
++  const logo = await sharp(readFileSync(logoPath()))
++    .ensureAlpha()
++    .toColorspace("srgb")
++    .resize({ width: logoWidth })
++    .png()
++    .toBuffer();
+   const logoMeta = await sharp(logo).metadata();
+   const overlay = await sharp({
+     create: {
+@@ -58,6 +64,7 @@ export async function applyHomesteadWatermark(bytes: Buffer) {
+ 
+   const output = await sharp(bytes)
+     .rotate()
++    .toColorspace("srgb")
+     .composite([{ input: overlay, gravity: "southeast" }])
+     .jpeg({ quality: 90, mozjpeg: true })
+     .toBuffer({ resolveWithObject: true });
+diff --git a/src/lib/content-photo-batch.ts b/src/lib/content-photo-batch.ts
+index 80b99eb..6dfe53d 100644
+--- a/src/lib/content-photo-batch.ts
++++ b/src/lib/content-photo-batch.ts
+@@ -24,7 +24,7 @@ import { logInfo } from "@/lib/log";
+ 
+ export const ALBUM_WAIT_MS = 1800;
+ export const CAROUSEL_UNSUPPORTED =
+-  "El publicador actual no publica carruseles en Facebook ni Instagram. Cada pieza sale como 1 imagen. No cambio tu elecci├│n: quedan propuestas independientes.";
++  "Desde Telegram cada foto sigue siendo 1 propuesta independiente. El carrusel/multi-foto se publica desde Homestead Control (modo ├ílbum): Instagram usa carrusel oficial y Facebook multi-foto org├ínica.";
+ 
+ const albumTimers = new Map<string, ReturnType<typeof setTimeout>>();
+ 
+diff --git a/src/lib/content-publish.ts b/src/lib/content-publish.ts
+index 6964bf7..2ccdef6 100644
+--- a/src/lib/content-publish.ts
++++ b/src/lib/content-publish.ts
+@@ -37,10 +37,16 @@ import {
+   jobUsesLiveOverride,
+   shouldConsumeLiveOnce,
+ } from "@/lib/content-publish-policy";
++import {
++  listOrderedBrandedFeeds,
++  validateCarouselAssets,
++  validateLivePublishImages,
++} from "@/lib/content-multi-photo";
+ import { logError, logInfo } from "@/lib/log";
+ import { sendTelegramMessage } from "@/lib/content-telegram";
+ import { campaignJobPaused } from "@/lib/campaign-store";
+ import { scanCommercialClaims } from "@/lib/campaign-claims";
++import { isControlIsolated } from "@/lib/control-isolation";
+ import { site } from "@/lib/site";
+ import type { ContentAsset, ContentJob } from "@/lib/content-types";
+ 
+@@ -78,9 +84,9 @@ function humanCause(cause: string) {
+     meta_token_unconfigured:
+       { text: "No hay token de P├ígina de Meta.", action: "Pega META_PAGE_ACCESS_TOKEN en el .env del VPS (no en el chat)." },
+     image_missing: { text: "No encontr├⌐ la imagen aprobada.", action: "Vuelve a generar la pieza y aprueba la versi├│n nueva." },
+-    carousel_unsupported: {
+-      text: "Esta pieza est├í marcada como carrusel. El publicador solo env├¡a 1 imagen por publicaci├│n.",
+-      action: "Deja las propuestas independientes (una foto = una pieza) o publica UNA con PUBLICAR AHORA.",
++    carousel_invalid: {
++      text: "El carrusel no cumple l├¡mites o validaci├│n de im├ígenes (2ΓÇô10 fotos JPEG v├ílidas).",
++      action: "Reordena o cambia las fotos y vuelve a aprobar la versi├│n.",
+     },
+     image_url_unconfigured: { text: "No pude firmar la URL de la imagen.", action: "Configura CONTENT_MEDIA_SIGNING_SECRET o N8N_HOMESTEAD_WEBHOOK_SECRET." },
+     image_not_jpeg: { text: "La imagen no es JPEG v├ílido.", action: "Reprocesa la pieza." },
+@@ -128,7 +134,7 @@ async function waitInstagramContainer(containerId: string, transport: GraphTrans
+ 
+ async function publishInstagram(input: {
+   caption: string;
+-  imageUrl: string;
++  imageUrls: string[];
+   existing?: ContentPublicationRecord | null;
+   transport: GraphTransport;
+ }): Promise<{
+@@ -141,18 +147,59 @@ async function publishInstagram(input: {
+ }> {
+   const ig = instagramAccountId();
+   if (!ig) return { ok: false, status: "FAILED", cause: "instagram_unconfigured" };
++  const urls = input.imageUrls.filter(Boolean);
++  if (!urls.length) return { ok: false, status: "FAILED", cause: "image_missing" };
++
+   let containerId = input.existing?.containerId || "";
+   if (!containerId) {
+-    const created = await input.transport.request({
+-      method: "POST",
+-      path: `${ig}/media`,
+-      body: { image_url: input.imageUrl, caption: input.caption },
+-    });
+-    containerId = created.json.id || "";
+-    if (!containerId) {
+-      const cause = graphErrorMessage(created.json, "instagram_create_failed");
+-      const uncertain = created.status === 0 || /timeout|network/i.test(cause);
+-      return { ok: false, status: uncertain ? "UNCERTAIN" : "FAILED", cause };
++    if (urls.length === 1) {
++      const created = await input.transport.request({
++        method: "POST",
++        path: `${ig}/media`,
++        body: { image_url: urls[0], caption: input.caption },
++      });
++      containerId = created.json.id || "";
++      if (!containerId) {
++        const cause = graphErrorMessage(created.json, "instagram_create_failed");
++        const uncertain = created.status === 0 || /timeout|network/i.test(cause);
++        return { ok: false, status: uncertain ? "UNCERTAIN" : "FAILED", cause };
++      }
++    } else {
++      // Official IG carousel: children with is_carousel_item=true, then parent media_type=CAROUSEL.
++      const childIds: string[] = [];
++      for (const imageUrl of urls.slice(0, 10)) {
++        const child = await input.transport.request({
++          method: "POST",
++          path: `${ig}/media`,
++          body: { image_url: imageUrl, is_carousel_item: "true" },
++        });
++        const childId = child.json.id || "";
++        if (!childId) {
++          const cause = graphErrorMessage(child.json, "instagram_carousel_child_failed");
++          const uncertain = child.status === 0 || /timeout|network/i.test(cause);
++          return { ok: false, status: uncertain ? "UNCERTAIN" : "FAILED", cause, containerId: childIds[0] };
++        }
++        const readyChild = await waitInstagramContainer(childId, input.transport);
++        if (!readyChild.ok && readyChild.code !== "IN_PROGRESS") {
++          return { ok: false, status: "FAILED", cause: readyChild.cause, containerId: childId };
++        }
++        childIds.push(childId);
++      }
++      const carousel = await input.transport.request({
++        method: "POST",
++        path: `${ig}/media`,
++        body: {
++          media_type: "CAROUSEL",
++          children: childIds.join(","),
++          caption: input.caption,
++        },
++      });
++      containerId = carousel.json.id || "";
++      if (!containerId) {
++        const cause = graphErrorMessage(carousel.json, "instagram_carousel_create_failed");
++        const uncertain = carousel.status === 0 || /timeout|network/i.test(cause);
++        return { ok: false, status: uncertain ? "UNCERTAIN" : "FAILED", cause };
++      }
+     }
+   }
+   const ready = await waitInstagramContainer(containerId, input.transport);
+@@ -202,7 +249,7 @@ async function lookupFacebookPost(postId: string, transport: GraphTransport) {
+ 
+ async function publishFacebook(input: {
+   caption: string;
+-  imageUrl: string;
++  imageUrls: string[];
+   existing?: ContentPublicationRecord | null;
+   transport: GraphTransport;
+   source: "now" | "scheduler" | "live";
+@@ -216,6 +263,8 @@ async function publishFacebook(input: {
+ }> {
+   const page = resolveFacebookPageId();
+   if (!page.id) return { ok: false, status: "FAILED", cause: "facebook_unconfigured" };
++  const urls = input.imageUrls.filter(Boolean);
++  if (!urls.length) return { ok: false, status: "FAILED", cause: "image_missing" };
+   const decision = facebookReconcileDecision({
+     existingStatus: input.existing?.status,
+     existingPostId: input.existing?.externalPostId,
+@@ -233,32 +282,75 @@ async function publishFacebook(input: {
+   if (decision.action === "cannot_reconcile") {
+     return { ok: false, status: "UNCERTAIN", cause: "facebook_uncertain_unverified" };
+   }
++
++  // Single photo: Page Photos published=true. Multi-photo: unpublished photos + /feed attached_media.
++  if (urls.length === 1) {
++    const posted = await input.transport.request({
++      method: "POST",
++      path: `${page.id}/photos`,
++      body: { url: urls[0], caption: input.caption, published: "true" },
++    });
++    const postId = posted.json.post_id || posted.json.id || "";
++    if (!postId) {
++      const cause = graphErrorMessage(posted.json, "facebook_publish_failed");
++      const uncertain = posted.status === 0 || /timeout|network/i.test(cause);
++      if (uncertain && input.existing?.externalPostId) {
++        const found = await lookupFacebookPost(input.existing.externalPostId, input.transport);
++        if (found?.id) {
++          return { ok: true, status: "PUBLISHED", id: found.id, permalink: found.permalink };
++        }
++      }
++      return { ok: false, status: uncertain ? "UNCERTAIN" : "FAILED", cause };
++    }
++    const permalink =
++      (await getFacebookPermalink(postId, input.transport)) || `https://www.facebook.com/${postId}`;
++    return { ok: true, status: "PUBLISHED", id: postId, permalink };
++  }
++
++  const mediaFbids: string[] = [];
++  for (const url of urls.slice(0, 10)) {
++    const uploaded = await input.transport.request({
++      method: "POST",
++      path: `${page.id}/photos`,
++      body: { url, published: "false" },
++    });
++    const photoId = uploaded.json.id || "";
++    if (!photoId) {
++      const cause = graphErrorMessage(uploaded.json, "facebook_photo_upload_failed");
++      const uncertain = uploaded.status === 0 || /timeout|network/i.test(cause);
++      return { ok: false, status: uncertain ? "UNCERTAIN" : "FAILED", cause };
++    }
++    mediaFbids.push(photoId);
++  }
++  const body: Record<string, string> = {
++    message: input.caption,
++    published: "true",
++  };
++  mediaFbids.forEach((id, index) => {
++    body[`attached_media[${index}]`] = JSON.stringify({ media_fbid: id });
++  });
+   const posted = await input.transport.request({
+     method: "POST",
+-    path: `${page.id}/photos`,
+-    body: { url: input.imageUrl, caption: input.caption, published: "true" },
++    path: `${page.id}/feed`,
++    body,
+   });
+-  const postId = posted.json.post_id || posted.json.id || "";
++  const postId = posted.json.id || posted.json.post_id || "";
+   if (!postId) {
+-    const cause = graphErrorMessage(posted.json, "facebook_publish_failed");
++    const cause = graphErrorMessage(posted.json, "facebook_multiphotopost_failed");
+     const uncertain = posted.status === 0 || /timeout|network/i.test(cause);
+-    if (uncertain && input.existing?.externalPostId) {
+-      const found = await lookupFacebookPost(input.existing.externalPostId, input.transport);
+-      if (found?.id) {
+-        return { ok: true, status: "PUBLISHED", id: found.id, permalink: found.permalink };
+-      }
+-    }
+     return { ok: false, status: uncertain ? "UNCERTAIN" : "FAILED", cause };
+   }
+   const permalink =
+     (await getFacebookPermalink(postId, input.transport)) || `https://www.facebook.com/${postId}`;
+-  return { ok: true, status: "PUBLISHED", id: postId, permalink };
++  return { ok: true, status: "PUBLISHED", id: postId, permalink, containerId: mediaFbids.join(",") };
++}
++
++function brandedFeeds(publicId: string, version: number, mediaOrderJson?: string) {
++  return listOrderedBrandedFeeds(publicId, version, mediaOrderJson);
+ }
+ 
+ function brandedFeed(publicId: string, version: number) {
+-  const branded = listAssets(publicId, "BRANDED", version);
+-  const matches = branded.filter((asset) => isBrandedFeedFilename(asset.storedFilename));
+-  return (matches.at(-1) || branded.at(-1)) as ContentAsset | undefined;
++  return brandedFeeds(publicId, version)[0] as ContentAsset | undefined;
+ }
+ 
+ function formatTelegramResult(publicId: string, live: boolean, rows: PlatformPublishResult[]) {
+@@ -300,14 +392,7 @@ export async function publishJob(
+   if (campaignJobPaused(publicId)) {
+     return { ok: false as const, cause: "campaign_paused" };
+   }
+-  if ((job.format || "").toUpperCase() === "CAROUSEL") {
+-    clearPublishLock(publicId);
+-    await sendTelegramMessage({
+-      chatId: job.telegramChatId,
+-      text: `No publico ${publicId} como carrusel. El publicador actual solo env├¡a 1 imagen por pieza.`,
+-    });
+-    return { ok: false as const, cause: "carousel_unsupported" };
+-  }
++  const isCarousel = (job.format || "").toUpperCase() === "CAROUSEL" || job.publishMode === "album";
+   if (settings.mode === "MANUAL" && source === "scheduler") {
+     return { ok: false as const, cause: "manual_mode" };
+   }
+@@ -331,7 +416,7 @@ export async function publishJob(
+     return { ok: false as const, cause: "stale_version" };
+   }
+   const caption = withCanonicalCta(job.selectedCaption || version?.copy || "");
+-  if (live) {
++  if (live && !isControlIsolated()) {
+     const claims = scanCommercialClaims(caption);
+     if (!claims.ok) {
+       clearPublishLock(publicId);
+@@ -349,13 +434,76 @@ export async function publishJob(
+   try {
+     updateJob(publicId, { status: "PUBLISHING" });
+     recordContentEvent(publicId, "CONTENT_PUBLISHING", `${source}:${live ? "live" : "dry"}`);
+-    const feed = versionNumber ? brandedFeed(publicId, versionNumber) : undefined;
++    const feeds = versionNumber ? brandedFeeds(publicId, versionNumber, job.mediaOrderJson) : [];
++    const feed = feeds[0];
+     const bytes = feed ? readAssetBytes(feed) : null;
+     const results: PlatformPublishResult[] = [];
+ 
+-    let imageUrl = "";
++    let imageUrls: string[] = [];
+     if (live) {
+-      if (!feed || !bytes) {
++      if (!feeds.length) {
++        for (const platform of platforms) {
++          recordPublication({
++            publicId,
++            platform,
++            dryRun: false,
++            status: "FAILED",
++            caption,
++            error: "image_missing",
++            version: versionNumber,
++          });
++          results.push({ platform, outcome: "failed", cause: "image_missing" });
++        }
++      } else if (isCarousel) {
++        const structure = validateCarouselAssets(feeds);
++        const liveCheck = validateLivePublishImages(feeds);
++        if (!structure.ok || !liveCheck.ok) {
++          const cause = liveCheck.cause || structure.errors[0] || "carousel_invalid";
++          for (const platform of platforms) {
++            recordPublication({
++              publicId,
++              platform,
++              dryRun: false,
++              status: "FAILED",
++              caption,
++              error: cause,
++              version: versionNumber,
++            });
++            results.push({ platform, outcome: "failed", cause });
++          }
++        } else {
++          const urls: string[] = [];
++          let signFailed = "";
++          for (const asset of feeds) {
++            const signed = buildContentMediaUrl({
++              siteUrl: siteBase(),
++              publicId,
++              assetId: asset.id,
++            });
++            if (!signed.ok) {
++              signFailed = signed.cause;
++              break;
++            }
++            urls.push(signed.url);
++          }
++          if (signFailed) {
++            for (const platform of platforms) {
++              recordPublication({
++                publicId,
++                platform,
++                dryRun: false,
++                status: "FAILED",
++                caption,
++                error: signFailed,
++                version: versionNumber,
++              });
++              results.push({ platform, outcome: "failed", cause: signFailed });
++            }
++          } else {
++            imageUrls = urls;
++          }
++        }
++      } else if (!feed || !bytes) {
+         for (const platform of platforms) {
+           recordPublication({
+             publicId,
+@@ -408,7 +556,7 @@ export async function publishJob(
+               results.push({ platform, outcome: "failed", cause: signed.cause });
+             }
+           } else {
+-            imageUrl = signed.url;
++            imageUrls = [signed.url];
+           }
+         }
+       }
+@@ -457,7 +605,7 @@ export async function publishJob(
+         });
+         continue;
+       }
+-      if (!imageUrl) {
++      if (!imageUrls.length) {
+         results.push({ platform, outcome: "failed", cause: "image_missing" });
+         continue;
+       }
+@@ -474,13 +622,13 @@ export async function publishJob(
+         platform === "instagram"
+           ? await publishInstagram({
+               caption,
+-              imageUrl,
++              imageUrls,
+               existing,
+               transport,
+             })
+           : await publishFacebook({
+               caption,
+-              imageUrl,
++              imageUrls,
+               existing,
+               transport,
+               source,
+diff --git a/src/lib/content-types.ts b/src/lib/content-types.ts
+index 623b10d..d6fe17d 100644
+--- a/src/lib/content-types.ts
++++ b/src/lib/content-types.ts
+@@ -29,6 +29,9 @@ export const PHOTO_BATCH_ID_PATTERN = /^HB-\d{4}-\d{6}$/;
+ 
+ export const MAX_CONTENT_PHOTOS = 8;
+ export const MAX_CONTENT_PHOTO_BYTES = 8 * 1024 * 1024;
++/** Instagram carousel / Facebook multi-photo organic limits (official Graph docs). */
++export const MIN_MULTI_PHOTO_ITEMS = 2;
++export const MAX_MULTI_PHOTO_ITEMS = 10;
+ 
+ export type ContentAssetType = "ORIGINAL" | "ENHANCED" | "BRANDED" | "PUBLISHED";
+ export type ContentAssetRole =
+@@ -71,6 +74,10 @@ export type ContentJob = {
+   campaignPublicId: string;
+   mediaGroupId: string;
+   photoBatchId: string;
++  /** separate = one post per photo; album = multi-photo / carousel */
++  publishMode: "separate" | "album" | "";
++  /** Ordered content_assets.id for BRANDED (or ORIGINAL) slides */
++  mediaOrderJson: string;
+ };
+ 
+ export type ContentPublicationStatus =
+diff --git a/src/lib/control-intake.ts b/src/lib/control-intake.ts
+index 3de263d..7696f43 100644
+--- a/src/lib/control-intake.ts
++++ b/src/lib/control-intake.ts
+@@ -53,31 +53,66 @@ function writeStaged(batchKey: string, hash: string, ext: string, bytes: Buffer)
+   return relative.replaceAll("\\", "/");
+ }
+ 
+-function controlCopyFallback(publicId: string) {
+-  if (isControlIsolated()) return isolatedCopyFallback(publicId);
++function sanitizeAiContext(note: string) {
++  return note.replace(/\s+/g, " ").trim().slice(0, 800);
++}
++
++/**
++ * Text for Control pieces. Uses the operator note as orientation only ΓÇö
++ * does not invent work, locations, prices, or features beyond that note.
++ * Control intake does not run vision models on the photos.
++ */
++function controlCopyFromContext(publicId: string, note: string) {
++  const context = sanitizeAiContext(note);
++  const isolated = isControlIsolated();
++  if (!context) {
++    if (isolated) return isolatedCopyFallback(publicId);
++    return {
++      serviceGuess: "servicio del hogar",
++      ratings: [{ index: 1, label: "PRIMARY" as const, notes: "Imagen recibida." }],
++      privacy: { people: false, plates: false, documents: false, warning: "" },
++      copy: {
++        full: `Trabajo documentado por Homestead. Folio ${publicId}. Revisa la foto y el texto antes de publicar.`,
++        commercial: `Homestead Services. Folio ${publicId}. Confirma el texto antes de publicar.`,
++        warm: `As├¡ lleg├│ este trabajo a Homestead. Folio ${publicId}.`,
++        educational: `Mantenimiento y reparaciones en Panam├í. Folio ${publicId}.`,
++        cta: "Agenda en homestead.lat",
++        hashtags: ["#HomesteadServices", "#Panama"],
++      },
++    };
++  }
++  const body = context;
+   return {
+     serviceGuess: "servicio del hogar",
+-    ratings: [{ index: 1, label: "PRIMARY" as const, notes: "Imagen recibida." }],
++    ratings: [{ index: 1, label: "PRIMARY" as const, notes: "Texto orientado por contexto del operador (sin visi├│n de IA)." }],
+     privacy: { people: false, plates: false, documents: false, warning: "" },
+     copy: {
+-      full: `Trabajo documentado por Homestead. Folio ${publicId}. Revisa la foto y el texto antes de publicar.`,
+-      commercial: `Homestead Services. Folio ${publicId}. Confirma el texto antes de publicar.`,
+-      warm: `As├¡ lleg├│ este trabajo a Homestead. Folio ${publicId}.`,
+-      educational: `Mantenimiento y reparaciones en Panam├í. Folio ${publicId}.`,
++      full: `${body}\n\nFolio ${publicId}. Homestead Services ΓÇö agenda en homestead.lat`,
++      commercial: `${body}\n\nHomestead Services. Folio ${publicId}.`,
++      warm: `${body}\n\nFolio ${publicId}.`,
++      educational: `${body}\n\nMantenimiento y reparaciones en Panam├í. Folio ${publicId}.`,
+       cta: "Agenda en homestead.lat",
+       hashtags: ["#HomesteadServices", "#Panama"],
+     },
+   };
+ }
+ 
++function controlCopyFallback(publicId: string, note = "") {
++  return controlCopyFromContext(publicId, note);
++}
++
+ /**
+  * Brands a Control photo for Meta feed publish:
+  * cover-crop to 1080├ù1350 (4:5) + watermark. Plain enhance-only is not enough ΓÇö
+  * tall phone photos (e.g. 1200├ù1600 = 0.75) fail Meta aspect validation.
+  */
+-export async function brandControlJob(publicId: string, bytes: Buffer) {
++export async function brandControlJob(
++  publicId: string,
++  bytes: Buffer,
++  options?: { index?: number; skipCopy?: boolean; role?: "PRIMARY" | "SECONDARY"; note?: string },
++) {
+   const job = getJobByPublicId(publicId);
+-  if (!job) return { ok: false as const, error: "missing" as const, assetId: 0 };
++  if (!job) return { ok: false as const, error: "missing", assetId: 0 };
+   const jpeg = await toJpeg(bytes);
+   let branded: Buffer;
+   let width: number | null = null;
+@@ -87,8 +122,9 @@ export async function brandControlJob(publicId: string, bytes: Buffer) {
+     branded = set.feed.bytes;
+     width = set.feed.width;
+     height = set.feed.height;
+-  } catch {
+-    return { ok: false as const, error: "process_failed" as const, assetId: 0 };
++  } catch (err) {
++    const message = err instanceof Error ? err.message : "process_failed";
++    return { ok: false as const, error: message.slice(0, 120) || "process_failed", assetId: 0 };
+   }
+   const meta = width && height ? { width, height } : await metadataOf(branded);
+   const valid = validatePublishImage({
+@@ -101,42 +137,48 @@ export async function brandControlJob(publicId: string, bytes: Buffer) {
+     return { ok: false as const, error: valid.cause, assetId: 0 };
+   }
+   const version = latestVersion(publicId)?.version || 1;
++  const index = options?.index ?? 1;
++  const role = options?.role || (index === 1 ? "PRIMARY" : "SECONDARY");
+   storeDerivedAsset({
+     job,
+     version,
+     assetType: "BRANDED",
+-    role: "PRIMARY",
++    role,
+     bytes: branded,
+     mime: "image/jpeg",
+     ext: "jpg",
+     folder: "branded",
+-    filename: `branded-v${version}-001-feed.jpg`,
++    filename: `branded-v${version}-${String(index).padStart(3, "0")}-feed.jpg`,
+     width: meta.width,
+     height: meta.height,
+   });
+   const asset = listAssets(publicId, "BRANDED", version).find((a) =>
+-    a.storedFilename.includes("-001-feed"),
++    a.storedFilename.includes(`-${String(index).padStart(3, "0")}-feed`),
+   );
+-  const copy = controlCopyFallback(publicId);
+-  if (!latestVersion(publicId)) {
+-    saveVersion({
+-      job,
+-      version: 1,
+-      kind: "full",
+-      copy: copy.copy.full,
+-      cta: copy.copy.cta,
+-      hashtags: copy.copy.hashtags.join(" "),
+-      prompt: isControlIsolated() ? "control-isolated" : "control-local",
+-      privacyNote: copy.privacy.warning,
++  if (!options?.skipCopy) {
++    const note = options?.note || job.description || "";
++    const copy = controlCopyFallback(publicId, note);
++    if (!latestVersion(publicId)) {
++      saveVersion({
++        job,
++        version: 1,
++        kind: "full",
++        copy: copy.copy.full,
++        cta: copy.copy.cta,
++        hashtags: copy.copy.hashtags.join(" "),
++        prompt: isControlIsolated() ? "control-isolated" : "control-local",
++        privacyNote: copy.privacy.warning,
++      });
++    }
++    updateJob(publicId, {
++      status: "AWAITING_APPROVAL",
++      description: note.slice(0, 2000),
++      selectedCaption: copy.copy.full,
++      captionsJson: JSON.stringify(copy.copy),
++      lastError: null,
+     });
++    recordContentEvent(publicId, "CONTENT_READY", "control-intake");
+   }
+-  updateJob(publicId, {
+-    status: "AWAITING_APPROVAL",
+-    selectedCaption: copy.copy.full,
+-    captionsJson: JSON.stringify(copy.copy),
+-    lastError: null,
+-  });
+-  recordContentEvent(publicId, "CONTENT_READY", "control-intake");
+   return { ok: true as const, assetId: asset?.id || 0 };
+ }
+ 
+@@ -167,7 +209,7 @@ export async function reprocessControlBrand(publicId: string) {
+     if (existing) {
+       overwriteBrandedFeed(publicId, set.feed.bytes, set.feed.width, set.feed.height);
+     } else {
+-      const branded = await brandControlJob(publicId, bytes);
++      const branded = await brandControlJob(publicId, bytes, { skipCopy: true, index: 1 });
+       if (!branded.ok) {
+         updateJob(publicId, { status: "FAILED", lastError: branded.error });
+         return { ok: false as const, error: branded.error };
+@@ -191,6 +233,47 @@ export async function reprocessControlBrand(publicId: string) {
+   }
+ }
+ 
++/** Rebuild caption from stored AI context (job.description). Invalidates approval. */
++export function regenerateControlCopy(publicId: string, noteOverride?: string) {
++  const job = getJobByPublicId(publicId);
++  if (!job) return { ok: false as const, error: "missing" as const };
++  const note = (noteOverride ?? job.description ?? "").trim();
++  const copy = controlCopyFromContext(publicId, note);
++  const nextStatus =
++    job.status === "APPROVED" || job.status === "SCHEDULED" || job.status === "NEEDS_REVIEW"
++      ? ("AWAITING_APPROVAL" as const)
++      : job.status;
++  updateJob(publicId, {
++    description: note.slice(0, 2000),
++    selectedCaption: copy.copy.full,
++    captionsJson: JSON.stringify(copy.copy),
++    approvedVersion: null,
++    status: nextStatus,
++    lastError: null,
++  });
++  recordContentEvent(publicId, "CONTENT_READY", "regenerate-copy");
++  return { ok: true as const, copy: copy.copy.full, invalidatedApproval: true as const };
++}
++
++/** Persist operator-edited caption. Invalidates approval. */
++export function saveControlCopy(publicId: string, copyText: string) {
++  const job = getJobByPublicId(publicId);
++  if (!job) return { ok: false as const, error: "missing" as const };
++  const text = copyText.trim().slice(0, 2200);
++  if (!text) return { ok: false as const, error: "empty_copy" as const };
++  const nextStatus =
++    job.status === "APPROVED" || job.status === "SCHEDULED" || job.status === "NEEDS_REVIEW"
++      ? ("AWAITING_APPROVAL" as const)
++      : job.status;
++  updateJob(publicId, {
++    selectedCaption: text,
++    approvedVersion: null,
++    status: nextStatus,
++  });
++  recordContentEvent(publicId, "CONTENT_READY", "save-copy");
++  return { ok: true as const, copy: text, invalidatedApproval: true as const };
++}
++
+ function actorOwnsOriginal(publicId: string, actor: string) {
+   const job = getJobByPublicId(publicId);
+   if (!job) return false;
+@@ -333,7 +416,15 @@ async function processReceivedItem(row: {
+     return { filename: row.filename, ok: false, publicId: job.publicId, duplicate: false, error: "invalid_image", status: "failed" };
+   }
+   if (!listAssets(job.publicId, "ORIGINAL", 0).length) {
+-    const stored = storeOriginal({ job, bytes, mime: sniffed.mime, ext: sniffed.ext });
++    const originalMeta = await metadataOf(bytes).catch(() => ({ width: null, height: null }));
++    const stored = storeOriginal({
++      job,
++      bytes,
++      mime: sniffed.mime,
++      ext: sniffed.ext,
++      width: originalMeta.width,
++      height: originalMeta.height,
++    });
+     if (!stored.ok) {
+       updateJob(job.publicId, { status: "FAILED", lastError: stored.error });
+       upsertItem({
+@@ -349,15 +440,16 @@ async function processReceivedItem(row: {
+     }
+   }
+   updateJob(job.publicId, {
+-    status: "RECEIVING",
++    status: "PROCESSING",
+     description: note.slice(0, 2000),
+     format: "SINGLE_IMAGE",
+   });
+   try {
+-    const branded = await brandControlJob(job.publicId, bytes);
++    const branded = await brandControlJob(job.publicId, bytes, { note });
+     if (!branded.ok) throw new Error(branded.error);
+-  } catch {
+-    updateJob(job.publicId, { status: "FAILED", lastError: "process_failed" });
++  } catch (error) {
++    const cause = error instanceof Error && error.message ? error.message : "process_failed";
++    updateJob(job.publicId, { status: "FAILED", lastError: cause });
+     upsertItem({
+       batchKey: row.batch_key,
+       filename: row.filename,
+@@ -366,9 +458,9 @@ async function processReceivedItem(row: {
+       status: "failed",
+       publicId: job.publicId,
+       relativePath: row.relative_path,
+-      error: "process_failed",
++      error: cause,
+     });
+-    return { filename: row.filename, ok: false, publicId: job.publicId, duplicate: false, error: "process_failed", status: "failed" };
++    return { filename: row.filename, ok: false, publicId: job.publicId, duplicate: false, error: cause, status: "failed" };
+   }
+   upsertItem({
+     batchKey: row.batch_key,
+@@ -415,14 +507,24 @@ export async function ingestControlPhotos(input: {
+   note?: string;
+   actor: string;
+   batchKey?: string;
++  /** separate = one HC per photo (default); album = one CAROUSEL HC with ordered photos */
++  publishMode?: "separate" | "album";
+ }) {
+   if (input.files.length > MAX_CONTENT_PHOTOS) {
+-    return { ok: false as const, error: "too_many", items: [] as ControlIntakeItemResult[], batchId: "", batchKey: "" };
++    return { ok: false as const, error: "too_many", items: [] as ControlIntakeItemResult[], batchId: "", batchKey: "", publicId: "" };
++  }
++  const mode = input.publishMode === "album" ? "album" : "separate";
++  if (mode === "album" && input.files.length < 2) {
++    return { ok: false as const, error: "album_needs_two", items: [] as ControlIntakeItemResult[], batchId: "", batchKey: "", publicId: "" };
+   }
+   const batchKey = input.batchKey || `cu-${randomUUID()}`;
+   const note = input.note || "";
+   mkdirSync(intakeRoot(), { recursive: true });
+ 
++  if (mode === "album") {
++    return ingestControlAlbum({ files: input.files, note, actor: input.actor, batchKey });
++  }
++
+   for (const file of input.files) {
+     const sniffed = sniffImage(file.bytes, MAX_CONTENT_PHOTO_BYTES);
+     if (!sniffed) {
+@@ -453,10 +555,178 @@ export async function ingestControlPhotos(input: {
+     ok: processed.items.some((item) => item.ok),
+     batchId: processed.batchId,
+     batchKey,
++    publicId: "",
++    publishMode: "separate" as const,
+     items: processed.items,
+     later: {
+       video: "No hay almacenamiento ni publicador de video/reels.",
+-      carousel: "El publicador no env├¡a carruseles. Cada archivo es una pieza HC- independiente.",
++      carousel: "Modo separado: cada archivo es una pieza HC- independiente. Usa publishMode=album para una publicaci├│n con varias fotos.",
++    },
++  };
++}
++
++async function ingestControlAlbum(input: {
++  files: ControlIntakeFile[];
++  note: string;
++  actor: string;
++  batchKey: string;
++}) {
++  const job = createContentJob({ chatId: `control:${input.actor}`, userId: input.actor });
++  const items: ControlIntakeItemResult[] = [];
++  const brandedIds: number[] = [];
++  let index = 0;
++  for (const file of input.files) {
++    index += 1;
++    const sniffed = sniffImage(file.bytes, MAX_CONTENT_PHOTO_BYTES);
++    if (!sniffed) {
++      const err = file.bytes.length > MAX_CONTENT_PHOTO_BYTES ? "too_large" : "invalid_image";
++      upsertItem({
++        batchKey: input.batchKey,
++        filename: file.filename,
++        sha256: sha256Of(file.bytes),
++        actor: input.actor,
++        status: "failed",
++        publicId: job.publicId,
++        error: err,
++      });
++      items.push({ filename: file.filename, ok: false, publicId: job.publicId, duplicate: false, error: err, status: "failed" });
++      continue;
++    }
++    const hash = sha256Of(file.bytes);
++    const relativePath = writeStaged(input.batchKey, hash, sniffed.ext, file.bytes);
++    upsertItem({
++      batchKey: input.batchKey,
++      filename: file.filename,
++      sha256: hash,
++      actor: input.actor,
++      status: "processing",
++      publicId: job.publicId,
++      relativePath,
++    });
++    const stored = storeOriginal({ job, bytes: file.bytes, mime: sniffed.mime, ext: sniffed.ext });
++    if (!stored.ok) {
++      upsertItem({
++        batchKey: input.batchKey,
++        filename: file.filename,
++        sha256: hash,
++        actor: input.actor,
++        status: "failed",
++        publicId: job.publicId,
++        error: stored.error,
++      });
++      items.push({
++        filename: file.filename,
++        ok: false,
++        publicId: job.publicId,
++        duplicate: false,
++        error: stored.error,
++        status: "failed",
++      });
++      continue;
++    }
++    try {
++      const branded = await brandControlJob(job.publicId, file.bytes, {
++        index,
++        skipCopy: true,
++        role: index === 1 ? "PRIMARY" : "SECONDARY",
++      });
++      if (!branded.ok) throw new Error(branded.error);
++      if (branded.assetId) brandedIds.push(branded.assetId);
++      upsertItem({
++        batchKey: input.batchKey,
++        filename: file.filename,
++        sha256: hash,
++        actor: input.actor,
++        status: "ready",
++        publicId: job.publicId,
++        relativePath,
++      });
++      items.push({
++        filename: file.filename,
++        ok: true,
++        publicId: job.publicId,
++        duplicate: Boolean(stored.duplicate),
++        error: "",
++        status: "ready",
++      });
++    } catch {
++      upsertItem({
++        batchKey: input.batchKey,
++        filename: file.filename,
++        sha256: hash,
++        actor: input.actor,
++        status: "failed",
++        publicId: job.publicId,
++        error: "process_failed",
++      });
++      items.push({
++        filename: file.filename,
++        ok: false,
++        publicId: job.publicId,
++        duplicate: false,
++        error: "process_failed",
++        status: "failed",
++      });
++    }
++  }
++
++  const okCount = items.filter((i) => i.ok).length;
++  const failedAny = items.some((i) => !i.ok);
++  if (failedAny || okCount !== input.files.length || okCount < 2) {
++    updateJob(job.publicId, {
++      status: "FAILED",
++      lastError: failedAny ? "album_photo_not_ready" : "album_incomplete",
++      format: "CAROUSEL",
++      publishMode: "album",
++    });
++    return {
++      ok: false as const,
++      error: failedAny ? "album_photo_not_ready" : "album_incomplete",
++      batchId: "",
++      batchKey: input.batchKey,
++      publicId: job.publicId,
++      publishMode: "album" as const,
++      items,
++    };
++  }
++
++  // Resolve branded asset ids if storeDerivedAsset didn't return them reliably.
++  const feeds = listAssets(job.publicId, "BRANDED", 1).filter((a) => a.storedFilename.includes("-feed"));
++  const order = brandedIds.length ? brandedIds : feeds.map((a) => a.id);
++  const copy = controlCopyFallback(job.publicId, input.note);
++  if (!latestVersion(job.publicId)) {
++    saveVersion({
++      job,
++      version: 1,
++      kind: "full",
++      copy: copy.copy.full,
++      cta: copy.copy.cta,
++      hashtags: copy.copy.hashtags.join(" "),
++      prompt: isControlIsolated() ? "control-isolated-album" : "control-local-album",
++      privacyNote: copy.privacy.warning,
++    });
++  }
++  updateJob(job.publicId, {
++    status: "AWAITING_APPROVAL",
++    description: input.note.slice(0, 2000),
++    format: "CAROUSEL",
++    publishMode: "album",
++    mediaOrderJson: JSON.stringify(order),
++    selectedCaption: copy.copy.full,
++    captionsJson: JSON.stringify(copy.copy),
++    lastError: null,
++  });
++  recordContentEvent(job.publicId, "CONTENT_READY", "control-intake-album");
++  return {
++    ok: true as const,
++    batchId: "",
++    batchKey: input.batchKey,
++    publicId: job.publicId,
++    publishMode: "album" as const,
++    items,
++    later: {
++      video: "No hay almacenamiento ni publicador de video/reels.",
++      carousel: "├ülbum: Instagram usa carrusel oficial; Facebook usa multi-foto org├ínica (attached_media).",
+     },
+   };
+ }
+diff --git a/src/lib/control-service.ts b/src/lib/control-service.ts
+index bbfd334..6267b18 100644
+--- a/src/lib/control-service.ts
++++ b/src/lib/control-service.ts
+@@ -16,6 +16,7 @@ import {
+ import { getHomesteadDb } from "@/lib/service-requests";
+ import { assignStaggeredSlots, formatPanama, recommendPublishAt } from "@/lib/content-queue";
+ import { publishJob } from "@/lib/content-publish";
++import { listOrderedBrandedFeeds, parseMediaOrderJson } from "@/lib/content-multi-photo";
+ import {
+   getCampaignByPublicId,
+   listAllCampaigns,
+@@ -40,12 +41,22 @@ export type ControlJobAction =
+   | "reject"
+   | "publish_now"
+   | "retry_platform"
+-  | "reprocess_media";
++  | "reprocess_media"
++  | "regenerate_copy"
++  | "save_copy"
++  | "update_ai_context";
+ 
+ function assessPublishImage(publicId: string) {
+-  const branded = listAssets(publicId, "BRANDED")
+-    .filter((asset) => asset.storedFilename.includes("-feed"))
+-    .at(-1);
++  const feeds = listAssets(publicId, "BRANDED").filter((asset) => asset.storedFilename.includes("-feed"));
++  const job = getJobByPublicId(publicId);
++  const orderIds = job ? parseMediaOrderJson(job.mediaOrderJson) : [];
++  const branded =
++    (orderIds.length
++      ? orderIds.map((id) => feeds.find((a) => a.id === id)).find(Boolean)
++      : null) ||
++    feeds[0] ||
++    feeds.at(-1) ||
++    null;
+   const original = listAssets(publicId, "ORIGINAL", 0)[0];
+   if (!branded) {
+     return { ready: false as const, cause: "image_missing", branded: null, original };
+@@ -218,6 +229,15 @@ export function availableControlActions(job: NonNullable<ReturnType<typeof toCon
+     retryPlatform: imageOk && (job.displayState === "partially_published" || pending) && !uncertain && !job.paused,
+     retryBlockedByUncertain: uncertain,
+     reprocessMedia: Boolean(job.originalAssetId) && (!imageOk || job.displayState === "needs_review"),
++    regenerateCopy: ["pending_approval", "needs_review", "approved_unscheduled", "scheduled"].includes(
++      job.displayState,
++    ),
++    saveCopy: ["pending_approval", "needs_review", "approved_unscheduled", "scheduled"].includes(
++      job.displayState,
++    ),
++    updateAiContext: ["pending_approval", "needs_review", "approved_unscheduled", "scheduled"].includes(
++      job.displayState,
++    ),
+     blockedByIncompleteImage: !imageOk,
+   };
+ }
+@@ -271,16 +291,51 @@ export function getControlJobDetail(publicId: string) {
+     detail: row.detail,
+     createdAt: row.created_at,
+   }));
++  const mediaVersion = job.approvedVersion || version?.version || 1;
++  let mediaItems = listOrderedBrandedFeeds(publicId, mediaVersion, job.mediaOrderJson).map((asset, index) => ({
++    assetId: asset.id,
++    index,
++    width: asset.width,
++    height: asset.height,
++    size: asset.size,
++    role: asset.role,
++  }));
++  if (!mediaItems.length) {
++    const fallback = listAssets(publicId, "BRANDED")
++      .filter((a) => a.storedFilename.includes("-feed"))
++      .sort((a, b) => a.id - b.id);
++    const orderIds = parseMediaOrderJson(job.mediaOrderJson);
++    const ordered =
++      orderIds.length > 0
++        ? orderIds
++            .map((id) => fallback.find((a) => a.id === id))
++            .filter((a): a is NonNullable<typeof a> => Boolean(a))
++            .concat(fallback.filter((a) => !orderIds.includes(a.id)))
++        : fallback;
++    mediaItems = ordered.map((asset, index) => ({
++      assetId: asset.id,
++      index,
++      width: asset.width,
++      height: asset.height,
++      size: asset.size,
++      role: asset.role,
++    }));
++  }
++  const isAlbum = job.format === "CAROUSEL" || job.publishMode === "album" || mediaItems.length > 1;
+   return {
+     ...card,
+     description: job.description,
+     cta: version?.cta || "",
+     hashtags: version?.hashtags || "",
+     history,
++    format: job.format,
++    publishMode: job.publishMode || (isAlbum ? "album" : "separate"),
++    mediaItems,
+     videoSupported: false,
+-    carouselSupported: false,
+-    laterNote:
+-      "Video y carrusel quedan para una fase posterior: el publicador solo env├¡a una imagen JPEG por pieza.",
++    carouselSupported: true,
++    laterNote: isAlbum
++      ? "├ülbum: Instagram publica carrusel oficial; Facebook usa multi-foto org├ínica (fotos no publicadas + attached_media). Video/Reels no soportados."
++      : "Una imagen por publicaci├│n. Elige modo ├ílbum al subir varias fotos para carrusel/multi-foto. Video/Reels no soportados.",
+     actions: availableControlActions(card),
+   };
+ }
+@@ -387,7 +442,7 @@ export function getControlBatch(publicId: string) {
+     publicId: batch.public_id,
+     status: batch.status,
+     members,
+-    carouselSupported: false,
++    carouselSupported: true,
+   };
+ }
+ 
+@@ -464,6 +519,8 @@ export async function runControlJobAction(input: {
+   actor: string;
+   confirm?: boolean;
+   idempotencyKey?: string;
++  copy?: string;
++  note?: string;
+ }) {
+   const hash = receiptHash({
+     key: input.idempotencyKey || "",
+@@ -481,7 +538,14 @@ export async function runControlJobAction(input: {
+   if (!job) return { ok: false as const, error: "missing" as const };
+ 
+   const versionGate = assertVersion(input.publicId, input.version);
+-  if (!versionGate.ok && input.action !== "reschedule" && input.action !== "reprocess_media") {
++  if (
++    !versionGate.ok &&
++    input.action !== "reschedule" &&
++    input.action !== "reprocess_media" &&
++    input.action !== "regenerate_copy" &&
++    input.action !== "save_copy" &&
++    input.action !== "update_ai_context"
++  ) {
+     return versionGate;
+   }
+ 
+@@ -519,6 +583,78 @@ export async function runControlJobAction(input: {
+     return payload;
+   }
+ 
++  if (input.action === "regenerate_copy") {
++    const { regenerateControlCopy } = await import("@/lib/control-intake");
++    const result = regenerateControlCopy(input.publicId, input.note);
++    const payload = {
++      ok: result.ok,
++      error: result.ok ? "" : result.error,
++      invalidatedApproval: result.ok ? true : false,
++      job: getControlJobDetail(input.publicId),
++    };
++    writeReceipt({
++      key: input.idempotencyKey || "",
++      publicId: input.publicId,
++      action: input.action,
++      actor: input.actor,
++      hash,
++      result: payload,
++    });
++    return payload;
++  }
++
++  if (input.action === "update_ai_context") {
++    const jobNow = getJobByPublicId(input.publicId);
++    if (!jobNow) return { ok: false as const, error: "missing" as const };
++    const note = String(input.note ?? "").trim().slice(0, 2000);
++    const nextStatus =
++      jobNow.status === "APPROVED" || jobNow.status === "SCHEDULED" || jobNow.status === "NEEDS_REVIEW"
++        ? ("AWAITING_APPROVAL" as const)
++        : jobNow.status;
++    updateJob(input.publicId, {
++      description: note,
++      approvedVersion: null,
++      status: nextStatus,
++    });
++    recordContentEvent(input.publicId, "CONTENT_READY", "ai-context-updated");
++    const payload = {
++      ok: true as const,
++      error: "",
++      invalidatedApproval: true as const,
++      regeneratedCopy: false as const,
++      job: getControlJobDetail(input.publicId),
++    };
++    writeReceipt({
++      key: input.idempotencyKey || "",
++      publicId: input.publicId,
++      action: input.action,
++      actor: input.actor,
++      hash,
++      result: payload,
++    });
++    return payload;
++  }
++
++  if (input.action === "save_copy") {
++    const { saveControlCopy } = await import("@/lib/control-intake");
++    const result = saveControlCopy(input.publicId, input.copy || "");
++    const payload = {
++      ok: result.ok,
++      error: result.ok ? "" : result.error,
++      invalidatedApproval: result.ok ? true : false,
++      job: getControlJobDetail(input.publicId),
++    };
++    writeReceipt({
++      key: input.idempotencyKey || "",
++      publicId: input.publicId,
++      action: input.action,
++      actor: input.actor,
++      hash,
++      result: payload,
++    });
++    return payload;
++  }
++
+   if (input.action === "approve" || input.action === "approve_and_schedule") {
+     const image = assessPublishImage(input.publicId);
+     if (!image.ready) {

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AdminPhotos } from "@/components/admin/AdminPhotos";
 import { ReplyComposer } from "@/components/admin/ReplyComposer";
+import { RequestDispositionPanel } from "@/components/admin/RequestDispositionPanel";
 import { StatusPill } from "@/components/admin/StatusPill";
 import { StatusSelect } from "@/components/admin/StatusSelect";
 import { formatPanamaDateTime, type RequestStatus } from "@/lib/admin-format";
@@ -187,6 +188,10 @@ export function RequestDetailClient({
           {request.message}
         </p>
       </section>
+
+      <div className="mt-4">
+        <RequestDispositionPanel publicId={request.publicId} status={status} name={request.name} />
+      </div>
 
       <div className="mt-4">
         <AdminPhotos

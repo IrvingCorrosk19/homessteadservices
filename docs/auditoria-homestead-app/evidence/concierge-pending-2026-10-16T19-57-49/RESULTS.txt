@@ -1,0 +1,22 @@
+PASS [pending] second service asks how to continue · Quedó registrada HS-2026-000004 de electricidad. Seguimos con lo que haga falta.
+
+¿Qué día y hora te conviene, o prefieres que el equipo te 
+PASS [pending] first HS still present after second-service ask · 1
+FAIL [pending] first service still plumbing · electrical
+PASS [pending] cancel all enumerates or asks confirm · Estas son las solicitudes abiertas autorizadas para tu número:
+• HS-2026-000005 (plumbing, NEW)
+¿Confirmas cancelar TODAS estas? Responde sí para proceder.
+PASS [pending] cancel all confirm replied · DONE
+PASS [pending] book or slot pick replied · DONE
+PASS [pending] failed reschedule mentions keep prior or cannot · Aún no pude confirmar ese horario (slot_not_offered). ¿Probamos otra opción?
+PASS [pending] slot contention: not both silently confirmed · A=true B=true
+FAIL [pending] concurrent turns both answered · DONE/undefined
+PASS [pending] concurrent failures stay visible (no silent local ok) · -/rate
+FAIL [pending] idempotent replay same turnId within window · undefined|undefined
+PASS [pending] n8n auth failure visible (401) · 401
+PASS [pending] cross-conversation internal mismatch rejected · 403:conversation_mismatch
+PASS [pending] foreign cookie path did not crash · 429
+FAIL [pending] lockout path (no digital install ask)
+FAIL [pending] digital lock path mentions photos/install
+
+failed=5

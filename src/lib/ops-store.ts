@@ -286,6 +286,7 @@ export function listRescueDue(attentionMs: number) {
          AND l.pipeline_stage NOT IN ${CLOSED_STAGES}
          AND l.pipeline_stage NOT IN ${BOOKED_STAGES}
          AND c.do_not_contact = 0
+         AND COALESCE(l.is_test, 0) = 0
          AND (l.snoozed_until IS NULL OR l.snoozed_until <= ?)
          AND (l.rescue_alerted_at IS NULL OR l.rescue_alerted_at = '')
          AND NOT EXISTS (
@@ -340,6 +341,8 @@ export function listSlaDue(kind: "first" | "escalation") {
        FROM service_requests r
        LEFT JOIN revenue_leads l ON l.lead_id = r.public_id
        WHERE r.status = 'NEW'
+         AND COALESCE(r.is_test, 0) = 0
+         AND COALESCE(l.is_test, 0) = 0
          AND r.created_at <= ?
          AND r.created_at >= ?
          AND (r.snoozed_until IS NULL OR r.snoozed_until <= ?)

@@ -1,0 +1,252 @@
+{
+  "at": "2026-10-17T00:22:21.804Z",
+  "schema": {
+    "turn_cols": [
+      "turn_id",
+      "conversation_id",
+      "message_id",
+      "engine",
+      "status",
+      "state_version",
+      "user_text",
+      "reply_json",
+      "error_code",
+      "idempotency_key",
+      "created_at",
+      "updated_at",
+      "completed_at"
+    ],
+    "appt_cols": [
+      "appointment_id",
+      "lead_id",
+      "job_id",
+      "customer_id",
+      "date",
+      "start_time",
+      "end_time",
+      "service",
+      "status",
+      "assigned_to",
+      "created_at",
+      "confirmed_at",
+      "version",
+      "notes",
+      "source"
+    ]
+  },
+  "pinned_n8n_count": 4,
+  "conversations": [
+    {
+      "conversation_hash": "8e777fdf9b76",
+      "conversation_id_suffix": "74850a07…b2ff",
+      "engine": "n8n",
+      "dry_run": 0,
+      "created_at": "2026-10-16T23:56:17.010Z",
+      "updated_at": "2026-10-16T23:56:17.301Z",
+      "lead": null,
+      "appointments": [],
+      "turns_total": 1,
+      "turns_pending": 0,
+      "turns_error": 0,
+      "turns_with_executionId": 1,
+      "turns": [
+        {
+          "turn_id": "3a77e665…d1d5",
+          "status": "DONE",
+          "engine": "n8n",
+          "error_code": "",
+          "created_at": "2026-10-16T23:56:17.019Z",
+          "completed_at": "2026-10-16T23:56:17.299Z",
+          "res_ok": true,
+          "res_status": "DONE",
+          "res_engine": "n8n",
+          "mode": null,
+          "executionId": "9728",
+          "req_markers": [],
+          "reply_markers": [
+            "scheduling",
+            "whatsapp"
+          ],
+          "user_text_len": 38,
+          "reply_json_len": 691
+        }
+      ],
+      "flags": {
+        "has_pending_turns": false,
+        "has_error_turns": false,
+        "confirm_lang_without_lead": false,
+        "confirm_lang_without_appt": false,
+        "missing_execution_ids": false
+      }
+    },
+    {
+      "conversation_hash": "46dedd2e18fd",
+      "conversation_id_suffix": "212cf225…329f",
+      "engine": "n8n",
+      "dry_run": 0,
+      "created_at": "2026-10-16T23:55:45.735Z",
+      "updated_at": "2026-10-16T23:55:45.735Z",
+      "lead": null,
+      "appointments": [],
+      "turns_total": 1,
+      "turns_pending": 0,
+      "turns_error": 1,
+      "turns_with_executionId": 0,
+      "turns": [
+        {
+          "turn_id": "3f3f497e…28ec",
+          "status": "FAILED",
+          "engine": "n8n",
+          "error_code": "webhook_404",
+          "created_at": "2026-10-16T23:55:45.742Z",
+          "completed_at": "2026-10-16T23:55:46.430Z",
+          "res_ok": null,
+          "res_status": null,
+          "res_engine": null,
+          "mode": null,
+          "executionId": null,
+          "req_markers": [],
+          "reply_markers": [],
+          "user_text_len": 38,
+          "reply_json_len": 0
+        }
+      ],
+      "flags": {
+        "has_pending_turns": false,
+        "has_error_turns": true,
+        "confirm_lang_without_lead": false,
+        "confirm_lang_without_appt": false,
+        "missing_execution_ids": false
+      }
+    },
+    {
+      "conversation_hash": "8ecaf4a16548",
+      "conversation_id_suffix": "88ea2c70…2cff",
+      "engine": "n8n",
+      "dry_run": 0,
+      "created_at": "2026-10-16T23:54:04.208Z",
+      "updated_at": "2026-10-16T23:54:04.407Z",
+      "lead": null,
+      "appointments": [],
+      "turns_total": 1,
+      "turns_pending": 0,
+      "turns_error": 1,
+      "turns_with_executionId": 0,
+      "turns": [
+        {
+          "turn_id": "6edf7c08…0af6",
+          "status": "TIMED_OUT",
+          "engine": "n8n",
+          "error_code": "turn_timeout",
+          "created_at": "2026-10-16T23:54:04.259Z",
+          "completed_at": "2026-10-16T23:54:49.877Z",
+          "res_ok": null,
+          "res_status": null,
+          "res_engine": null,
+          "mode": null,
+          "executionId": null,
+          "req_markers": [],
+          "reply_markers": [],
+          "user_text_len": 28,
+          "reply_json_len": 0
+        }
+      ],
+      "flags": {
+        "has_pending_turns": false,
+        "has_error_turns": true,
+        "confirm_lang_without_lead": false,
+        "confirm_lang_without_appt": false,
+        "missing_execution_ids": false
+      }
+    },
+    {
+      "conversation_hash": "45c6097bf421",
+      "conversation_id_suffix": "a2036274…700f",
+      "engine": "n8n",
+      "dry_run": 0,
+      "created_at": "2026-10-16T23:53:07.430Z",
+      "updated_at": "2026-10-16T23:53:07.761Z",
+      "lead": null,
+      "appointments": [],
+      "turns_total": 1,
+      "turns_pending": 0,
+      "turns_error": 1,
+      "turns_with_executionId": 0,
+      "turns": [
+        {
+          "turn_id": "e17a4d77…9117",
+          "status": "TIMED_OUT",
+          "engine": "n8n",
+          "error_code": "turn_timeout",
+          "created_at": "2026-10-16T23:53:07.460Z",
+          "completed_at": "2026-10-16T23:53:53.291Z",
+          "res_ok": null,
+          "res_status": null,
+          "res_engine": null,
+          "mode": null,
+          "executionId": null,
+          "req_markers": [],
+          "reply_markers": [],
+          "user_text_len": 56,
+          "reply_json_len": 0
+        }
+      ],
+      "flags": {
+        "has_pending_turns": false,
+        "has_error_turns": true,
+        "confirm_lang_without_lead": false,
+        "confirm_lang_without_appt": false,
+        "missing_execution_ids": false
+      }
+    }
+  ],
+  "since_activation": {
+    "since": "2026-10-16T18:00:00.000Z",
+    "outbox": {
+      "automation": [
+        {
+          "status": "DELIVERED",
+          "n": 1
+        }
+      ],
+      "control_push": [
+        {
+          "status": "DELIVERED",
+          "event_type": "control.push.appointment_reminder",
+          "n": 1
+        },
+        {
+          "status": "DELIVERED",
+          "event_type": "control.push.new_request",
+          "n": 1
+        }
+      ]
+    },
+    "turn_errors": [
+      {
+        "turn_id": "3f3f497e…28ec",
+        "conv": "212cf225…329f",
+        "status": "FAILED",
+        "engine": "n8n",
+        "err": "webhook_404",
+        "created_at": "2026-10-16T23:55:45.742Z"
+      },
+      {
+        "turn_id": "6edf7c08…0af6",
+        "conv": "88ea2c70…2cff",
+        "status": "TIMED_OUT",
+        "engine": "n8n",
+        "err": "turn_timeout",
+        "created_at": "2026-10-16T23:54:04.259Z"
+      },
+      {
+        "turn_id": "e17a4d77…9117",
+        "conv": "a2036274…700f",
+        "status": "TIMED_OUT",
+        "engine": "n8n",
+        "err": "turn_timeout",
+        "created_at": "2026-10-16T23:53:07.460Z"
+      }
+    ]
+  }
+}

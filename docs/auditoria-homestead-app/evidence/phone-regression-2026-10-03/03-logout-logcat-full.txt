@@ -1,0 +1,130 @@
+﻿--------- beginning of main
+10-03 21:17:26.052 20048 20048 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:input tap 360 908'
+10-03 21:17:26.074   827   857 I StepRecognize: enable: handle:16, en:0
+
+10-03 21:17:26.076   827   857 E SensorManager: autoDisable oneshot sensor 16
+10-03 21:17:26.076   827   857 I StepRecognize: enable: handle:16, en:0
+
+10-03 21:17:26.079  1476  1614 W SensorService: Failed to write wake lock handled
+10-03 21:17:26.080  2804  2804 D SensorManager: cancelTrigger :: 17, SIGNIFICANT_MOTION, hjoe@339c491
+10-03 21:17:26.089  2804  4282 D SensorManager: registerListener :: 1, bma5xy, 20000, 2147483647, 
+10-03 21:17:26.093   827   827 I Accelerometer: flush, flushCnt:1
+10-03 21:17:26.094  2804 16293 D SensorManager: registerListener :: 1, bma5xy, 20000, 0, 
+10-03 21:17:26.095   827   857 I Accelerometer: flush complete, flushCnt:0
+10-03 21:17:26.095  1476  1614 I SensorService: [SO] SENSOR_TYPE_META_DATA: 1
+10-03 21:17:26.095  1476  1614 I SensorService: [SO] Send Meta Event for AR
+10-03 21:17:26.098  1476 20485 D SemWifiUsabilityStatsMonitor: onWifiUsabilityStats - seqNum 20543, isSameBssidAndFreq true
+10-03 21:17:26.110  1476  2188 D InputDispatcher: Inject motion (16291/2000): action=0x0, time=102323784000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+10-03 21:17:26.111  1476  1659 I InputDispatcher: Delivering touch to (1923): action: 0x4, f=0x0, d=0, '585ed94', t=1 
+10-03 21:17:26.112  1476  1659 I InputDispatcher: Delivering touch to (15122): action: 0x0, f=0x0, d=0, 'c821f64', t=1 
+--------- beginning of system
+10-03 21:17:26.113  1476  1659 D PowerManagerService: [api] userActivityFromNative : touch displayId=0 eventTime=102323784
+10-03 21:17:26.115  1476  1659 D PowerManagerService: UserActivityStateListenerState: 1
+10-03 21:17:26.115   886  1293 D SurfaceFlinger: calculateTimeoutTime, triggerInterval = 2 sec + 999999923 nsec
+10-03 21:17:26.116  4060  4060 I SemDvfsHyPerManager: acquire hyper - TATouchBoost/4060@2, type = -999
+10-03 21:17:26.119 15122 15122 I VRI[MainActivity]@853006a: ViewPostIme pointer 0
+10-03 21:17:26.119  4060  4060 I SemDvfsHyPerManager: acquire hyper - TaskTurbo/4060@3, type = -999
+10-03 21:17:26.119 15122 15122 I VRI[MainActivity]@853006a: call setFrameRateCategory for touch hint category=high hint, reason=touch, vri=VRI[MainActivity]@853006a
+10-03 21:17:26.119   831   865 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 8251955  [4060 / 2]    HINT :      list : [TABoost / 55] [TIMEOUT / 1500] 
+10-03 21:17:26.120  1476  1504 I GestureDetector: obtain mCurrentDownEvent. id: -339473799 caller: com.android.server.wm.SystemGesturesPointerEventListener.onPointerEvent:17 com.android.server.wm.PointerEventDispatcher.onInputEvent:51 android.view.InputEventReceiver.dispatchInputEvent:385 
+10-03 21:17:26.120  1476  2188 D InputDispatcher: Inject motion (16291/2000): action=0x1, time=102323784000000, f=0x0, d=0 dsdx=1.000000 dtdx=0.000000
+10-03 21:17:26.121   831   865 I HYPER-HAL: [RequestManager.cpp]acquire(): Acquired ID : 8256019  [4060 / 3]    HINT :      list : [TaskTurbo / 15] [TIMEOUT / 1500] 
+10-03 21:17:26.121  1476  1504 I GestureDetector: obtain mCurrentDownEvent. id: -339473799 caller: com.android.server.wm.SystemPerformancePointerEventListener.onPointerEvent:13 com.android.server.wm.PointerEventDispatcher.onInputEvent:51 android.view.InputEventReceiver.dispatchInputEvent:385 
+10-03 21:17:26.121  1476  1659 I InputDispatcher: Delivering touch to (15122): action: 0x1, f=0x0, d=0, 'c821f64', t=1 
+10-03 21:17:26.122 15122 15122 I VRI[MainActivity]@853006a: ViewPostIme pointer 1
+10-03 21:17:26.123  1476  1504 I GestureDetector: obtain mCurrentMotionEventRaw. action: 1 id: -106143023
+10-03 21:17:26.124  1476  1504 I GestureDetector: obtain mCurrentMotionEventRaw. action: 1 id: -106143023
+10-03 21:17:26.125   886   886 I BufferQueueProducer: [StatusBar$_1923#90](this:0xb4000076168b0898,id:-1,api:0,p:-1,c:886) queueBuffer: fps=0.33 dur=2999.47 max=2999.47 min=2999.47
+10-03 21:17:26.128   825   825 I hwcomposer: [HWCDisplay] (0 updateFps():3732), (type:1, mode:2) fps:4.083247,dur:1224.52,max:1048.55,min:13.84  
+10-03 21:17:26.129  1476  1862 D NetdEventListenerService: DNS Requested by 129, 10315(lat.homestead.control), SUCCESS, 1ms
+10-03 21:17:26.138  1476  1862 D NetdEventListenerService: DNS Requested by 129, 10315(lat.homestead.control), 7(NODATA), isBlocked=false, 1ms
+10-03 21:17:26.140  1476  1862 D NetdEventListenerService: DNS Requested by 129, 10315(lat.homestead.control), 7(NODATA), isBlocked=false, 1ms
+10-03 21:17:26.158   886   886 I BufferQueueProducer: [SurfaceView[lat.homestead.control/lat.homestead.homestead_control_mobile.MainActivity]@0(BLAST)#24386](this:0xb40000761568d898,id:-1,api:0,p:-1,c:886) queueBuffer: fps=1.59 dur=1259.28 max=1209.26 min=50.02
+10-03 21:17:26.315   556   556 D io_stats: !@ 179,8 r 28033883 543635982 w 5743594 51354996 d 505892 39288420 f 1222586 1017746 iot 8954412 0 th 0 0 0 pt 0 inp 0 0 102323.989
+10-03 21:17:26.326  1051  1244 W VT      : [SRV] [THREAD] get hild fail, try again
+10-03 21:17:26.327   370   370 I hwservicemanager: getTransport: Cannot find entry vendor.mediatek.hardware.videotelephony@1.0::IVideoTelephony/default in either framework or device VINTF manifest.
+10-03 21:17:26.410   825  1287 I hwcomposer: [HWC] (0)fire a callback of refresh to SF[4]  
+10-03 21:17:26.419  1476  1504 I GestureDetector: handleMessage TAP
+10-03 21:17:26.421  1476  1476 I GestureDetector: handleMessage TAP
+10-03 21:17:26.427   849   876 I mtkpower@impl: [setMode] type:6, enabled:1
+10-03 21:17:26.427   849   876 E mtkpower@impl: [setMode] unknown type
+10-03 21:17:26.436   886   886 I BufferQueueProducer: [FramebufferSurface](this:0xb400007641a828d0,id:-1,api:1,p:886,c:886) queueBuffer: fps=0.74 dur=1356.67 max=1356.67 min=1356.67
+10-03 21:17:26.492   849   876 I mtkpower@impl: [setMode] type:6, enabled:0
+10-03 21:17:26.492   849   876 E mtkpower@impl: [setMode] unknown type
+10-03 21:17:26.828  1051  1244 W VT      : [SRV] [THREAD] get hild fail, try again
+10-03 21:17:26.829   370   370 I hwservicemanager: getTransport: Cannot find entry vendor.mediatek.hardware.videotelephony@1.0::IVideoTelephony/default in either framework or device VINTF manifest.
+10-03 21:17:27.138   825   825 I hwcomposer: [HWCDisplay] (0 updateFps():3732), (type:1, mode:2) fps:20.794315,dur:1009.89,max:587.48,min:14.81  
+10-03 21:17:27.169   886   886 I BufferQueueProducer: [SurfaceView[lat.homestead.control/lat.homestead.homestead_control_mobile.MainActivity]@0(BLAST)#24386](this:0xb40000761568d898,id:-1,api:0,p:-1,c:886) queueBuffer: fps=20.78 dur=1010.74 max=679.48 min=16.28
+10-03 21:17:27.330  1051  1244 W VT      : [SRV] [THREAD] get hild fail, try again
+10-03 21:17:27.331   370   370 I hwservicemanager: getTransport: Cannot find entry vendor.mediatek.hardware.videotelephony@1.0::IVideoTelephony/default in either framework or device VINTF manifest.
+10-03 21:17:27.382   825  1287 I hwcomposer: [HWC] (0)fire a callback of refresh to SF[4]  
+10-03 21:17:27.387   849   876 I mtkpower@impl: [setMode] type:6, enabled:1
+10-03 21:17:27.388   849   876 E mtkpower@impl: [setMode] unknown type
+10-03 21:17:27.464   849   876 I mtkpower@impl: [setMode] type:6, enabled:0
+10-03 21:17:27.464   849   876 E mtkpower@impl: [setMode] unknown type
+10-03 21:17:27.623   831 16296 I HYPER-HAL: [RequestManager.cpp]releaseLocked(): Released ID : 8251955
+10-03 21:17:27.624   831 16297 I HYPER-HAL: [RequestManager.cpp]releaseLocked(): Released ID : 8256019
+10-03 21:17:27.831  1051  1244 W VT      : [SRV] [THREAD] get hild fail, try again
+10-03 21:17:27.832   370   370 I hwservicemanager: getTransport: Cannot find entry vendor.mediatek.hardware.videotelephony@1.0::IVideoTelephony/default in either framework or device VINTF manifest.
+10-03 21:17:27.913  1540  1540 I wpa_supplicant: Heartbeat 10152
+10-03 21:17:27.922  1110  1110 I thermal_repeater: socket -1
+10-03 21:17:28.316   556   556 D io_stats: !@ 179,0 r 5 32 w 0 0 d 0 0 f 0 0 iot 8696 0 th 0 0 0 pt 0 inp 0 0 102325.990
+10-03 21:17:28.316   556   556 D io_stats: !@ 179,8 r 28033966 543637698 w 5743604 51355036 d 505892 39288420 f 1222586 1017746 iot 8954460 0 th 0 0 0 pt 0 inp 0 0 102325.990
+10-03 21:17:28.317   556   556 D io_stats: !@ Read_top(KB): mestead.control(15122) 1660 facebook.katana(15761) 64 .apphub.samsung(1308) 32
+10-03 21:17:28.317   556   556 D io_stats: !@ Write_top(KB): system_server:h(1476) 100 kworker/u16:4:/(5026) 24 mestead.control(15122) 16
+10-03 21:17:28.333  1051  1244 W VT      : [SRV] [THREAD] get hild fail, try again
+10-03 21:17:28.334   370   370 I hwservicemanager: getTransport: Cannot find entry vendor.mediatek.hardware.videotelephony@1.0::IVideoTelephony/default in either framework or device VINTF manifest.
+10-03 21:17:28.476  1101  1473 D ULogGuard: Monitoring: 4 threads, 0 requests, 0 time-bombs; 1 guards. ResetFlags = 0x7
+10-03 21:17:28.832  1476  1841 D WifiConnectivityMonitor.NetworkStatsAnalyzer: Backhaul result - RSSI:-45, CE:10, PE:10, TI:19, PTI:20, TW:1, PTW:0, Tx:15, Rx:13, TxS:15, RxS:12, RESULT:true, IC:0, ICT:5, WC:0, WCT:5, R:0, RC:3, IE:0, EC:0
+10-03 21:17:28.835  1051  1244 W VT      : [SRV] [THREAD] get hild fail, try again
+10-03 21:17:28.836   370   370 I hwservicemanager: getTransport: Cannot find entry vendor.mediatek.hardware.videotelephony@1.0::IVideoTelephony/default in either framework or device VINTF manifest.
+10-03 21:17:28.952  1476  1862 D NetdEventListenerService: DNS Requested by 129, 10292(sinet.startup.inDriver), 4(FAIL), isBlocked=true, 0ms
+10-03 21:17:29.113  1476 20485 D SemWifiUsabilityStatsMonitor: onWifiUsabilityStats - seqNum 20544, isSameBssidAndFreq true
+10-03 21:17:29.115  1476  1564 D PowerManagerService: UserActivityStateListenerState: 0
+10-03 21:17:29.116  1476  1815 I SemWifiLinkQualityMonitor: Link stat: 0 / 0 / 1.00 (12) / 390 / -45.0 || 100.0 : 390.00 / 0.5 : 1.00 / 0.55 : 0.30 / G (G) || 7a8dab4d5220: 0.123 / 64.846 /  / D || N N / 0 / Y 2.0 / Y 0 / 102326788 0
+10-03 21:17:29.125 15122 15122 I VRI[MainActivity]@853006a: call setFrameRateCategory for touch hint category=no preference, reason=boost timeout, vri=VRI[MainActivity]@853006a
+10-03 21:17:29.158   886   886 I BufferQueueProducer: [StatusBar$_1923#90](this:0xb4000076168b0898,id:-1,api:0,p:-1,c:886) queueBuffer: fps=0.33 dur=3032.84 max=3032.84 min=3032.84
+10-03 21:17:29.163   825   825 I hwcomposer: [HWCDisplay] (0 updateFps():3732), (type:1, mode:2) fps:3.457675,dur:2024.48,max:1767.94,min:16.38  
+10-03 21:17:29.223 10306 16312 I GmscoreIpa: Starting mediastore instant index [CONTEXT service_id=255 ]
+10-03 21:17:29.301   825  1287 I hwcomposer: [HWC] (0)fire a callback of refresh to SF[4]  
+10-03 21:17:29.311   849   876 I mtkpower@impl: [setMode] type:6, enabled:1
+10-03 21:17:29.311   849   876 E mtkpower@impl: [setMode] unknown type
+10-03 21:17:29.321   886   886 I BufferQueueProducer: [FramebufferSurface](this:0xb400007641a828d0,id:-1,api:1,p:886,c:886) queueBuffer: fps=0.69 dur=2885.05 max=1926.65 min=958.40
+10-03 21:17:29.336  1051  1244 W VT      : [SRV] [THREAD] get hild fail, try again
+10-03 21:17:29.337   370   370 I hwservicemanager: getTransport: Cannot find entry vendor.mediatek.hardware.videotelephony@1.0::IVideoTelephony/default in either framework or device VINTF manifest.
+10-03 21:17:29.383   849   876 I mtkpower@impl: [setMode] type:6, enabled:0
+10-03 21:17:29.384   849   876 E mtkpower@impl: [setMode] unknown type
+10-03 21:17:29.559  2804 16293 D SensorManager: unregisterListener
+10-03 21:17:29.612 16314 16314 I vtservice_aidl: [VT][SRV]before VTService_AiDL_instantiate
+10-03 21:17:29.613 16314 16314 E vtservice_aidl: [VT][SRV] VideoTelephony AIDL add service failed!!
+10-03 21:17:29.613 16314 16314 I vtservice_aidl: [VT][SRV] VideoTelephony : aidl service is terminating...
+10-03 21:17:29.838  1051  1244 W VT      : [SRV] [THREAD] get hild fail, try again
+10-03 21:17:29.839   370   370 I hwservicemanager: getTransport: Cannot find entry vendor.mediatek.hardware.videotelephony@1.0::IVideoTelephony/default in either framework or device VINTF manifest.
+10-03 21:17:30.160 20048 20048 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:screencap -p /sdcard/hs-r3.png'
+10-03 21:17:30.268  1476  1510 E Watchdog: !@Sync: 3409 heap(MB): 110 / 120 FD: 1063 [2026-10-03 21:17:30.268]
+10-03 21:17:30.293  1476  1614 D SensorService: [SO] 0.035 -0.301 10.402
+10-03 21:17:30.318   556   556 D io_stats: !@ 179,8 r 28034033 543639070 w 5743604 51355036 d 505892 39288420 f 1222586 1017746 iot 8954500 0 th 0 0 0 pt 0 inp 0 0 102327.992
+10-03 21:17:30.340  1051  1244 W VT      : [SRV] [THREAD] get hild fail, try again
+10-03 21:17:30.341   370   370 I hwservicemanager: getTransport: Cannot find entry vendor.mediatek.hardware.videotelephony@1.0::IVideoTelephony/default in either framework or device VINTF manifest.
+10-03 21:17:30.411 16315 16315 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+10-03 21:17:30.413  1476  2188 I EDMNativeHelperService: isScreenCaptureEnabled
+10-03 21:17:30.414  1476  2188 D RestrictionPolicy: isScreenCaptureEnabled : ret=true userId=0
+10-03 21:17:30.414 16315 16315 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+10-03 21:17:30.460 16315 16317 I GrallocExtra: gralloc_extra_query:is_SW3D 0
+10-03 21:17:30.461 16315 16315 I DMABUFHEAPS: Using DMA-BUF heap named: mtk_mm
+10-03 21:17:30.461 16315 16315 I DMABUFHEAPS: Using DMA-BUF heap named: mtk_mm-uncached
+10-03 21:17:30.461 16315 16315 I DMABUFHEAPS: Using DMA-BUF heap named: mtk_svp_region
+10-03 21:17:30.461 16315 16315 I DMABUFHEAPS: Using DMA-BUF heap named: mtk_prot_region
+10-03 21:17:30.461 16315 16315 I DMABUFHEAPS: Using DMA-BUF heap named: mtk_wfd_region
+10-03 21:17:30.671  1476  2188 I ActivityManager: Broadcasting: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }
+10-03 21:17:30.672  1476  2188 I ActivityManager: Enqueued broadcast Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x400000 }: 0
+10-03 21:17:30.675  3969  3969 I MediaServiceV2: Creating work for intent Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaServiceV2 }
+10-03 21:17:30.676  3969  3969 I MediaServiceV2: Work enqueued for intent: Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaServiceV2 }
+10-03 21:17:30.677  1476  1503 I ActivityManager: Broadcast completed: result=0
+10-03 21:17:30.698 16315 16315 W RefBase : RefBase: Explicit destruction, weak count = 0 (in 0x7895ba7848). Use sp<> to manage this object.
+10-03 21:17:30.708 16315 16315 D RefBase :   #00 pc 0000000000097cf0  /apex/com.android.runtime/lib64/bionic/libc.so (__cxa_finalize+144) (BuildId: 4f9ec6c2efd8ecb128681ec832af69ad)
+10-03 21:17:30.708 16315 16315 D RefBase :   #01 pc 000000000009c688  /apex/com.android.runtime/lib64/bionic/libc.so (exit+24) (BuildId: 4f9ec6c2efd8ecb128681ec832af69ad)
+10-03 21:17:30.708 16315 16315 D RefBase :   #02 pc 00000000000907c8  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+120) (BuildId: 4f9ec6c2efd8ecb128681ec832af69ad)
+10-03 21:17:30.756 20048 20048 I adbd    : adbd service requested 'sync:'
+10-03 21:17:30.801 20048 20048 I adbd    : adbd service requested 'shell,v2,TERM=dumb:export ANDROID_LOG_TAGS=''; exec logcat '-d''
+10-03 21:17:30.831  3969  4380 D WM-SystemJobScheduler: Scheduling work ID eae5f0dd-6877-4aec-860b-b9b4d302caad (com.android.providers.media.MediaServiceV2), Job ID 7250

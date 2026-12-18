@@ -1,0 +1,683 @@
+======================================================================
+HOMESTEAD — 24H POST GO-LIVE FINAL CHECK
+PRODUCTION STABILITY VERIFICATION
+NO NEW FEATURES
+======================================================================
+
+CONTEXT
+
+Post-Go-Live Stabilization is certified:
+
+STATUS: PRODUCTION BASELINE STABLE
+P0: 0
+Technical P1: 0
+
+The only temporal gate remaining is:
+
+24-HOUR CHECK REQUIRED.
+
+DO NOT START FIELD OPERATIONS.
+DO NOT BUILD NEW FEATURES.
+DO NOT CHANGE AI ARCHITECTURE.
+
+Use:
+
+docs/RUNBOOKS/POST-GO-LIVE-24H-CHECK.md
+
+as the authoritative checklist.
+
+======================================================================
+1. TIME GATE
+======================================================================
+
+First determine the actual elapsed time since controlled go-live.
+
+Use America/Panama.
+
+If LESS THAN 24 REAL HOURS have elapsed:
+
+DO NOT FAKE THE CHECK.
+
+Return:
+
+24-HOUR CHECK NOT YET ELIGIBLE
+elapsed: [...]
+eligible_at: [...]
+
+Then STOP.
+
+If >=24 hours:
+
+continue.
+
+======================================================================
+2. PRODUCTION HEALTH
+======================================================================
+
+Verify actual production:
+
+https://homestead.lat/api/health
+https://homestead.lat/api/ready
+https://homestead.lat
+
+Required:
+
+health 200
+ready 200
+public site 200.
+
+Record degraded reasons separately.
+
+======================================================================
+3. CONTAINER
+======================================================================
+
+Verify:
+
+homestead_web running
+restart count
+uptime
+unexpected crashes
+memory snapshot
+CPU snapshot.
+
+No unexplained restart loop.
+
+======================================================================
+4. DATABASE
+======================================================================
+
+Run safe production integrity verification.
+
+Required:
+
+SQLite integrity_check = ok.
+
+Record counts:
+
+service_requests
+appointments
+outbox
+operational signals
+
+without exposing customer PII.
+
+Compare with stabilization baseline.
+
+Explain meaningful differences.
+
+======================================================================
+5. DATA SAFETY
+======================================================================
+
+Verify:
+
+no accidental real record deletion
+no reappearance of go-live canaries
+no test HA blocking calendar
+no test signals
+no test outbox leftovers.
+
+======================================================================
+6. SCHEDULER
+======================================================================
+
+Verify n8n scheduler has continued advancing
+during the observation period.
+
+Check:
+
+last_scheduler_at
+staleness
+errors.
+
+No duplicate HS/HA storm.
+
+======================================================================
+7. OUTBOX
+======================================================================
+
+Inspect:
+
+pending
+failed
+retrying.
+
+Investigate anything unexpected.
+
+Required for clean closure:
+
+no unexplained backlog.
+
+======================================================================
+8. AUTONOMOUS OPERATIONS
+======================================================================
+
+Inspect signals over observation period.
+
+Check for:
+
+duplicate signals
+notification storm
+zombie signals
+failed signals
+incorrect unresolved signals.
+
+Do not resolve legitimate real alerts merely
+to make certification green.
+
+======================================================================
+9. TELEGRAM
+======================================================================
+
+Do NOT send another test message unless configuration changed.
+
+Prior external canary already PASS.
+
+Verify:
+
+no delivery failure backlog
+operator mapping still valid
+outbox clean.
+
+======================================================================
+10. OPENAI
+======================================================================
+
+Review production errors since stabilization.
+
+Look for:
+
+429
+timeouts
+5xx
+invalid responses
+fallback activation.
+
+Classify.
+
+Do not expose prompts containing customer PII.
+
+======================================================================
+11. SMTP
+======================================================================
+
+Known state:
+
+SMTP canary FAILED with 535 authentication error.
+
+Do not call this PASS unless credentials
+have actually been corrected and a safe canary succeeds.
+
+If unchanged:
+
+SMTP = OWNER ACTION REQUIRED.
+
+This does not automatically invalidate core production stability
+unless email is required for a core transaction.
+
+======================================================================
+12. BACKUP — CRITICAL
+======================================================================
+
+Verify that the SCHEDULED production backup
+actually executed automatically.
+
+Do not count the prior manual backup.
+
+Expected cron:
+
+15 3 * * *
+
+Verify:
+
+new backup generation
+timestamp
+manifest
+integrity.
+
+This is important:
+
+we are proving the automated schedule,
+not merely the backup script.
+
+======================================================================
+13. RESTORE SPOT CHECK
+======================================================================
+
+Restore latest scheduled backup into isolated temp location.
+
+DO NOT overwrite production.
+
+Run integrity check.
+
+Compare sample counts.
+
+Required:
+
+PASS.
+
+======================================================================
+14. BACKUP RETENTION
+======================================================================
+
+Verify retention did not delete all useful
+recovery generations.
+
+Record backup directory size.
+
+======================================================================
+15. DISK — IMPORTANT
+======================================================================
+
+Previous baseline:
+
+81% disk used
+156G / 193G.
+
+Measure again.
+
+Record:
+
+total
+used
+available
+percentage
+
+and major safe directory totals:
+
+production DATA_DIR
+backup directory
+Docker storage/logs where appropriate.
+
+Do not inspect customer content unnecessarily.
+
+======================================================================
+16. DISK GROWTH ANALYSIS
+======================================================================
+
+Compare with 81% baseline.
+
+If usage increased materially:
+
+identify category:
+
+backups
+Docker images
+logs
+media
+database
+other.
+
+Do NOT delete production data.
+
+Safe cleanup candidates may be proposed.
+
+======================================================================
+17. DISK THRESHOLDS
+======================================================================
+
+Classify:
+
+<80% = NORMAL
+
+80–84% = WATCH
+
+85–89% = WARNING
+
+>=90% = CRITICAL
+
+If >=85%:
+
+produce remediation plan before Field Operations.
+
+If >=90%:
+
+P1 minimum unless immediately and safely resolved.
+
+======================================================================
+18. LOG REVIEW
+======================================================================
+
+Review logs covering the observation period.
+
+Search:
+
+500
+uncaught
+fatal
+SQLITE_BUSY
+database locked
+migration
+scheduler
+outbox
+Telegram
+OpenAI
+SMTP
+autonomous
+authentication anomalies.
+
+Classify findings.
+
+======================================================================
+19. SECRET EXPOSURE
+======================================================================
+
+Search log patterns safely.
+
+Never print secret values.
+
+Required:
+
+secret exposure = 0.
+
+======================================================================
+20. SECURITY SMOKE
+======================================================================
+
+Non-destructive:
+
+unauth admin denied
+admin APIs denied
+health safe
+ready safe
+test bypass unavailable.
+
+PASS.
+
+======================================================================
+21. PUBLIC BROWSER
+======================================================================
+
+Real production Browser Tab.
+
+Read-only/minimal:
+
+home
+Customer AI widget
+navigation.
+
+No unnecessary production HS.
+
+======================================================================
+22. ADMIN BROWSER
+======================================================================
+
+Verify:
+
+login
+dashboard
+requests
+calendar
+Operations AI
+Autonomous Alerts.
+
+Prefer read-only.
+
+======================================================================
+23. MOBILE
+======================================================================
+
+390x844.
+
+Quick production smoke.
+
+No horizontal overflow or fatal regression.
+
+======================================================================
+24. RELEASE IDENTITY
+======================================================================
+
+Verify production still corresponds to expected
+Docker image/release baseline.
+
+Expected reference:
+
+release commit:
+09ee9f0
+
+release tag:
+homestead-prod-2026-08-31
+
+deployed Docker digest:
+sha256:a2151ed39d078fdf20f2184fdd85d0efd91130f61199407c90eef376d5cd437c
+
+Do not falsely claim byte identity between
+release commit and historical go-live tarball.
+
+Preserve prior audit distinction.
+
+======================================================================
+25. GIT REMOTE
+======================================================================
+
+If release commit/tag remain unpushed:
+
+OWNER ACTION REQUIRED.
+
+Do not push unless authorized.
+
+======================================================================
+26. EXTERNAL UPTIME MONITOR
+======================================================================
+
+If still not configured:
+
+OWNER ACTION REQUIRED.
+
+Do not pretend Homestead internal health endpoint
+is equivalent to external monitoring.
+
+======================================================================
+27. NO NEW FEATURE WORK
+======================================================================
+
+Do NOT:
+
+implement Field Operations
+billing
+CRM expansion
+marketing
+new AI layers
+new autonomous actions.
+
+This is stability verification only.
+
+======================================================================
+28. DEFECT POLICY
+======================================================================
+
+If technical production defect found:
+
+diagnose root cause.
+
+For safe non-destructive P1/P2 fixes:
+
+fix
+test locally
+build
+controlled deploy using existing runbook
+verify production.
+
+Any P0:
+
+STOP and prioritize incident safety.
+
+Do not hide defects to complete the checklist.
+
+======================================================================
+29. FINAL DOCUMENT
+======================================================================
+
+Update:
+
+docs/AUDIT/
+HOMESTEAD-POST-GO-LIVE-STABILIZATION-CERTIFICATION.md
+
+Temporal Follow-Up section.
+
+Also create:
+
+docs/AUDIT/
+HOMESTEAD-24H-PRODUCTION-STABILITY-CERTIFICATION.md
+
+======================================================================
+30. FINAL STATUS
+======================================================================
+
+Only:
+
+24H PRODUCTION STABILITY PASS
+
+or
+
+24H PRODUCTION STABILITY FAIL
+
+or
+
+24H CHECK NOT YET ELIGIBLE.
+
+======================================================================
+31. PASS HARD GATE
+======================================================================
+
+PASS requires:
+
+>=24 real hours elapsed
+
+health PASS
+ready PASS
+container stable
+DB integrity PASS
+
+scheduler PASS
+outbox healthy
+no duplicate storm
+autonomous healthy
+
+scheduled backup actually executed
+scheduled backup integrity PASS
+isolated restore PASS
+
+logs acceptable
+secret exposure 0
+security smoke PASS
+
+production browser PASS
+mobile PASS
+
+P0 = 0
+technical P1 = 0.
+
+SMTP and external monitor may remain
+explicit OWNER ACTIONS if core operation
+remains safe.
+
+======================================================================
+32. FINAL OUTPUT
+======================================================================
+
+===============================================================
+HOMESTEAD — 24H PRODUCTION STABILITY
+===============================================================
+
+STATUS:
+24H PRODUCTION STABILITY PASS
+
+Observation:
+[...] hours
+
+Production:
+https://homestead.lat
+
+Health:
+PASS
+
+Readiness:
+PASS
+
+Container Stability:
+PASS
+
+DB Integrity:
+PASS
+
+Scheduler:
+PASS
+
+Outbox:
+PASS
+
+Autonomous Operations:
+PASS
+
+Telegram:
+PASS
+
+OpenAI:
+PASS
+
+Scheduled Backup:
+PASS
+
+Backup Integrity:
+PASS
+
+Isolated Restore:
+PASS
+
+Disk:
+[...]% — NORMAL/WATCH/WARNING
+
+Logs:
+PASS
+
+Secret Exposure:
+0
+
+Security:
+PASS
+
+Desktop:
+PASS
+
+Mobile:
+PASS
+
+Release Identity:
+PASS
+
+SMTP:
+PASS / OWNER ACTION REQUIRED
+
+External Monitor:
+PASS / OWNER ACTION REQUIRED
+
+Git Release Remote:
+PASS / OWNER ACTION REQUIRED
+
+P0 OPEN:
+0
+
+TECHNICAL P1 OPEN:
+0
+
+OWNER ACTIONS:
+[...]
+
+FINAL VERDICT:
+
+HOMESTEAD HAS COMPLETED ITS FIRST
+24-HOUR PRODUCTION STABILITY WINDOW.
+
+THE PRODUCTION BASELINE IS STABLE.
+
+FIELD OPERATIONS MAY NOW BE CONSIDERED
+FOR THE NEXT CONTROLLED DEVELOPMENT PHASE.
+===============================================================
+
+STOP.
+
+Do not begin Field Operations.
+Return the certification for independent review.
+======================================================================

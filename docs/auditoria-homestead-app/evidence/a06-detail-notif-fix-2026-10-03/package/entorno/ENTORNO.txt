@@ -1,0 +1,14 @@
+﻿fecha_utc=2026-10-03T23:59:26Z (deploy) / verify local ~2026-10-04T00:01Z
+device=SM-A065M serial=R8YYA17KR3V
+apk_installed=lat.homestead.control versionName=1.1.12 versionCode=14
+apk_signer_dn=C=US, O=Android, CN=Android Debug
+apk_signer_sha256=f6fcdc3e0ffb4980be253d9c110fdd2c207c40370ec117f09abef2b4838220c5
+apk_url_efectiva=https://homestead.lat
+backend_commit=f4ad5c4270160fcedba426a3119151e6cc219022
+backend_image=sha256:86f4b95ed3dd3181a9350b82a9b411d9562230f2cd8d901a2e603099b587ac7b
+backup_dir=/opt/backups/homestead-pre-control-20261003-185737
+rollback_image=homestead-homestead_web:pre-control-20261003-185737
+health=200 ready=200
+pre_fix_GET=/api/admin/service-requests/:id -> HTTP 405
+post_deploy_GET_unauth=401 unauthorized (handler present; auth required)
+meta_queue=NO_CHANGE

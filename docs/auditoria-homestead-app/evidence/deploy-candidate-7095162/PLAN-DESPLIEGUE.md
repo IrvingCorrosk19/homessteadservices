@@ -1,4 +1,9 @@
-# Plan ejecutable — despliegue candidato `7095162` (autorización pendiente)
+# Plan ejecutable — despliegue candidato `7095162` (**superseded**)
+
+> **Autorizar `eef0bfb`**, no este SHA. Overlays de build ya están en commit  
+> `eef0bfbaa59e31c0e906eb0760e24e29d30392ff` · digest  
+> `sha256:535037c763c6372b9b120bb4a7c26734d681a550532ed22cff677082f8b231e7`.  
+> Plan vigente: `../deploy-candidate-eef0bfb/PLAN-DESPLIEGUE.md`.
 
 **No ejecutar hasta autorización explícita.** Producción hoy: `d104ad6` / imagen `81f7069b…`.
 

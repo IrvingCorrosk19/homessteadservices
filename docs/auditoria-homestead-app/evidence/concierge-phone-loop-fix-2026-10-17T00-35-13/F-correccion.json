@@ -1,0 +1,85 @@
+{
+  "label": "F-correccion",
+  "cid": "e74390ae-4c0d-4c9a-bba1-f68317e5472e",
+  "transcript": [
+    {
+      "user": "Fuga en baño, me llamo Luis Prueba, tel 61110000, en Bethania",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Quedó registrada HS-2026-000043 de plomería. Seguimos con lo que haga falta. ¿Quieres que preparemos la solicitud con lo que ya tengo, o prefieres indicar un horario de visita?",
+      "turnId": "234cd127-4d8d-4d1f-a474-5b3e2d2032be",
+      "status": "DONE",
+      "leadId": "HS-2026-000043",
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "perdón el correcto es 62220000 y estoy en Costa del Este",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "¿Quieres que preparemos la solicitud con lo que ya tengo, o prefieres indicar un horario de visita?",
+      "turnId": "de0222e9-2d6c-4617-82eb-a8c59bff6333",
+      "status": "DONE",
+      "leadId": "HS-2026-000043",
+      "engine": "n8n",
+      "error": ""
+    }
+  ],
+  "state": {
+    "service": "plumbing",
+    "problem": "Fuga en baño, me llamo Luis Prueba, tel 61110000, en Bethania",
+    "location": "Baño",
+    "name": "Luis Prueba",
+    "phone": "+50762220000",
+    "email": "",
+    "propertyType": "",
+    "preferredTime": "",
+    "preferredDate": "",
+    "intent": "",
+    "funnelStage": "DISCOVERY",
+    "leadTemperature": "COLD",
+    "photoCount": 0,
+    "contactStatus": "VALID",
+    "offeredSlots": [],
+    "pendingSlot": null,
+    "appointmentId": "",
+    "awaitingSlotSelection": false,
+    "slotOfferToken": "",
+    "activeLeadId": "HS-2026-000043",
+    "historicalSlotLabels": [],
+    "humanRequested": false,
+    "lastAvailabilityAt": "",
+    "detectedServices": [
+      "plumbing"
+    ],
+    "primaryService": "plumbing",
+    "secondaryServices": [],
+    "facts": {
+      "location": "Baño",
+      "lastUserText": "perdón el correcto es 62220000 y estoy en Costa del Este",
+      "turnAckFacts": "",
+      "activeRequestCleared": "",
+      "lastActiveRequestId": "HS-2026-000043",
+      "lastAskBranch": "advance_or_slot",
+      "lastAskedField": "none",
+      "lastAck": "zona Baño"
+    },
+    "urgency": "normal",
+    "bookingIntent": false,
+    "bookingStrategy": "DIRECT_BOOKING",
+    "bookingSuspended": false,
+    "questionsAsked": 0,
+    "humanHandoffRequested": false,
+    "needsReview": false,
+    "factConfidence": {
+      "location": "EXPLICIT",
+      "name": "EXPLICIT",
+      "phone": "EXPLICIT"
+    },
+    "corrections": []
+  },
+  "verdict": {
+    "phone_corrected": true,
+    "location_corrected": false
+  }
+}

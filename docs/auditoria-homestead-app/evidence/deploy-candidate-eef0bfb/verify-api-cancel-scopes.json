@@ -1,0 +1,194 @@
+{
+  "ok": true,
+  "layer": "http+db",
+  "base": "http://127.0.0.1:3000",
+  "chosenSlot": {
+    "weekday": "domingo",
+    "day": 18,
+    "monthName": "octubre",
+    "isoDate": "2026-10-18",
+    "isoTime": "08:00",
+    "when": "2026-10-18 08:00",
+    "pickPhrase": "Me sirve el domingo 18 de octubre a las 8:00 a. m.",
+    "raw": "domingo, 18 oct, 8:00 a. m."
+  },
+  "offeredSlots": [
+    {
+      "weekday": "domingo",
+      "day": 18,
+      "monthName": "octubre",
+      "isoDate": "2026-10-18",
+      "isoTime": "08:00",
+      "when": "2026-10-18 08:00",
+      "pickPhrase": "Me sirve el domingo 18 de octubre a las 8:00 a. m.",
+      "raw": "domingo, 18 oct, 8:00 a. m."
+    },
+    {
+      "weekday": "domingo",
+      "day": 18,
+      "monthName": "octubre",
+      "isoDate": "2026-10-18",
+      "isoTime": "10:00",
+      "when": "2026-10-18 10:00",
+      "pickPhrase": "Me sirve el domingo 18 de octubre a las 10:00 a. m.",
+      "raw": "domingo, 18 oct, 10:00 a. m."
+    },
+    {
+      "weekday": "domingo",
+      "day": 18,
+      "monthName": "octubre",
+      "isoDate": "2026-10-18",
+      "isoTime": "12:00",
+      "when": "2026-10-18 12:00",
+      "pickPhrase": "Me sirve el domingo 18 de octubre a las 12:00 p. m.",
+      "raw": "domingo, 18 oct, 12:00 p. m."
+    },
+    {
+      "weekday": "domingo",
+      "day": 18,
+      "monthName": "octubre",
+      "isoDate": "2026-10-18",
+      "isoTime": "14:00",
+      "when": "2026-10-18 14:00",
+      "pickPhrase": "Me sirve el domingo 18 de octubre a las 2:00 p. m.",
+      "raw": "domingo, 18 oct, 2:00 p. m."
+    }
+  ],
+  "results": [
+    {
+      "name": "offer_slots_parsed",
+      "ok": true,
+      "detail": "2026-10-18 08:00, 2026-10-18 10:00, 2026-10-18 12:00, 2026-10-18 14:00"
+    },
+    {
+      "name": "booked",
+      "ok": true,
+      "detail": "lead=HS-2026-000001 appt=HA-98ca65ec card.when=2026-10-18 08:00 chose=2026-10-18 08:00 phrase=Me sirve el domingo 18 de octubre a las 8:00 a. m."
+    },
+    {
+      "name": "booked_not_unoffered_slot",
+      "ok": true,
+      "detail": "Listo. Tu solicitud HS-2026-000001 (plomería) quedó agendada para domingo, 18 de octubre a las 8:00 a. m.."
+    },
+    {
+      "name": "A_one_confirm_cancels_appt",
+      "ok": true,
+      "detail": "appt=CANCELLED req=NEW confirmAsks=0 alreadyOnAsk=true"
+    },
+    {
+      "name": "A_request_stays_open",
+      "ok": true,
+      "detail": "req=NEW"
+    },
+    {
+      "name": "A_card_when_cleared",
+      "ok": true,
+      "detail": "status=open when= preferredWhen=2026-10-18 08:00"
+    },
+    {
+      "name": "B_request_cancelled",
+      "ok": true,
+      "detail": "lead=HS-2026-000002 status=CANCELLED reply=Entendido. Cancelé tu solicitud HS-2026-000002."
+    }
+  ],
+  "transcript": [
+    {
+      "user": "Hola, tengo una fuga en el lavamanos",
+      "reply": "Quedó registrada HS-2026-000001 de plomería. Seguimos con lo que haga falta.\n\nPara poder ayudarte con la fuga en el lavamanos, ¿podrías decirme en qué área de Panamá te encuentras?",
+      "requestCard": {
+        "publicId": "HS-2026-000001",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "Soy Bruno Scope, teléfono 65332339, vivo en El Cangrejo casa",
+      "reply": "Revisé la agenda. Estos horarios sí están libres: domingo, 18 oct, 8:00 a. m.; domingo, 18 oct, 10:00 a. m.; domingo, 18 oct, 12:00 p. m.; domingo, 18 oct, 2:00 p. m.. ¿Cuál te queda mejor?",
+      "requestCard": {
+        "publicId": "HS-2026-000001",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "¿Qué horarios tienen disponibles?",
+      "reply": "Revisé la agenda. Estos horarios sí están libres: domingo, 18 oct, 8:00 a. m.; domingo, 18 oct, 10:00 a. m.; domingo, 18 oct, 12:00 p. m.; domingo, 18 oct, 2:00 p. m.. ¿Cuál te queda mejor?",
+      "requestCard": {
+        "publicId": "HS-2026-000001",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "Me sirve el domingo 18 de octubre a las 8:00 a. m.",
+      "reply": "Listo. Tu solicitud HS-2026-000001 (plomería) quedó agendada para domingo, 18 de octubre a las 8:00 a. m..",
+      "requestCard": {
+        "publicId": "HS-2026-000001",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-18 08:00"
+      }
+    },
+    {
+      "user": "Quiero cancelar solo la cita, no la solicitud",
+      "reply": "Listo. Cancelé únicamente la visita. Tu solicitud HS-2026-000001 continúa abierta. Cuando quieras puedo ayudarte a elegir otra fecha.",
+      "requestCard": {
+        "publicId": "HS-2026-000001",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": "",
+        "preferredWhen": "2026-10-18 08:00"
+      }
+    },
+    {
+      "user": "Hola, necesito electricidad: un tomacorriente no funciona",
+      "reply": "Quedó registrada HS-2026-000002 de electricidad. Seguimos con lo que haga falta.\n\nPara poder ayudarte con el problema del tomacorriente, necesitaría saber en qué zona de Panamá te encuentras. Además, ¿podrías decirme si se trata de una casa, apartamento, oficina o local?",
+      "requestCard": {
+        "publicId": "HS-2026-000002",
+        "serviceLabel": "Electricidad",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "Soy Bruno Req, teléfono 65348303, estoy en El Cangrejo",
+      "reply": "¿Qué día y hora te quedan mejor?",
+      "requestCard": {
+        "publicId": "HS-2026-000002",
+        "serviceLabel": "Electricidad",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "Por ahora solo registra la solicitud, todavía no agendo",
+      "reply": "Gracias, ya tengo lo esencial. ¿Qué día y hora te conviene para la visita?",
+      "requestCard": {
+        "publicId": "HS-2026-000002",
+        "serviceLabel": "Electricidad",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "Cancela la solicitud completa por favor",
+      "reply": "¿Confirmas que quieres cancelar la solicitud de electricidad HS-2026-000002?",
+      "requestCard": {
+        "publicId": "HS-2026-000002",
+        "serviceLabel": "Electricidad",
+        "status": "cancel_pending",
+        "when": ""
+      }
+    },
+    {
+      "user": "sí",
+      "reply": "Entendido. Cancelé tu solicitud HS-2026-000002.",
+      "requestCard": null
+    }
+  ],
+  "cid": "56144410-90db-49d1-8469-988b0774cc39",
+  "cidB": "d7fc4fbe-2252-4724-8e11-cf6ccae5f573"
+}

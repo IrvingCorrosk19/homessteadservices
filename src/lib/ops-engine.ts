@@ -81,7 +81,7 @@ export function enqueueRescueAlerts() {
   const due = listRescueDue(minutes * 60_000);
   let n = 0;
   for (const lead of due) {
-    if (!lead) continue;
+    if (!lead || lead.isTest) continue;
     const cycle = markRescueAlerted(lead.leadId);
     if (!cycle) continue;
     const waited = agoLabel(lead.leadCreatedAt);
@@ -131,6 +131,7 @@ export function enqueueRescueAlerts() {
 export function enqueueSlaAlerts() {
   let n = 0;
   for (const row of listSlaDue("first")) {
+    if (row.is_test) continue;
     if (!markSlaAlerted(row.public_id, "first")) continue;
     const photos = countPhotosJson(row.photos_json);
     enqueueOpsAlert({
@@ -159,6 +160,7 @@ export function enqueueSlaAlerts() {
     n += 1;
   }
   for (const row of listSlaDue("escalation")) {
+    if (row.is_test) continue;
     if (!markSlaAlerted(row.public_id, "escalation")) continue;
     const photos = countPhotosJson(row.photos_json);
     enqueueOpsAlert({

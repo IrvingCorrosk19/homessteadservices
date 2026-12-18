@@ -1,0 +1,22 @@
+IMG=sha256:535037c763c6372b9b120bb4a7c26734d681a550532ed22cff677082f8b231e7
+Id=sha256:535037c763c6372b9b120bb4a7c26734d681a550532ed22cff677082f8b231e7 Size=131972786 Created=2026-10-17T22:03:52.882600755-05:00
+===DATA===
+---SQLITE---
+---ENV---
+ls: /app/.env: No such file or directory
+ls: /app/.env.local: No such file or directory
+---MARKERS---
+SUPERVISED=yes
+39:import { clientAffirmsCancellation, clientDeniesCancellation } from "@/lib/concierge/operation-auth";
+970:    if (!prepOk && softAsk && !hasPending && !clientAffirmsCancellation(userText)) {
+---INJECT---
+---DOCS---
+docs=no
+evidence=no
+homestead-n8n-concierge-agent-turn-v4-canary.json
+homestead-n8n-concierge-agent-turn-v4-lab.json
+homestead-n8n-concierge-agent-turn.json
+homestead-n8n-concierge-turn.json
+homestead-n8n-concierge-turn.prod.json
+homestead-n8n-content-scheduler.json
+homestead-n8n-content-studio.json

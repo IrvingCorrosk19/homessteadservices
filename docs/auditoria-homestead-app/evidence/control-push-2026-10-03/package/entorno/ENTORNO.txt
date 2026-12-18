@@ -1,0 +1,10 @@
+﻿apk=1.2.0+15
+apk_sha256=CFDB9F1A6B616107697524F88A2C69C6C806CF1A85C37662407E81C4A7DC1382
+cert_sha256=f6fcdc3e0ffb4980be253d9c110fdd2c207c40370ec117f09abef2b4838220c5
+commits=32a36a2,8169e5d
+url=https://homestead.lat
+subject=op:2
+aliases=Irving CORRO,Irvin,op:2
+offset=30m
+tz=America/Panama
+firebase=PLACEHOLDER_BLOCKED

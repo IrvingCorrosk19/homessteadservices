@@ -1,0 +1,88 @@
+{
+  "label": "D-rechaza-telefono",
+  "cid": "045f668a-5aea-4881-a3e9-a6d79d286631",
+  "transcript": [
+    {
+      "user": "Tengo fuga de agua debajo del lavamanos",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Anoto: debajo del lavamanos. Voy recopilando los datos para coordinar; Para que el equipo pueda contactarte y coordinar la visita, ¿me compartes un teléfono? Si prefieres darlo después, dímelo y seguimos con lo demás.",
+      "turnId": "c72d9b45-51f6-4259-9a4e-31c5f948a15d",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "Todavía no quiero dar mi número.",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Anoto: debajo del lavamanos. Voy recopilando los datos para coordinar; ¿En qué zona o barrio estás? Con eso el equipo puede orientarte mejor.",
+      "turnId": "8289a146-6c66-412b-bf5c-1eefd2cef756",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    }
+  ],
+  "state": {
+    "service": "plumbing",
+    "problem": "Tengo fuga de agua debajo del lavamanos",
+    "location": "",
+    "name": "",
+    "phone": "",
+    "email": "",
+    "propertyType": "",
+    "preferredTime": "",
+    "preferredDate": "",
+    "intent": "",
+    "funnelStage": "DISCOVERY",
+    "leadTemperature": "COLD",
+    "photoCount": 0,
+    "contactStatus": "UNKNOWN",
+    "offeredSlots": [],
+    "pendingSlot": null,
+    "appointmentId": "",
+    "awaitingSlotSelection": false,
+    "slotOfferToken": "",
+    "activeLeadId": "",
+    "historicalSlotLabels": [],
+    "humanRequested": false,
+    "lastAvailabilityAt": "",
+    "detectedServices": [
+      "plumbing"
+    ],
+    "primaryService": "plumbing",
+    "secondaryServices": [],
+    "facts": {
+      "symptom": "agua / goteo",
+      "activeLeak": "reportada",
+      "need": "agua / goteo",
+      "lastUserText": "Todavía no quiero dar mi número.",
+      "turnAckFacts": "",
+      "problemLocation": "debajo del lavamanos",
+      "lastAskBranch": "ask_location_after_defer_or_phone",
+      "lastAskedField": "location",
+      "contactAskCount": "1",
+      "lastAck": "debajo del lavamanos",
+      "contactDeferred": "1"
+    },
+    "urgency": "normal",
+    "bookingIntent": false,
+    "bookingStrategy": "DIRECT_BOOKING",
+    "bookingSuspended": false,
+    "questionsAsked": 0,
+    "humanHandoffRequested": false,
+    "needsReview": false,
+    "factConfidence": {
+      "symptom": "HIGH_CONFIDENCE",
+      "activeLeak": "HIGH_CONFIDENCE"
+    },
+    "corrections": []
+  },
+  "verdict": {
+    "respects": true,
+    "deferred": true,
+    "useful": true
+  }
+}

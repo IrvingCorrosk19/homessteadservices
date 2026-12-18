@@ -1,0 +1,7 @@
+﻿DEPLOY_OK
+DEPLOYED_SHA=a54990361f3148b906337a68f5258e3e6e226054
+ROLLBACK_IMAGE=homestead-homestead_web:pre-control-20261006-202021
+BACKUP_DIR=/opt/backups/homestead-pre-control-20261006-202021
+public_health=200
+CONTENT_DRY_RUN=false
+CONTENT_PUBLISH_ENABLED=true

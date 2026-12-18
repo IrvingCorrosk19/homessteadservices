@@ -2,14 +2,12 @@ import { NextResponse } from "next/server";
 import { controlActor, requireAdminMutation, requireAdminSession } from "@/lib/control-auth";
 import {
   getJobByPublicId,
+  latestVersion,
   listAssets,
-  recordContentEvent,
-  updateJob,
 } from "@/lib/content-catalog";
-import { assertContentJobEditable, assertExpectedContentVersion } from "@/lib/content-edit-guard";
+import { applyContentEditAtomic, assertContentJobEditable, assertExpectedContentVersion } from "@/lib/content-edit-guard";
 import { CONTENT_ID_PATTERN } from "@/lib/content-types";
-import { listOrderedBrandedFeeds } from "@/lib/content-multi-photo";
-import { getHomesteadDb } from "@/lib/service-requests";
+import { listAllBrandedFeeds, listOrderedBrandedFeeds } from "@/lib/content-multi-photo";
 
 export const runtime = "nodejs";
 
@@ -24,8 +22,9 @@ export async function GET(request: Request, { params }: Params) {
   }
   const job = getJobByPublicId(publicId);
   if (!job) return NextResponse.json({ ok: false, error: "missing" }, { status: 404 });
-  const version = job.approvedVersion || listAssets(publicId, "BRANDED").at(-1)?.version || 1;
-  const media = listOrderedBrandedFeeds(publicId, version, job.mediaOrderJson).map((asset, index) => ({
+  const contentVersion = latestVersion(publicId)?.version || 0;
+  const brandVersion = job.approvedVersion || listAssets(publicId, "BRANDED").at(-1)?.version || 1;
+  const media = listOrderedBrandedFeeds(publicId, brandVersion, job.mediaOrderJson).map((asset, index) => ({
     assetId: asset.id,
     index,
     width: asset.width,
@@ -35,6 +34,7 @@ export async function GET(request: Request, { params }: Params) {
     role: asset.role,
     filename: asset.storedFilename,
   }));
+  const retained = listAllBrandedFeeds(publicId).length;
   return NextResponse.json({
     ok: true,
     publicId,
@@ -42,14 +42,16 @@ export async function GET(request: Request, { params }: Params) {
     publishMode: job.publishMode || (job.format === "CAROUSEL" ? "album" : "separate"),
     mediaOrderJson: job.mediaOrderJson,
     media,
+    retainedAssetCount: retained,
     approvedVersion: job.approvedVersion,
-    contentVersion: version,
+    contentVersion,
   });
 }
 
 /**
- * Reorder slides. Does not delete asset rows (historial / published bytes preserved).
- * Blocked while publishing, uncertain, or after a live/sim publish.
+ * Reorder / soft-remove slides. Never deletes asset rows.
+ * Requires client revision (expectedVersion|version); no server-side substitution.
+ * State + revision checked inside the same atomic bump as the save.
  */
 export async function POST(request: Request, { params }: Params) {
   const gate = await requireAdminMutation(request);
@@ -57,10 +59,6 @@ export async function POST(request: Request, { params }: Params) {
   const { publicId } = await params;
   if (!CONTENT_ID_PATTERN.test(publicId)) {
     return NextResponse.json({ ok: false, error: "invalid_id" }, { status: 400 });
-  }
-  const editable = assertContentJobEditable(publicId);
-  if (!editable.ok) {
-    return NextResponse.json({ ok: false, error: editable.error, version: editable.version }, { status: 409 });
   }
   const job = getJobByPublicId(publicId);
   if (!job) return NextResponse.json({ ok: false, error: "missing" }, { status: 404 });
@@ -70,16 +68,20 @@ export async function POST(request: Request, { params }: Params) {
     expectedVersion?: number;
     version?: number;
   };
-  const versionGate = assertExpectedContentVersion(
-    publicId,
-    body.expectedVersion ?? body.version ?? editable.version,
-  );
+  // Client must send revision — never fall back to server current.
+  const clientVersion = body.expectedVersion ?? body.version;
+  const versionGate = assertExpectedContentVersion(publicId, clientVersion);
   if (!versionGate.ok) {
     return NextResponse.json(
       { ok: false, error: versionGate.error, current: versionGate.current },
       { status: 409 },
     );
   }
+  const editable = assertContentJobEditable(publicId);
+  if (!editable.ok) {
+    return NextResponse.json({ ok: false, error: editable.error, version: editable.version }, { status: 409 });
+  }
+
   const brandVersion = job.approvedVersion || listAssets(publicId, "BRANDED").at(-1)?.version || 1;
   const current = listOrderedBrandedFeeds(publicId, brandVersion, job.mediaOrderJson);
   const remove = new Set((body.remove || []).map(Number).filter((n) => n > 0));
@@ -94,7 +96,7 @@ export async function POST(request: Request, { params }: Params) {
         byId.delete(id);
       }
     }
-    for (const rest of byId.values()) ordered.push(rest);
+    // Do not append leftover IDs that were intentionally left out of `order`.
     next = ordered;
   }
   if (next.length < 1) {
@@ -104,11 +106,19 @@ export async function POST(request: Request, { params }: Params) {
   const isAlbum = next.length >= 2;
   const orderJson = JSON.stringify(next.map((a) => a.id));
   const actor = controlActor(request).slice(0, 80);
-  const now = new Date().toISOString();
-  const db = getHomesteadDb();
-  db.transaction(() => {
-    // Soft-exclude only: never DELETE content_assets used historically.
-    updateJob(publicId, {
+  const applied = applyContentEditAtomic({
+    publicId,
+    expectedVersion: Number(clientVersion),
+    kind: "image",
+    actor,
+    event: "CONTENT_MEDIA_CHANGED",
+    copy: job.selectedCaption || "",
+    cta: "Agenda en homestead.lat",
+    hashtags: "#HomesteadServices #Panama",
+    prompt: "media-reorder",
+    privacyNote: `soft_remove=${[...remove].join(",") || "none"}`,
+    mediaOrderJson: orderJson,
+    jobPatch: {
       mediaOrderJson: orderJson,
       format: isAlbum ? "CAROUSEL" : "SINGLE_IMAGE",
       publishMode: isAlbum ? "album" : "separate",
@@ -116,13 +126,14 @@ export async function POST(request: Request, { params }: Params) {
       approvedAt: null,
       status: "AWAITING_APPROVAL",
       lastError: "media_changed",
-    });
-    recordContentEvent(
-      publicId,
-      "CONTENT_MEDIA_CHANGED",
-      `${actor};soft_remove=${[...remove].join(",") || "none"};at=${now}`,
+    },
+  });
+  if (!applied.ok) {
+    return NextResponse.json(
+      { ok: false, error: applied.error, current: applied.current, version: applied.version },
+      { status: 409 },
     );
-  })();
+  }
 
   return NextResponse.json({
     ok: true,
@@ -132,7 +143,9 @@ export async function POST(request: Request, { params }: Params) {
     publishMode: isAlbum ? "album" : "separate",
     order: next.map((a) => a.id),
     assetsRetained: true,
+    retainedAssetCount: listAllBrandedFeeds(publicId).length,
     removedFromOrder: [...remove],
-    contentVersion: versionGate.current,
+    contentVersion: applied.version,
+    previousVersion: Number(clientVersion),
   });
 }

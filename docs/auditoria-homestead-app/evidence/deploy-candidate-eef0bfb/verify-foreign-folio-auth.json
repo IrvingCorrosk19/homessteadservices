@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "shaNote": "eef0bfb",
+  "ownerId": "26c8e8dd-acd8-41c6-b113-057ed3d98e85",
+  "strangerId": "55a3303e-6e0d-4a36-922d-ac73ad9ff831",
+  "leadId": "HS-2026-000087",
+  "note": "lifecycle conversation_id gates reconcile; foreign folio → opaque not_authorized",
+  "checks": [
+    {
+      "name": "owner_upsert",
+      "ok": true,
+      "detail": {
+        "leadId": "HS-2026-000087"
+      }
+    },
+    {
+      "name": "owner_can_reconcile_own",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "data": {
+          "publicId": "HS-2026-000087",
+          "status": "NEW",
+          "service": "plumbing",
+          "phoneMasked": "***8040"
+        }
+      }
+    },
+    {
+      "name": "stranger_opaque_deny",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "code": "not_authorized",
+        "message": "No hay información disponible para ese identificador"
+      }
+    },
+    {
+      "name": "stranger_no_leak",
+      "ok": true,
+      "detail": "No hay información disponible para ese identificador"
+    }
+  ]
+}

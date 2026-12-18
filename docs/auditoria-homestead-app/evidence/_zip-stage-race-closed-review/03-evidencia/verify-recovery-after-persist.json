@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "confirmed": {
+    "leadId": "HS-2026-000050",
+    "appointmentId": "HA-82616894",
+    "appointmentWhen": "2026-10-28 10:00",
+    "bookedOrRescheduled": true,
+    "tools": [
+      "reschedule"
+    ]
+  },
+  "reply": "Tu solicitud HS-2026-000050 ya quedó registrada y la visita quedó en 2026-10-28 10:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso.",
+  "checks": {
+    "bookedFlag": true,
+    "whenExact": true,
+    "replyHasWhen": true,
+    "noReintentar": true,
+    "noAskRepeat": true
+  }
+}

@@ -1,0 +1,1264 @@
+﻿diff --git a/apps/homestead_control_mobile/android/app/src/debug/AndroidManifest.xml b/apps/homestead_control_mobile/android/app/src/debug/AndroidManifest.xml
+index 399f698..1bdfa1c 100644
+--- a/apps/homestead_control_mobile/android/app/src/debug/AndroidManifest.xml
++++ b/apps/homestead_control_mobile/android/app/src/debug/AndroidManifest.xml
+@@ -1,7 +1,9 @@
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+-    <!-- The INTERNET permission is required for development. Specifically,
+-         the Flutter tool needs it to communicate with the running application
+-         to allow setting breakpoints, to provide hot reload, etc.
+-    -->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools">
+     <uses-permission android:name="android.permission.INTERNET"/>
++    <application
++        android:usesCleartextTraffic="false"
++        android:networkSecurityConfig="@xml/network_security_config"
++        tools:replace="android:networkSecurityConfig">
++    </application>
+ </manifest>
+diff --git a/apps/homestead_control_mobile/android/app/src/main/AndroidManifest.xml b/apps/homestead_control_mobile/android/app/src/main/AndroidManifest.xml
+index 77c7b9c..024d723 100644
+--- a/apps/homestead_control_mobile/android/app/src/main/AndroidManifest.xml
++++ b/apps/homestead_control_mobile/android/app/src/main/AndroidManifest.xml
+@@ -8,6 +8,7 @@
+         android:label="Homestead Control"
+         android:name="${applicationName}"
+         android:icon="@mipmap/ic_launcher"
++        android:roundIcon="@mipmap/ic_launcher_round"
+         android:usesCleartextTraffic="false"
+         android:networkSecurityConfig="@xml/network_security_config">
+         <activity
+diff --git a/apps/homestead_control_mobile/android/app/src/main/res/drawable-v21/launch_background.xml b/apps/homestead_control_mobile/android/app/src/main/res/drawable-v21/launch_background.xml
+index f74085f..b7060b5 100644
+--- a/apps/homestead_control_mobile/android/app/src/main/res/drawable-v21/launch_background.xml
++++ b/apps/homestead_control_mobile/android/app/src/main/res/drawable-v21/launch_background.xml
+@@ -1,12 +1,9 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Modify this file to customize your launch splash screen -->
+ <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:drawable="?android:colorBackground" />
+-
+-    <!-- You can insert your own image assets here -->
+-    <!-- <item>
++    <item android:drawable="@color/launch_background" />
++    <item>
+         <bitmap
+             android:gravity="center"
+-            android:src="@mipmap/launch_image" />
+-    </item> -->
++            android:src="@drawable/splash_logo" />
++    </item>
+ </layer-list>
+diff --git a/apps/homestead_control_mobile/android/app/src/main/res/drawable/launch_background.xml b/apps/homestead_control_mobile/android/app/src/main/res/drawable/launch_background.xml
+index 304732f..b7060b5 100644
+--- a/apps/homestead_control_mobile/android/app/src/main/res/drawable/launch_background.xml
++++ b/apps/homestead_control_mobile/android/app/src/main/res/drawable/launch_background.xml
+@@ -1,12 +1,9 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Modify this file to customize your launch splash screen -->
+ <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:drawable="@android:color/white" />
+-
+-    <!-- You can insert your own image assets here -->
+-    <!-- <item>
++    <item android:drawable="@color/launch_background" />
++    <item>
+         <bitmap
+             android:gravity="center"
+-            android:src="@mipmap/launch_image" />
+-    </item> -->
++            android:src="@drawable/splash_logo" />
++    </item>
+ </layer-list>
+diff --git a/apps/homestead_control_mobile/lib/main.dart b/apps/homestead_control_mobile/lib/main.dart
+index e725b88..4605ffd 100644
+--- a/apps/homestead_control_mobile/lib/main.dart
++++ b/apps/homestead_control_mobile/lib/main.dart
+@@ -8,6 +8,7 @@ import "screens/shell_screen.dart";
+ import "screens/login_screen.dart";
+ import "state/session_controller.dart";
+ import "theme/homestead_theme.dart";
++import "widgets/homestead_brand_header.dart";
+ 
+ Future<void> main() async {
+   WidgetsFlutterBinding.ensureInitialized();
+@@ -40,8 +41,31 @@ class _RootGate extends StatelessWidget {
+   Widget build(BuildContext context) {
+     final session = context.watch<SessionController>();
+     if (session.booting) {
+-      return const Scaffold(
+-        body: Center(child: CircularProgressIndicator()),
++      return Scaffold(
++        backgroundColor: HomesteadColors.cream,
++        body: Center(
++          child: Column(
++            mainAxisSize: MainAxisSize.min,
++            children: [
++              Image.asset(
++                "assets/branding/homestead-logo-full.png",
++                height: 96,
++                errorBuilder: (_, __, ___) => const HomesteadBrandHeader(compact: true),
++              ),
++              const SizedBox(height: 20),
++              const Text(
++                "Homestead Control",
++                style: TextStyle(
++                  color: HomesteadColors.navy,
++                  fontWeight: FontWeight.w700,
++                  fontSize: 18,
++                ),
++              ),
++              const SizedBox(height: 24),
++              const CircularProgressIndicator(),
++            ],
++          ),
++        ),
+       );
+     }
+     if (!session.isAuthenticated) return const LoginScreen();
+diff --git a/apps/homestead_control_mobile/lib/screens/appointments_screen.dart b/apps/homestead_control_mobile/lib/screens/appointments_screen.dart
+index a76306d..d2e47eb 100644
+--- a/apps/homestead_control_mobile/lib/screens/appointments_screen.dart
++++ b/apps/homestead_control_mobile/lib/screens/appointments_screen.dart
+@@ -4,6 +4,8 @@ import "package:provider/provider.dart";
+ import "../api/models.dart";
+ import "../state/session_controller.dart";
+ import "../theme/homestead_theme.dart";
++import "../util/panama_time.dart";
++import "request_detail_screen.dart";
+ 
+ class AppointmentsScreen extends StatefulWidget {
+   const AppointmentsScreen({super.key});
+@@ -16,10 +18,15 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
+   List<AppointmentItem> _items = [];
+   bool _loading = true;
+   String? _error;
++  late DateTime _visibleMonth;
++  late DateTime _selectedDay;
+ 
+   @override
+   void initState() {
+     super.initState();
++    final today = panamaNow();
++    _selectedDay = DateTime(today.year, today.month, today.day);
++    _visibleMonth = DateTime(today.year, today.month);
+     _load();
+   }
+ 
+@@ -29,10 +36,24 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
+       _error = null;
+     });
+     try {
+-      final items = await context.read<SessionController>().api.appointments();
++      // Broad window so month navigation works offline of extra fetches; single agenda source.
++      final from = isoDate(DateTime(_visibleMonth.year, _visibleMonth.month - 1, 1));
++      final to = isoDate(DateTime(_visibleMonth.year, _visibleMonth.month + 2, 0));
++      final items = await context.read<SessionController>().api.appointments(from: from, to: to);
+       if (!mounted) return;
++      // Deduplicate by appointmentId (reschedules keep one HA id; cancelled remain listed once).
++      final byId = <String, AppointmentItem>{};
++      for (final item in items) {
++        if (item.appointmentId.isEmpty) continue;
++        byId[item.appointmentId] = item;
++      }
+       setState(() {
+-        _items = items;
++        _items = byId.values.toList()
++          ..sort((a, b) {
++            final c = a.date.compareTo(b.date);
++            if (c != 0) return c;
++            return a.startTime.compareTo(b.startTime);
++          });
+         _loading = false;
+       });
+     } on ApiException catch (e) {
+@@ -44,55 +65,369 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
+     }
+   }
+ 
+-  Future<void> _action(AppointmentItem item, String action) async {
+-    try {
+-      await context.read<SessionController>().api.patchAppointment(item.appointmentId, {"action": action});
+-      await _load();
+-    } on ApiException catch (e) {
+-      if (!mounted) return;
+-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
++  Set<String> get _daysWithAppointments =>
++      _items.map((e) => e.date).where((d) => d.isNotEmpty).toSet();
++
++  List<AppointmentItem> get _selectedDayItems {
++    final key = isoDate(_selectedDay);
++    return _items.where((e) => e.date == key).toList();
++  }
++
++  List<AppointmentItem> get _upcoming {
++    final today = isoDate(panamaNow());
++    return _items.where((e) {
++      if (e.date.compareTo(today) < 0) return false;
++      final s = e.status.toUpperCase();
++      return s != "CANCELLED" && s != "COMPLETED";
++    }).toList();
++  }
++
++  Color _statusColor(String status) {
++    switch (status.toUpperCase()) {
++      case "REQUESTED":
++      case "PROPOSED":
++        return HomesteadColors.accentDeep;
++      case "CONFIRMED":
++        return HomesteadColors.success;
++      case "RESCHEDULED":
++        return const Color(0xFF1D4E89);
++      case "COMPLETED":
++        return HomesteadColors.mist;
++      case "CANCELLED":
++        return HomesteadColors.danger;
++      default:
++        return HomesteadColors.charcoal;
++    }
++  }
++
++  void _shiftMonth(int delta) {
++    setState(() {
++      _visibleMonth = DateTime(_visibleMonth.year, _visibleMonth.month + delta);
++      final last = DateTime(_visibleMonth.year, _visibleMonth.month + 1, 0).day;
++      final day = _selectedDay.day.clamp(1, last);
++      _selectedDay = DateTime(_visibleMonth.year, _visibleMonth.month, day);
++    });
++    _load();
++  }
++
++  Future<void> _pickDate() async {
++    final picked = await showDatePicker(
++      context: context,
++      initialDate: _selectedDay,
++      firstDate: DateTime(2020),
++      lastDate: DateTime(2100),
++      helpText: "Elegir fecha (America/Panama)",
++      locale: const Locale("es", "PA"),
++    );
++    if (picked == null || !mounted) return;
++    setState(() {
++      _selectedDay = DateTime(picked.year, picked.month, picked.day);
++      _visibleMonth = DateTime(picked.year, picked.month);
++    });
++    _load();
++  }
++
++  void _openRequest(AppointmentItem item) {
++    if (!item.canOpenRequest) {
++      ScaffoldMessenger.of(context).showSnackBar(
++        const SnackBar(content: Text("Esta cita no tiene solicitud HS vinculada.")),
++      );
++      return;
+     }
++    Navigator.of(context).push(
++      MaterialPageRoute(builder: (_) => RequestDetailScreen(publicId: item.leadId)),
++    );
++  }
++
++  Widget _monthGrid() {
++    final first = DateTime(_visibleMonth.year, _visibleMonth.month, 1);
++    // Monday-first grid
++    final startOffset = (first.weekday + 6) % 7;
++    final daysInMonth = DateTime(_visibleMonth.year, _visibleMonth.month + 1, 0).day;
++    final cells = startOffset + daysInMonth;
++    final rows = ((cells + 6) / 7).floor();
++    final today = panamaNow();
++    final todayKey = isoDate(DateTime(today.year, today.month, today.day));
++
++    return Column(
++      children: [
++        Row(
++          children: [
++            IconButton(
++              tooltip: "Mes anterior",
++              onPressed: () => _shiftMonth(-1),
++              icon: const Icon(Icons.chevron_left),
++            ),
++            Expanded(
++              child: Text(
++                formatPanamaMonth(_visibleMonth),
++                textAlign: TextAlign.center,
++                style: const TextStyle(fontWeight: FontWeight.w700),
++              ),
++            ),
++            IconButton(
++              tooltip: "Mes siguiente",
++              onPressed: () => _shiftMonth(1),
++              icon: const Icon(Icons.chevron_right),
++            ),
++            IconButton(
++              tooltip: "Elegir fecha",
++              onPressed: _pickDate,
++              icon: const Icon(Icons.calendar_month_outlined),
++            ),
++          ],
++        ),
++        const SizedBox(height: 4),
++        Row(
++          children: const [
++            Expanded(child: Center(child: Text("L", style: TextStyle(fontSize: 12, color: HomesteadColors.mist)))),
++            Expanded(child: Center(child: Text("M", style: TextStyle(fontSize: 12, color: HomesteadColors.mist)))),
++            Expanded(child: Center(child: Text("X", style: TextStyle(fontSize: 12, color: HomesteadColors.mist)))),
++            Expanded(child: Center(child: Text("J", style: TextStyle(fontSize: 12, color: HomesteadColors.mist)))),
++            Expanded(child: Center(child: Text("V", style: TextStyle(fontSize: 12, color: HomesteadColors.mist)))),
++            Expanded(child: Center(child: Text("S", style: TextStyle(fontSize: 12, color: HomesteadColors.mist)))),
++            Expanded(child: Center(child: Text("D", style: TextStyle(fontSize: 12, color: HomesteadColors.mist)))),
++          ],
++        ),
++        const SizedBox(height: 4),
++        ...List.generate(rows, (row) {
++          return Row(
++            children: List.generate(7, (col) {
++              final index = row * 7 + col;
++              final dayNum = index - startOffset + 1;
++              if (dayNum < 1 || dayNum > daysInMonth) {
++                return const Expanded(child: SizedBox(height: 44));
++              }
++              final day = DateTime(_visibleMonth.year, _visibleMonth.month, dayNum);
++              final key = isoDate(day);
++              final selected = key == isoDate(_selectedDay);
++              final isToday = key == todayKey;
++              final has = _daysWithAppointments.contains(key);
++              return Expanded(
++                child: InkWell(
++                  onTap: () => setState(() => _selectedDay = day),
++                  borderRadius: BorderRadius.circular(10),
++                  child: Container(
++                    height: 44,
++                    margin: const EdgeInsets.all(2),
++                    decoration: BoxDecoration(
++                      color: selected ? HomesteadColors.navy : Colors.transparent,
++                      borderRadius: BorderRadius.circular(10),
++                      border: isToday && !selected
++                          ? Border.all(color: HomesteadColors.accentDeep)
++                          : null,
++                    ),
++                    child: Column(
++                      mainAxisAlignment: MainAxisAlignment.center,
++                      children: [
++                        Text(
++                          "$dayNum",
++                          style: TextStyle(
++                            fontWeight: FontWeight.w600,
++                            color: selected ? HomesteadColors.cream : HomesteadColors.navy,
++                            fontSize: 13,
++                          ),
++                        ),
++                        const SizedBox(height: 2),
++                        Container(
++                          width: 5,
++                          height: 5,
++                          decoration: BoxDecoration(
++                            shape: BoxShape.circle,
++                            color: has
++                                ? (selected ? HomesteadColors.cream : HomesteadColors.accent)
++                                : Colors.transparent,
++                          ),
++                        ),
++                      ],
++                    ),
++                  ),
++                ),
++              );
++            }),
++          );
++        }),
++      ],
++    );
++  }
++
++  Widget _appointmentCard(AppointmentItem item) {
++    final color = _statusColor(item.status);
++    return Card(
++      child: InkWell(
++        onTap: () => _openRequest(item),
++        borderRadius: BorderRadius.circular(12),
++        child: Padding(
++          padding: const EdgeInsets.all(14),
++          child: Column(
++            crossAxisAlignment: CrossAxisAlignment.start,
++            children: [
++              Row(
++                children: [
++                  Text(
++                    item.startTime.isEmpty ? "ΓÇö" : item.startTime,
++                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
++                  ),
++                  if (item.endTime.isNotEmpty)
++                    Text(" ΓÇô ${item.endTime}", style: const TextStyle(color: HomesteadColors.mist)),
++                  const Spacer(),
++                  Container(
++                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
++                    decoration: BoxDecoration(
++                      color: color.withValues(alpha: 0.12),
++                      borderRadius: BorderRadius.circular(999),
++                    ),
++                    child: Text(
++                      item.statusLabel,
++                      style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12),
++                    ),
++                  ),
++                ],
++              ),
++              const SizedBox(height: 8),
++              Text(
++                item.customerName.isEmpty ? "(Sin cliente)" : item.customerName,
++                style: const TextStyle(fontWeight: FontWeight.w700),
++              ),
++              const SizedBox(height: 4),
++              Text(item.serviceLabel.isEmpty ? "Servicio ΓÇö" : item.serviceLabel),
++              const SizedBox(height: 4),
++              Text(
++                [
++                  if (item.zone.isNotEmpty) item.zone else "Ubicaci├│n no indicada",
++                  if (item.leadId.isNotEmpty) item.leadId,
++                  item.appointmentId,
++                ].join(" ┬╖ "),
++                style: const TextStyle(color: HomesteadColors.mist, fontSize: 13),
++              ),
++              const SizedBox(height: 6),
++              Text(
++                item.hasAssignee ? "Responsable: ${item.assignedTo}" : "Sin asignar",
++                style: TextStyle(
++                  color: item.hasAssignee ? HomesteadColors.charcoal : HomesteadColors.accentDeep,
++                  fontWeight: FontWeight.w600,
++                  fontSize: 13,
++                ),
++              ),
++              if (item.canOpenRequest)
++                const Padding(
++                  padding: EdgeInsets.only(top: 8),
++                  child: Text(
++                    "Toca para abrir la solicitud",
++                    style: TextStyle(color: HomesteadColors.mist, fontSize: 12),
++                  ),
++                ),
++            ],
++          ),
++        ),
++      ),
++    );
+   }
+ 
+   @override
+   Widget build(BuildContext context) {
++    final online = context.watch<SessionController>().online;
++    final dayItems = _selectedDayItems;
++    final upcoming = _upcoming.take(8).toList();
+     return Scaffold(
+       appBar: AppBar(
+         title: const Text("Agenda"),
+-        actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
++        actions: [
++          IconButton(
++            tooltip: "Hoy",
++            onPressed: () {
++              final t = panamaNow();
++              setState(() {
++                _selectedDay = DateTime(t.year, t.month, t.day);
++                _visibleMonth = DateTime(t.year, t.month);
++              });
++              _load();
++            },
++            icon: const Icon(Icons.today_outlined),
++          ),
++          IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh)),
++        ],
+       ),
+       body: Column(
+         children: [
+           if (_loading) const LinearProgressIndicator(),
+-          if (_error != null) Padding(padding: const EdgeInsets.all(16), child: Text(_error!, style: const TextStyle(color: HomesteadColors.danger))),
++          if (!online)
++            Container(
++              width: double.infinity,
++              color: HomesteadColors.danger.withValues(alpha: 0.12),
++              padding: const EdgeInsets.all(12),
++              child: const Text(
++                "Sin conexi├│n. No se puede actualizar la agenda.",
++                style: TextStyle(color: HomesteadColors.danger),
++              ),
++            ),
++          if (_error != null)
++            Padding(
++              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
++              child: Text(_error!, style: const TextStyle(color: HomesteadColors.danger)),
++            ),
+           Expanded(
+             child: RefreshIndicator(
+               onRefresh: _load,
+-              child: _items.isEmpty && !_loading
+-                  ? ListView(children: const [SizedBox(height: 80), Center(child: Text("Sin citas."))])
+-                  : ListView.separated(
+-                      padding: const EdgeInsets.all(16),
+-                      itemCount: _items.length,
+-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+-                      itemBuilder: (context, index) {
+-                        final item = _items[index];
+-                        return Card(
+-                          child: ListTile(
+-                            title: Text("${item.date} ${item.startTime}"),
+-                            subtitle: Text("${item.customerName}\n${item.serviceLabel} ┬╖ ${item.status}\n${item.zone}"),
+-                            isThreeLine: true,
+-                            trailing: PopupMenuButton<String>(
+-                              onSelected: (v) => _action(item, v),
+-                              itemBuilder: (_) => const [
+-                                PopupMenuItem(value: "confirm", child: Text("Confirmar")),
+-                                PopupMenuItem(value: "complete", child: Text("Completar")),
+-                                PopupMenuItem(value: "cancel", child: Text("Cancelar")),
+-                              ],
+-                            ),
+-                          ),
+-                        );
+-                      },
++              child: ListView(
++                padding: const EdgeInsets.all(16),
++                children: [
++                  Text(
++                    "Zona horaria America/Panama ┬╖ ${formatPanamaNow()}",
++                    style: const TextStyle(color: HomesteadColors.mist, fontSize: 13),
++                  ),
++                  const SizedBox(height: 8),
++                  _monthGrid(),
++                  const SizedBox(height: 16),
++                  Text(
++                    formatPanamaDate(_selectedDay),
++                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
++                  ),
++                  const SizedBox(height: 8),
++                  if (!_loading && dayItems.isEmpty)
++                    const Padding(
++                      padding: EdgeInsets.symmetric(vertical: 24),
++                      child: Center(
++                        child: Text(
++                          "Sin citas este d├¡a.",
++                          style: TextStyle(color: HomesteadColors.mist),
++                        ),
++                      ),
+                     ),
++                  ...dayItems.map(_appointmentCard),
++                  if (upcoming.isNotEmpty) ...[
++                    const SizedBox(height: 20),
++                    const Text("Pr├│ximas citas", style: TextStyle(fontWeight: FontWeight.w800)),
++                    const SizedBox(height: 8),
++                    ...upcoming.map((item) {
++                      return ListTile(
++                        contentPadding: EdgeInsets.zero,
++                        title: Text("${item.date} ┬╖ ${item.startTime} ┬╖ ${item.customerName}"),
++                        subtitle: Text(
++                          "${item.serviceLabel} ┬╖ ${item.statusLabel}"
++                          "${item.hasAssignee ? " ┬╖ ${item.assignedTo}" : " ┬╖ Sin asignar"}",
++                        ),
++                        trailing: Icon(Icons.chevron_right, color: _statusColor(item.status)),
++                        onTap: () {
++                          final d = item.dateLocal;
++                          if (d != null) {
++                            setState(() {
++                              _selectedDay = d;
++                              _visibleMonth = DateTime(d.year, d.month);
++                            });
++                          }
++                          _openRequest(item);
++                        },
++                      );
++                    }),
++                  ],
++                  const SizedBox(height: 24),
++                  const Text(
++                    "Misma agenda del servidor Homestead. Cancelaciones y reprogramaciones se reflejan aqu├¡; no se crea una agenda paralela.",
++                    style: TextStyle(color: HomesteadColors.mist, fontSize: 12),
++                  ),
++                ],
++              ),
+             ),
+           ),
+         ],
+diff --git a/apps/homestead_control_mobile/lib/screens/home_screen.dart b/apps/homestead_control_mobile/lib/screens/home_screen.dart
+index cdf3b38..20f6096 100644
+--- a/apps/homestead_control_mobile/lib/screens/home_screen.dart
++++ b/apps/homestead_control_mobile/lib/screens/home_screen.dart
+@@ -85,7 +85,17 @@ class _HomeScreenState extends State<HomeScreen> {
+     final paused = _studio?["paused"] == true;
+     return Scaffold(
+       appBar: AppBar(
+-        title: const Text("Inicio"),
++        title: Row(
++          children: [
++            Image.asset(
++              "assets/branding/homestead-mark.png",
++              height: 28,
++              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
++            ),
++            const SizedBox(width: 10),
++            const Text("Inicio"),
++          ],
++        ),
+         actions: [
+           IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh)),
+         ],
+diff --git a/apps/homestead_control_mobile/lib/screens/login_screen.dart b/apps/homestead_control_mobile/lib/screens/login_screen.dart
+index fc0ed87..feb0af5 100644
+--- a/apps/homestead_control_mobile/lib/screens/login_screen.dart
++++ b/apps/homestead_control_mobile/lib/screens/login_screen.dart
+@@ -1,8 +1,10 @@
+ import "package:flutter/material.dart";
+ import "package:provider/provider.dart";
+ 
++import "../config.dart";
+ import "../state/session_controller.dart";
+ import "../theme/homestead_theme.dart";
++import "../widgets/homestead_brand_header.dart";
+ 
+ class LoginScreen extends StatefulWidget {
+   const LoginScreen({super.key});
+@@ -41,28 +43,16 @@ class _LoginScreenState extends State<LoginScreen> {
+     return Scaffold(
+       body: SafeArea(
+         child: ListView(
+-          padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
++          padding: const EdgeInsets.fromLTRB(24, 36, 24, 24),
+           children: [
+-            Text(
+-              "HOMESTEAD",
+-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+-                    color: HomesteadColors.navy,
+-                    fontWeight: FontWeight.w800,
+-                    letterSpacing: 1.2,
+-                  ),
+-            ),
+-            const SizedBox(height: 8),
+-            Text(
+-              "Control",
+-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+-                    color: HomesteadColors.accentDeep,
+-                  ),
+-            ),
+-            const SizedBox(height: 12),
+-            const Text(
+-              "Administra contenido, solicitudes y agenda. Facebook e Instagram se publican en el servidor.",
+-              style: TextStyle(color: HomesteadColors.charcoal, height: 1.4),
++            const HomesteadBrandHeader(
++              subtitle:
++                  "Administra contenido, solicitudes y agenda. Facebook e Instagram se publican en el servidor.",
+             ),
++            if (kApiEnvironmentLabel.isNotEmpty) ...[
++              const SizedBox(height: 16),
++              _Banner(text: kApiEnvironmentLabel, danger: true),
++            ],
+             if (!online) ...[
+               const SizedBox(height: 16),
+               const _Banner(
+@@ -70,7 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
+                 danger: true,
+               ),
+             ],
+-            const SizedBox(height: 32),
++            const SizedBox(height: 28),
+             TextField(
+               controller: _controller,
+               obscureText: _obscure,
+diff --git a/apps/homestead_control_mobile/lib/screens/requests_screen.dart b/apps/homestead_control_mobile/lib/screens/requests_screen.dart
+index 960584f..0ae8340 100644
+--- a/apps/homestead_control_mobile/lib/screens/requests_screen.dart
++++ b/apps/homestead_control_mobile/lib/screens/requests_screen.dart
+@@ -5,6 +5,7 @@ import "../api/models.dart";
+ import "../state/session_controller.dart";
+ import "../theme/homestead_theme.dart";
+ import "../util/panama_time.dart";
++import "request_detail_screen.dart";
+ 
+ class RequestsScreen extends StatefulWidget {
+   const RequestsScreen({super.key});
+@@ -52,18 +53,17 @@ class _RequestsScreenState extends State<RequestsScreen> {
+     }
+   }
+ 
+-  Future<void> _setStatus(ServiceRequestItem item, String status) async {
+-    try {
+-      await context.read<SessionController>().api.patchRequestStatus(item.publicId, status);
+-      await _load();
+-    } on ApiException catch (e) {
+-      if (!mounted) return;
+-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+-    }
++  void _openDetail(ServiceRequestItem item) {
++    Navigator.of(context)
++        .push(
++          MaterialPageRoute(builder: (_) => RequestDetailScreen(publicId: item.publicId)),
++        )
++        .then((_) => _load());
+   }
+ 
+   @override
+   Widget build(BuildContext context) {
++    final online = context.watch<SessionController>().online;
+     return Scaffold(
+       appBar: AppBar(title: const Text("Solicitudes")),
+       body: Column(
+@@ -74,13 +74,35 @@ class _RequestsScreenState extends State<RequestsScreen> {
+               controller: _q,
+               decoration: InputDecoration(
+                 hintText: "Buscar HS-ΓÇª, nombre o tel├⌐fono",
+-                suffixIcon: IconButton(onPressed: _load, icon: const Icon(Icons.search)),
++                suffixIcon: IconButton(
++                  onPressed: _load,
++                  icon: const Icon(Icons.search),
++                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
++                ),
+               ),
+               onSubmitted: (_) => _load(),
+             ),
+           ),
++          if (!online)
++            const Padding(
++              padding: EdgeInsets.symmetric(horizontal: 16),
++              child: Align(
++                alignment: Alignment.centerLeft,
++                child: Text("Sin conexi├│n. Mostrando ├║ltimo resultado si hay.", style: TextStyle(color: HomesteadColors.danger)),
++              ),
++            ),
+           if (_loading) const LinearProgressIndicator(),
+-          if (_error != null) Padding(padding: const EdgeInsets.all(16), child: Text(_error!, style: const TextStyle(color: HomesteadColors.danger))),
++          if (_error != null)
++            Padding(
++              padding: const EdgeInsets.all(16),
++              child: Column(
++                children: [
++                  Text(_error!, style: const TextStyle(color: HomesteadColors.danger)),
++                  const SizedBox(height: 8),
++                  OutlinedButton(onPressed: _load, child: const Text("Reintentar")),
++                ],
++              ),
++            ),
+           Expanded(
+             child: RefreshIndicator(
+               onRefresh: _load,
+@@ -93,35 +115,52 @@ class _RequestsScreenState extends State<RequestsScreen> {
+                       itemBuilder: (context, index) {
+                         final item = _items[index];
+                         return Card(
+-                          child: Padding(
+-                            padding: const EdgeInsets.all(12),
+-                            child: Column(
+-                              crossAxisAlignment: CrossAxisAlignment.start,
+-                              children: [
+-                                Text(item.publicId, style: const TextStyle(fontWeight: FontWeight.w700)),
+-                                Text("${item.name} ┬╖ ${item.phone}"),
+-                                Text("${item.service} ┬╖ ${item.status}"),
+-                                Text(formatPanamaIso(item.createdAt), style: const TextStyle(color: HomesteadColors.mist)),
+-                                if (item.message.isNotEmpty) Text(item.message, maxLines: 3, overflow: TextOverflow.ellipsis),
+-                                const SizedBox(height: 8),
+-                                Wrap(
+-                                  spacing: 8,
+-                                  children: [
+-                                    OutlinedButton(
+-                                      onPressed: () => _setStatus(item, "CONTACTED"),
+-                                      child: const Text("Contactada"),
+-                                    ),
+-                                    OutlinedButton(
+-                                      onPressed: () => _setStatus(item, "IN_PROGRESS"),
+-                                      child: const Text("En curso"),
+-                                    ),
+-                                    OutlinedButton(
+-                                      onPressed: () => _setStatus(item, "COMPLETED"),
+-                                      child: const Text("Completada"),
++                          child: InkWell(
++                            borderRadius: BorderRadius.circular(16),
++                            onTap: () => _openDetail(item),
++                            child: Padding(
++                              padding: const EdgeInsets.all(12),
++                              child: Column(
++                                crossAxisAlignment: CrossAxisAlignment.start,
++                                children: [
++                                  Row(
++                                    children: [
++                                      Expanded(
++                                        child: Text(item.publicId, style: const TextStyle(fontWeight: FontWeight.w700)),
++                                      ),
++                                      if (item.securityReviewRequired)
++                                        Container(
++                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
++                                          decoration: BoxDecoration(
++                                            color: HomesteadColors.accent.withValues(alpha: 0.2),
++                                            borderRadius: BorderRadius.circular(8),
++                                          ),
++                                          child: const Text(
++                                            "Seguridad",
++                                            style: TextStyle(
++                                              fontSize: 12,
++                                              fontWeight: FontWeight.w700,
++                                              color: HomesteadColors.accentDeep,
++                                            ),
++                                          ),
++                                        ),
++                                    ],
++                                  ),
++                                  Text("${item.name} ┬╖ ${item.phone}"),
++                                  Text("${item.service} ┬╖ ${item.status}"),
++                                  Text(formatPanamaIso(item.createdAt), style: const TextStyle(color: HomesteadColors.mist)),
++                                  if (item.message.isNotEmpty)
++                                    Text(item.message, maxLines: 3, overflow: TextOverflow.ellipsis),
++                                  const SizedBox(height: 8),
++                                  Align(
++                                    alignment: Alignment.centerRight,
++                                    child: TextButton(
++                                      onPressed: () => _openDetail(item),
++                                      child: const Text("Abrir detalle"),
+                                     ),
+-                                  ],
+-                                ),
+-                              ],
++                                  ),
++                                ],
++                              ),
+                             ),
+                           ),
+                         );
+diff --git a/apps/homestead_control_mobile/lib/util/panama_time.dart b/apps/homestead_control_mobile/lib/util/panama_time.dart
+index 88f9499..0c23a67 100644
+--- a/apps/homestead_control_mobile/lib/util/panama_time.dart
++++ b/apps/homestead_control_mobile/lib/util/panama_time.dart
+@@ -1,8 +1,12 @@
+ import "package:intl/intl.dart";
+ 
++DateTime panamaNow() => DateTime.now().toUtc().subtract(const Duration(hours: 5));
++
++String panamaTodayIso() => DateFormat("yyyy-MM-dd").format(panamaNow());
++
+ String formatPanamaNow() {
+-  final now = DateTime.now().toUtc().subtract(const Duration(hours: 5));
+-  return DateFormat("EEEE d MMM yyyy ┬╖ HH:mm", "es_PA").format(now) + " (Panam├í)";
++  final now = panamaNow();
++  return "${DateFormat("EEEE d MMM yyyy ┬╖ HH:mm", "es_PA").format(now)} (Panam├í)";
+ }
+ 
+ String formatPanamaIso(String? iso) {
+@@ -12,3 +16,14 @@ String formatPanamaIso(String? iso) {
+   final panama = parsed.toUtc().subtract(const Duration(hours: 5));
+   return DateFormat("d MMM yyyy ┬╖ HH:mm", "es_PA").format(panama);
+ }
++
++String formatPanamaDate(DateTime d) => DateFormat("EEEE d MMM yyyy", "es_PA").format(d);
++
++String formatPanamaMonth(DateTime d) {
++  final text = DateFormat("MMMM yyyy", "es_PA").format(d);
++  if (text.isEmpty) return text;
++  return "${text[0].toUpperCase()}${text.substring(1)}";
++}
++
++String isoDate(DateTime d) =>
++    "${d.year.toString().padLeft(4, "0")}-${d.month.toString().padLeft(2, "0")}-${d.day.toString().padLeft(2, "0")}";
+diff --git a/docs/auditoria-homestead-app/13-HOMESTEAD-CONTROL-FLUTTER-ANDROID.md b/docs/auditoria-homestead-app/13-HOMESTEAD-CONTROL-FLUTTER-ANDROID.md
+index 5f7a3b7..63dbe6d 100644
+--- a/docs/auditoria-homestead-app/13-HOMESTEAD-CONTROL-FLUTTER-ANDROID.md
++++ b/docs/auditoria-homestead-app/13-HOMESTEAD-CONTROL-FLUTTER-ANDROID.md
+@@ -1,128 +1,139 @@
+-# 13 ΓÇö Homestead Control Flutter Android
+-
+-Fecha: 2026-10-03 America/Panama.
+-
+-## Entrega
+-
+-| ├ìtem | Valor |
+-| --- | --- |
+-| Carpeta | `apps/homestead_control_mobile` |
+-| applicationId | `lat.homestead.control` |
+-| versionName / versionCode | `1.0.0` / `1` |
+-| Android m├¡nimo | API 24 |
+-| targetSdk | 36 |
+-| APK debug instalable | `apps/homestead_control_mobile/dist/homestead-control-1.0.0+1-debug.apk` |
+-| SHA-256 debug | `26D0EA4545DEA485B737F06BCC5E67A50C801F78EF68A2561A0AF9A80F9090E6` |
+-| APK release (firma debug) | `apps/homestead_control_mobile/dist/homestead-control-1.0.0+1-release-debugsigned.apk` |
+-| SHA-256 release-debugsigned | `11C643B963B149FEC2F7988226481B181ACD085312FEAA173F11965797752436` |
+-| Firma | Debug keystore de Android SDK. **No** es firma de producci├│n |
+-| Flutter | 3.35.5 / Dart 3.9.2 |
+-| JDK | Microsoft OpenJDK 17 |
+-
+-No hay keystore de producci├│n Homestead en el repositorio. El APK ΓÇ£releaseΓÇ¥ est├í firmado con la clave debug solo para instalaci├│n de prueba. No presentar esa firma como release de tienda.
+-
+-## Instalaci├│n breve
+-
+-1. Copia el APK debug al tel├⌐fono o emulador.
+-2. Permite instalar apps de or├¡genes desconocidos.
+-3. Instala `homestead-control-1.0.0+1-debug.apk`.
+-4. Abre **Homestead Control**.
+-5. Inicia sesi├│n con la contrase├▒a de administrador del backend desplegado.
+-
+-La app habla con `https://homestead.lat` por defecto (`--dart-define=API_BASE=...` para otro host).
+-
+-## Qu├⌐ es y qu├⌐ no es
+-
+-Es una interfaz Flutter nativa (no WebView) sobre las APIs `/api/admin/*`.
+-
+-Conserva la PWA en `/admin`, SQLite, Telegram, n8n y el publicador compartido del servidor. Facebook/Instagram se publican solo en el backend. El APK no incluye tokens Meta, App Secret, secretos de webhook, OpenAI, Telegram, SMTP ni contrase├▒as.
+-
+-## APIs usadas (c├│digo contrastado)
+-
+-### Ya exist├¡an
+-
+-- `POST /api/admin/login`, `POST /api/admin/logout`
+-- `GET /api/admin/control/session`
+-- `GET /api/admin/content/home|jobs|jobs/:id|preview|media|studio|batches|campaigns|errors`
+-- `POST /api/admin/content/jobs/:id/action` (`approve`, `approve_and_schedule`, `reschedule`, `reject`, `publish_now`, `retry_platform`)
+-- `POST /api/admin/content/intake` (multipart `files`, tope 8)
+-- `POST /api/admin/content/studio`, `POST /api/admin/content/campaigns/:id/pause`
+-- `GET/PATCH /api/admin/appointments`, `PATCH /api/admin/service-requests/:id`
+-
+-### A├▒adidas o adaptadas para el m├│vil
+-
+-| Cambio | Motivo |
+-| --- | --- |
+-| Bearer `Authorization` + header `X-Homestead-Client: control-mobile` | Sesi├│n sin depender solo de cookie httpOnly |
+-| Login m├│vil devuelve `session` + `csrf` en JSON | Almacenamiento seguro en el dispositivo |
+-| Middleware acepta Bearer | Edge ya no bloquea al m├│vil sin cookie |
+-| `requireAdminSession(request)` en rutas admin | Lee cookie o Bearer |
+-| CSRF sigue obligatorio en mutaciones (`X-CSRF-Token`) | No se desactiv├│ el CSRF web |
+-| `GET /api/admin/service-requests` | La lista solo exist├¡a en SSR |
+-| `GET /api/admin/customers` | La lista solo exist├¡a en SSR |
+-| `q` en `GET /api/admin/content/jobs` | B├║squeda por folio desde el cliente |
+-| Actor `admin-mobile` | Distinguir recibos de idempotencia |
+-
+-`Origin` ausente (cliente nativo) sigue permitido; un `Origin` de otro host sigue rechazado. Logout revoca la sesi├│n en SQLite.
+-
+-No se usa `/api/internal/content/publish-live` ni el secreto de webhook desde el m├│vil.
+-
+-## Funciones de la app
+-
+-Implementadas en Flutter:
+-
+-- Login / logout con `flutter_secure_storage`
+-- Inicio (resumen + pausa/reanudaci├│n del estudio)
+-- Cola de contenido con filtros y b├║squeda
+-- Detalle: imagen, texto, versi├│n, redes, enlaces FB/IG
+-- Acciones: aprobar, rechazar, aprobar y programar, reprogramar
+-- Publicar ahora con di├ílogo de confirmaci├│n + idempotency key
+-- Reintentar red fallida; bloqueo visible si hay `UNCERTAIN`
+-- Crear contenido desde galer├¡a/c├ímara, hasta 8 fotos
+-- Solicitudes (estado), agenda (confirmar/completar/cancelar), clientes
+-- Lotes, campa├▒as (pausar), centro de fallos
+-- Estados de carga/vac├¡o/error/sin conexi├│n
+-- Fechas etiquetadas America/Panama
+-- Aviso expl├¡cito: video/Reels/carrusel no soportados
+-
+-## Verificaci├│n ejecutada
+-
+-| Prueba | Resultado |
+-| --- | --- |
+-| `flutter analyze` | PASS (4 infos, 0 errores) |
+-| `flutter test` (API mock + login widget) | PASS 6/6 |
+-| `flutter build apk --debug` | PASS |
+-| `flutter build apk --release` | PASS (firma debug) |
+-| Emulador AVD `Homestead_API36` | Creado; qued├│ `offline` en este host. Instalaci├│n/UI en emulador: **NO PROBADO** |
+-| Tel├⌐fono f├¡sico | **NO PROBADO** |
+-| Publicaci├│n real / mensajes a clientes / reintentos hist├│ricos | **No autorizados** en esta tarea |
+-| Lectura producci├│n autenticada | Pendiente de desplegar las APIs Bearer/listas |
+-
+-Las pruebas de escritura/publicaci├│n del cliente usan HTTP mockeado. No se presentaron resultados simulados como publicaciones reales.
+-
+-## Compatibilidad y despliegue
+-
+-La app **no** est├í operativa contra producci├│n hasta desplegar el backend con:
+-
+-1. Auth Bearer + login `session` para `control-mobile`
+-2. `GET /api/admin/service-requests`
+-3. `GET /api/admin/customers`
+-4. `q` en jobs
+-
+-Cambios locales listos en el repo. Recrear solo `homestead_web` con el commit que los contenga. No hace falta segundo dominio ni tocar n8n/Telegram/Meta.
+-
+-Contra un backend aislado (`npm run control:dev`) se puede ejercitar login/mutaciones con Graph simulado, sin publicar en Meta.
+-
+-## Pendientes
+-
+-- Keystore de producci├│n Homestead y firma release real
+-- Smoke en emulador/dispositivo cuando el AVD arranque con hardware acceleration
+-- Despliegue VPS de las APIs m├│viles
+-- Prueba de lectura autenticada en `https://homestead.lat` tras el deploy
+-- Publicaci├│n controlada futura (requiere autorizaci├│n nueva; la de la cola ya se consumi├│)
+-
+-## Rama / commit
+-
+-- Rama: `main`
+-- Commit: `b23699d5af1c8a10b8ddd68c3a0ed53f7a7d1dbe` (`feat(control): add Flutter Android app and mobile admin auth`)
+-- Remote: `origin/main` (pushed)
++# 13 ΓÇö Homestead Control Flutter Android
+
++
+
++Fecha: 2026-10-03 America/Panama (cierre etapa aislada + A06).
+
++
+
++## Entrega
+
++
+
++| ├ìtem | Valor |
+
++| --- | --- |
+
++| Carpeta | `apps/homestead_control_mobile` |
+
++| applicationId | `lat.homestead.control` |
+
++| versionName / versionCode | `1.1.0` / `2` |
+
++| Android m├¡nimo | API 24 |
+
++| targetSdk | 36 |
+
++| APK **producci├│n** (instalado ahora en A06) | `apps/homestead_control_mobile/dist/homestead-control-1.1.0+2-debug.apk` |
+
++| SHA-256 prod | `D677093C8E182E4968B0AF9DA1E70F7C925CB0A1DCE167081352C6CD33BED013` |
+
++| API_BASE prod | `https://homestead.lat` |
+
++| APK **aislado** (solo pruebas) | `ΓÇª/homestead-control-1.1.0+2-isolated-debug.apk` |
+
++| SHA-256 aislado | `8D92C37BB0D3A275180A58403A0FACF34B1D677B77F2AF46DB738DA59ECFFA1E` |
+
++| API_BASE aislado | `http://127.0.0.1:3000` (+ `adb reverse`) |
+
++| Firma | Debug keystore. **No** es firma de release Play |
+
++| Tel├⌐fono | Samsung Galaxy A06 (`SM-A065M`, `R8YYA17KR3V`, Android 15) |
+
++
+
++**Estado del tel├⌐fono al cerrar esta etapa:** APK de producci├│n reinstado, `adb reverse` eliminado, login **sin** banner `ENTORNO DE PRUEBA` (evidencia `evidence/a06-isolated/99-restored-prod-login.png`).
+
++
+
++## Qu├⌐ se implement├│
+
++
+
++### Carruseles / multi-foto (motor compartido)
+
++
+
++- 2+ fotos: elecci├│n **├ílbum** vs **una publicaci├│n por foto**.
+
++- ├ülbum ΓåÆ `format=CAROUSEL`, `publish_mode=album`, orden `media_order_json`.
+
++- Instagram: hijos `is_carousel_item` + padre `CAROUSEL` + `media_publish`.
+
++- Facebook: fotos `published=false` + `/feed` `attached_media`.
+
++- Reordenar/quitar: `POST ΓÇª/jobs/:id/media` **invalida** `approved_version`.
+
++- Fallos parciales / UNCERTAIN / retry: `publishJob` compartido (sin publicador paralelo).
+
++
+
++### Rechazo / cancelaci├│n / info / reapertura
+
++
+
++- `CANCELLED` + `disposition_kind` (`REJECT` | `CANCEL`).
+
++- Nota interna privada + mensaje al cliente; outbox `service_request_notify_outbox` idempotente.
+
++- Reapertura a `CONTACTED` sin recuperar cita.
+
++- **Fix A06:** doble toque con misma `idempotencyKey` en reject/cancel ya dispuesto ΓåÆ `ok` + `already` (antes 409 `not_rejectable`).
+
++
+
++### Revisi├│n de seguridad
+
++
+
++- Marca `security_review_required` + auditor├¡a.
+
++- Bloquea `createAppointment`, concierge auto-confirm, y **confirm/reschedule** de citas existentes (`PATCH /api/admin/appointments/:id` ΓåÆ 409).
+
++
+
++### Aislamiento / simulaci├│n
+
++
+
++- `control:dev` + `HOMESTEAD_CONTROL_ISOLATED`; Meta/SMTP/Telegram/n8n vac├¡os y simulados.
+
++- Debug-only cleartext `127.0.0.1` en APK debug.
+
++- Endpoint **solo aislado** `GET/POST /api/admin/control-dev/sim` (escenarios Graph + notify `fail_once`).
+
++
+
++## Verificaci├│n
+
++
+
++| Prueba | Tipo | Resultado |
+
++| --- | --- | --- |
+
++| `npx tsx scripts/control-carousel-disposition-behavior.mjs` | simulaci├│n in-process | PASS |
+
++| `npx tsx scripts/test-homestead-control.mjs` | simulaci├│n in-process | PASS |
+
++| `node scripts/control-physical-a06-matrix.mjs` | API aislada + simulaci├│n | **25/25 PASS** |
+
++| `flutter analyze` | implementaci├│n | PASS |
+
++| Instalaci├│n A06 aislada + banner `127.0.0.1:3000` | f├¡sica | PASS |
+
++| UI carrusel orden/quitar (HC-2026-000001) | f├¡sica | PASS |
+
++| UI notas internas / disposici├│n / reopen forms | f├¡sica | PASS |
+
++| Security bloquea confirm/reschedule | API aislada | PASS |
+
++| Cancel libera slot | API aislada | PASS |
+
++| Doble toque / parcial FB / UNCERTAIN / notify retry / sesi├│n revocada | API+sim | PASS |
+
++| Publicaci├│n Meta real / email cliente real | real externa | **NO ejecutada** |
+
++| Deploy VPS carrusel+disposici├│n | producci├│n | **PENDIENTE de aprobaci├│n** |
+
++
+
++Evidencia: `docs/auditoria-homestead-app/evidence/a06-isolated/` (+ `README.md` con clasificaci├│n).
+
++
+
++## Certificaci├│n
+
++
+
++**No se declara certificaci├│n completa.** Cubierto: implementaci├│n + aislado (simulaci├│n + f├¡sica A06). Pendiente para producci├│n: commit/push autorizado, `deploy-control-vps.sh`, smoke admin/m├│vil en `homestead.lat`, y solo entonces pruebas reales externas si se autorizan.
+
++
+
++## Plan de despliegue y reversi├│n (para aprobar)
+
++
+
++**A├║n no desplegado.** El VPS puede seguir en SHA previo (p. ej. auth m├│vil `545c6e7`).
+
++
+
++### Precondiciones
+
++
+
++1. Commit/push del ├írbol local (carrusel, disposici├│n, security, Flutter 1.1.0+2, fix idempotencia) cuando lo autorices.
+
++2. Ventana de mantenimiento breve; no tocar n8n/Telegram/Meta tokens/.env salvo lo necesario para el build.
+
++3. Confirmar en VPS: `HOMESTEAD_CONTROL_ISOLATED` **ausente**.
+
++
+
++### Pasos propuestos (con respaldo)
+
++
+
++```text
+
++# En VPS (tras subir tarball/git del SHA aprobado):
+
++/opt/apps/homestead/deploy/vps/deploy-control-vps.sh <SHA>
+
++```
+
++
+
++El script:
+
++
+
++1. Etiqueta imagen Docker `homestead-homestead_web:pre-control-<stamp>`.
+
++2. Backup WAL-safe SQLite + media ΓåÆ `/opt/backups/homestead-pre-control-<stamp>/` + `manifest.json`.
+
++3. Prueba de restore **aislada** en `/tmp/hs-restore-test-<stamp>` (nunca sobre la DB de producci├│n).
+
++4. Build/recreate solo `homestead_web`.
+
++5. Health/ready 200; no apaga dry-run global ni force-live Meta.
+
++
+
++### Verificaci├│n post-deploy (lectura + mutaci├│n controlada)
+
++
+
++- `HOMESTEAD_CONTROL_ISOLATED` ausente; `CONTENT_DRY_RUN` / `CONTENT_PUBLISH_ENABLED` intactos.
+
++- Login admin web + Bearer m├│vil contra `https://homestead.lat`.
+
++- Smoke lectura: home contenido, una solicitud, una cita.
+
++- **No** publicar en redes ni enviar mensajes a clientes reales en el smoke inicial salvo orden expl├¡cita.
+
++
+
++### Rollback
+
++
+
++```text
+
++docker tag homestead-homestead_web:pre-control-<stamp> homestead-homestead_web:latest
+
++# recreate solo homestead_web
+
++```
+
++
+
++SQLite de producci├│n **no** se restaura encima salvo incidente; el backup queda en `/opt/backups/homestead-pre-control-*`.
+
++
+
++### Resultado concreto para tu aprobaci├│n
+
++
+
++| Pregunta | Respuesta |
+
++| --- | --- |
+
++| ┬┐Se puede desplegar ya el c├│digo de esta etapa? | **S├¡, tras commit/push que autorices** ΓÇö pruebas aisladas/A06 cerradas para el alcance declarado. |
+
++| ┬┐Hay riesgo de publicar en Meta al desplegar? | Solo si el VPS ya tiene publish live; el deploy **no** cambia tokens ni force-live. Smoke inicial recomendado en lectura. |
+
++| ┬┐El A06 qued├│ en pruebas? | **No.** Usa `https://homestead.lat` (APK prod SHA `D677ΓÇª`). |
+
++| ┬┐Qu├⌐ apruebas exactamente? | Ejecutar `deploy-control-vps.sh <SHA>` en VPS con el respaldo/rollback anteriores. |
+
++
+
++## Limitaciones
+
++
+
++- Video / Reels / Stories: no.
+
++- Email cliente en prod depende de SMTP; fallo ΓåÆ outbox PENDING/FAILED con reintentos.
+
++- WhatsApp al cliente: asistido (borrador), no API masiva.
+
++- Telegram no crea ├ílbumes autom├íticamente.
+
++- APK firmado debug.
+
++
+
++## Rama / commits
+
++
+
++- Auth m├│vil previo: `545c6e7` (desplegado).
+
++- Esta etapa: cambios locales (incl. fix doble-toque + `control-dev/sim`). Crear commit/push cuando se autorice.
+
++
+\ No newline at end of file

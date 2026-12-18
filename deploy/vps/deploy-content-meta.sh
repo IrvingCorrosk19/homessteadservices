@@ -26,7 +26,8 @@ if wanted.get("CONTENT_MODE", "ASSISTED") not in ("", "ASSISTED"):
 PY
 test -f /tmp/homestead-deploy.tar.gz
 mkdir -p /opt/apps/homestead
-tar -xzf /tmp/homestead-deploy.tar.gz -C /opt/apps/homestead
+# Never overwrite live SQLite or env from the tarball.
+tar -xzf /tmp/homestead-deploy.tar.gz -C /opt/apps/homestead --exclude='data' --exclude='deploy/vps/.env'
 rm -f /tmp/homestead-deploy.tar.gz
 mkdir -p /opt/apps/homestead/deploy/vps
 cp -a /tmp/homestead.env.preserve /opt/apps/homestead/deploy/vps/.env
@@ -34,6 +35,9 @@ rm -f /tmp/homestead.env.preserve
 test -f /opt/apps/homestead/src/lib/content-publish-policy.ts
 test -f /opt/apps/homestead/src/app/api/content/media/route.ts
 test -f /opt/apps/homestead/src/app/api/internal/content/meta-status/route.ts
+test -f /opt/apps/homestead/src/app/api/internal/content/campaign-ops/route.ts
+test -f /opt/apps/homestead/src/app/api/internal/content/publish-live/route.ts
+test -f /opt/apps/homestead/src/lib/campaign-engine.ts
 grep -q 'CONTENT_PUBLISH_ENABLED' /opt/apps/homestead/deploy/vps/docker-compose.yml
 grep -q 'FACEBOOK_PAGE_ID' /opt/apps/homestead/deploy/vps/docker-compose.yml
 test -f /opt/apps/homestead/deploy/vps/.env

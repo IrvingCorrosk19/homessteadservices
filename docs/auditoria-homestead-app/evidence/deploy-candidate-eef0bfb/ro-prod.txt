@@ -1,0 +1,32 @@
+PROBE_AT=2026-10-17T22:15:52-05:00
+DEPLOYED_SHA=d104ad6
+Image=sha256:81f7069b371e702ddaf65a4ca617295878bca243d0b8db026d219849b88ff7f1 Status=running Health=healthy Created=2026-10-17T07:48:10.660565783Z
+=== ENV (names/presence only) ===
+AI_CONCIERGE_ENABLED=true
+AI_CONCIERGE_ENGINE=n8n
+AI_CONCIERGE_N8N_MODE=remote
+AI_CONCIERGE_AGENT_VERSION=MISSING
+AI_CONCIERGE_DRY_RUN=false
+AI_CONCIERGE_CREATE_LEADS=true
+AI_CONCIERGE_TURN_TIMEOUT_MS=45000
+N8N_CONCIERGE_TURN_WEBHOOK_URL=SET len=48
+N8N_CONCIERGE_AGENT_V4_WEBHOOK_URL=MISSING
+N8N_CONTROL_PUSH_WEBHOOK_URL=SET len=46
+DATA_DIR=/app/data
+CONCIERGE_INTERNAL_SECRET=SET len=64
+OPENAI_API_KEY=SET len=164
+N8N_HOMESTEAD_WEBHOOK_SECRET=SET len=64
+=== CODE MARKERS ===
+agent_turn=no
+supervised=no
+=== SQLITE SCHEMA (no PII) ===
+-rw-rw-r--    1 homestead homestead   2138112 Oct 18 02:20 /app/data/homestead.sqlite
+sh: sqlite3: not found
+conv_count=sh: sqlite3: not found
+
+sh: sqlite3: not found
+agent_version_col=sh: sqlite3: not found
+sr_count=sh: sqlite3: not found
+appt_count=sh: sqlite3: not found
+sr_conversation_id_col=sh: sqlite3: not found
+=== N8N WORKFLOWS (concierge only) ===

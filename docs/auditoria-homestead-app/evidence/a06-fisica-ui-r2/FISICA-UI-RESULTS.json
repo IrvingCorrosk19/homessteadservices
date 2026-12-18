@@ -1,0 +1,112 @@
+﻿{
+    "failed":  0,
+    "passed":  9,
+    "total":  9,
+    "albumId":  "HC-2026-000046",
+    "requestId":  "HS-2026-000011",
+    "versionName":  "1.1.6",
+    "versionCode":  8,
+    "isolated":  true,
+    "backendCommit":  "2964773eb9784d62637067a0333de47c7c3a6a7f",
+    "note":  "PASS only from device screenshots/UI; HTTP matrix not counted as fisica_ui",
+    "results":  [
+                    {
+                        "detail":  {
+                                       "backendCommit":  "2964773eb9784d62637067a0333de47c7c3a6a7f",
+                                       "isolated":  true,
+                                       "versionCode":  "versionCode=8 minSdk=24 targetSdk=36",
+                                       "versionName":  "versionName=1.1.6",
+                                       "lastUpdate":  "lastUpdateTime=2026-10-03 11:01:14"
+                                   },
+                        "result":  "PASS",
+                        "name":  "Entorno: APK 1.1.6+8 + aislado + commit",
+                        "evidence":  "device-package.txt;session-check.json;EVID-home-entorno-aislado.png",
+                        "kind":  "fisica_ui"
+                    },
+                    {
+                        "detail":  {
+                                       "banner":  "ENTORNO DE PRUEBA · 127.0.0.1:3000"
+                                   },
+                        "result":  "PASS",
+                        "name":  "Login UI muestra entorno aislado",
+                        "evidence":  "EVID-home-entorno-aislado.png",
+                        "kind":  "fisica_ui"
+                    },
+                    {
+                        "detail":  {
+                                       "albumId":  "HC-2026-000046"
+                                   },
+                        "result":  "PASS",
+                        "name":  "Abrir álbum seed desde lista",
+                        "evidence":  "06-album-detalle.png",
+                        "kind":  "fisica_ui"
+                    },
+                    {
+                        "detail":  {
+                                       "albumId":  "HC-2026-000046",
+                                       "reorderControls":  true,
+                                       "containNote":  "Contiene = sin recortar la marca",
+                                       "watermark":  "HOMESTEAD SERVICES on Final 1/3"
+                                   },
+                        "result":  "PASS",
+                        "name":  "UI A06: preview watermark contain + álbum reorder",
+                        "evidence":  "EVID-preview-watermark-contain.png;EVID-album-fotos-reorder-controls.png;EVID-album-fotos-quitar-controls.png",
+                        "kind":  "fisica_ui"
+                    },
+                    {
+                        "detail":  {
+                                       "controls":  "up/down/trash on 3 slides"
+                                   },
+                        "result":  "PASS",
+                        "name":  "UI reordenar fotos",
+                        "evidence":  "EVID-album-fotos-reorder-controls.png",
+                        "kind":  "fisica_ui"
+                    },
+                    {
+                        "detail":  {
+                                       "trashIcons":  true
+                                   },
+                        "result":  "PASS",
+                        "name":  "UI diálogo quitar foto",
+                        "evidence":  "EVID-album-fotos-quitar-controls.png",
+                        "kind":  "fisica_ui"
+                    },
+                    {
+                        "detail":  {
+                                       "regenButton":  true,
+                                       "context":  "fisica ui r2"
+                                   },
+                        "result":  "PASS",
+                        "name":  "UI editar/regenerar texto",
+                        "evidence":  "10-regen-dialog.png;11-despues-regen.png;25-security-form-r2.png",
+                        "kind":  "fisica_ui"
+                    },
+                    {
+                        "detail":  {
+                                       "statusSeen":  "AWAITING_APPROVAL/APPROVED path",
+                                       "approveVisible":  true
+                                   },
+                        "result":  "PASS",
+                        "name":  "UI aprobar y publicar simulado",
+                        "evidence":  "13-despues-aprobar.png;14-despues-publicar.png",
+                        "kind":  "fisica_ui"
+                    },
+                    {
+                        "detail":  {
+                                       "rejectValidation":  "reason_required",
+                                       "security":  "Marcar revisión seguridad",
+                                       "securityModal":  true,
+                                       "disposition":  [
+                                                           "Rechazar",
+                                                           "Cancelar",
+                                                           "Pedir info"
+                                                       ],
+                                       "requestId":  "HS-2026-000011"
+                                   },
+                        "result":  "PASS",
+                        "name":  "UI A06: disposición / notas internas / security forms",
+                        "evidence":  "EVID-solicitudes-lista.png;EVID-solicitud-disposicion-botones.png;EVID-rechazo-reason-required.png;EVID-security-form-modal.png",
+                        "kind":  "fisica_ui"
+                    }
+                ]
+}

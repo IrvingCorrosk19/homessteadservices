@@ -1,0 +1,12 @@
+﻿ .../android/app/src/debug/AndroidManifest.xml      |  12 +-
+ .../android/app/src/main/AndroidManifest.xml       |   1 +
+ .../main/res/drawable-v21/launch_background.xml    |  11 +-
+ .../src/main/res/drawable/launch_background.xml    |  11 +-
+ apps/homestead_control_mobile/lib/main.dart        |  28 +-
+ .../lib/screens/appointments_screen.dart           | 405 +++++++++++++++++++--
+ .../lib/screens/home_screen.dart                   |  12 +-
+ .../lib/screens/login_screen.dart                  |  32 +-
+ .../lib/screens/requests_screen.dart               | 115 ++++--
+ .../lib/util/panama_time.dart                      |  19 +-
+ .../13-HOMESTEAD-CONTROL-FLUTTER-ANDROID.md        | 267 +++++++-------
+ 11 files changed, 667 insertions(+), 246 deletions(-)

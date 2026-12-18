@@ -222,6 +222,9 @@ export function cancelServiceRequest(input: CancelServiceRequestInput): CancelSe
       addRevenueEvent(requestId, "SERVICE_REQUEST_CANCELLED");
       for (const haId of cancelledAppointmentIds) {
         addRevenueEvent(requestId, "APPOINTMENT_CANCELLED_WITH_REQUEST");
+        void import("@/lib/control-push")
+          .then((m) => m.cancelAppointmentPushReminders(haId, "request_cancelled"))
+          .catch(() => undefined);
         void haId;
       }
       resolveCancelledSignals(database, requestId);
@@ -344,6 +347,9 @@ export function cancelAppointmentOnly(input: CancelAppointmentOnlyInput): Cancel
       reason: sanitizeReason(input.reason || "").slice(0, 160),
     },
   });
+  void import("@/lib/control-push")
+    .then((m) => m.cancelAppointmentPushReminders(appointmentId, "appointment_cancelled"))
+    .catch(() => undefined);
   return {
     success: true,
     appointmentId,

@@ -1,0 +1,32 @@
+[
+  {
+    "user": "hola",
+    "status": 429,
+    "tools": []
+  },
+  {
+    "user": "tengo fuga en el lavamanos",
+    "status": 429,
+    "tools": []
+  },
+  {
+    "user": "estoy en san francisco, me llamo Pedro Dos, mi celular es 6677-8811",
+    "status": 429,
+    "tools": []
+  },
+  {
+    "user": "también necesito pintura en una pared después",
+    "status": 429,
+    "tools": []
+  },
+  {
+    "user": "quiero cancelar solo la de pintura si se abrió, y conservar la de plomería",
+    "status": 429,
+    "tools": []
+  },
+  {
+    "user": "no",
+    "status": 429,
+    "tools": []
+  }
+]

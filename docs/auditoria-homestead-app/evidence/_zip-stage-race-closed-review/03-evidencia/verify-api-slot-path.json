@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "cookie": "hs_cid=bdab4697-c62c-4651-ae78-9a29408e96e8",
+  "conversationId": "bdab4697-c62c-4651-ae78-9a29408e96e8",
+  "pick": "Me sirve la opción 1",
+  "appt": {
+    "appointment_id": "HA-65c8ef6c",
+    "date": "2026-10-18",
+    "start_time": "18:00",
+    "status": "CONFIRMED"
+  },
+  "cardWhen": "2026-10-18 18:00",
+  "dbWhen": "2026-10-18 18:00",
+  "transcript": [
+    {
+      "user": "Hola, tengo una fuga en el fregadero de la cocina",
+      "status": 200,
+      "reply": "Entiendo que tienes una fuga en el fregadero de la cocina. Podemos ayudarte con eso. ¿Tienes alguna preferencia de fecha y hora para que un técnico visite tu hogar? Si prefieres, podemos coordinarlo más adelante.",
+      "requestCard": null,
+      "conversationId": "bdab4697-c62c-4651-ae78-9a29408e96e8"
+    },
+    {
+      "user": "Soy Laura Smoke, mi teléfono es 65555001, estoy en Costa del Este apto 5A",
+      "status": 200,
+      "reply": "He registrado tu solicitud de plomería para atender la fuga en el fregadero de la cocina. Tu número de solicitud es HS-2026-000030. \n\nSi deseas coordinar una visita, por favor indícame tu preferencia de fecha y hora, o si prefieres, podemos dejarlo para más adelante.",
+      "requestCard": {
+        "publicId": "HS-2026-000030",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      },
+      "conversationId": "bdab4697-c62c-4651-ae78-9a29408e96e8"
+    },
+    {
+      "user": "¿Qué horarios tienen disponibles mañana o hoy?",
+      "status": 200,
+      "reply": "Tenemos disponibilidad para una visita mañana, domingo 18 de octubre, a las 6:00 p. m. ¿Te gustaría reservar este horario?",
+      "requestCard": {
+        "publicId": "HS-2026-000030",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      },
+      "conversationId": "bdab4697-c62c-4651-ae78-9a29408e96e8"
+    },
+    {
+      "user": "Me sirve la opción 1",
+      "status": 200,
+      "reply": "Tu cita ha sido confirmada para mañana, domingo 18 de octubre, a las 6:00 p. m. Un técnico de Homestead Services estará visitando tu hogar para atender la fuga en el fregadero de la cocina. Si necesitas hacer algún cambio o tienes alguna otra consulta, no dudes en avisarme.",
+      "requestCard": {
+        "publicId": "HS-2026-000030",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-18 18:00"
+      },
+      "conversationId": "bdab4697-c62c-4651-ae78-9a29408e96e8"
+    }
+  ]
+}

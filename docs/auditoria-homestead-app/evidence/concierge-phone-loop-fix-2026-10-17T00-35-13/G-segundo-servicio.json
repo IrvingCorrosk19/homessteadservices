@@ -1,0 +1,97 @@
+{
+  "label": "G-segundo-servicio",
+  "cid": "e9d638cc-bbc8-447c-913d-e56c64747faa",
+  "transcript": [
+    {
+      "user": "Soy Marta Prueba tel 63334455 en Paitilla, fuga de plomería debajo del lavamanos",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Quedó registrada HS-2026-000044 de plomería. Seguimos con lo que haga falta. Anoto: debajo del lavamanos. ¿Quieres que preparemos la solicitud con lo que ya tengo, o prefieres indicar un horario de visita?",
+      "turnId": "45b974ae-850d-4736-943e-ac0ec0761e96",
+      "status": "DONE",
+      "leadId": "HS-2026-000044",
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "también necesito un electricista por un tomacorriente",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Ya tienes una solicitud activa de Plomería (HS-2026-000044). ¿Quieres (1) seguir con esa, o (2) abrir otra de Electricidad? No reemplazo la primera sin que lo confirmes.",
+      "turnId": "37a0795e-4f94-4c7f-8f1a-0c68b8657c64",
+      "status": "DONE",
+      "leadId": "HS-2026-000044",
+      "engine": "n8n",
+      "error": ""
+    }
+  ],
+  "state": {
+    "service": "plumbing",
+    "problem": "también necesito un electricista por un tomacorriente",
+    "location": "Paitilla",
+    "name": "Marta Prueba tel",
+    "phone": "+50763334455",
+    "email": "",
+    "propertyType": "",
+    "preferredTime": "",
+    "preferredDate": "",
+    "intent": "",
+    "funnelStage": "DISCOVERY",
+    "leadTemperature": "COLD",
+    "photoCount": 0,
+    "contactStatus": "VALID",
+    "offeredSlots": [],
+    "pendingSlot": null,
+    "appointmentId": "",
+    "awaitingSlotSelection": false,
+    "slotOfferToken": "",
+    "activeLeadId": "HS-2026-000044",
+    "historicalSlotLabels": [],
+    "humanRequested": false,
+    "lastAvailabilityAt": "",
+    "detectedServices": [
+      "plumbing",
+      "electrical"
+    ],
+    "primaryService": "plumbing",
+    "secondaryServices": [
+      "plumbing"
+    ],
+    "facts": {
+      "location": "Paitilla",
+      "activeLeak": "reportada",
+      "lastUserText": "también necesito un electricista por un tomacorriente",
+      "turnAckFacts": "",
+      "problemLocation": "debajo del lavamanos",
+      "activeRequestCleared": "",
+      "lastActiveRequestId": "HS-2026-000044",
+      "lastAskBranch": "advance_or_slot",
+      "lastAskedField": "none",
+      "lastAck": "debajo del lavamanos|zona Paitilla",
+      "serviceRefinedFrom": "plumbing",
+      "serviceRefinedTo": "electrical",
+      "pendingSecondService": "electrical",
+      "parkedRequestId": "HS-2026-000044",
+      "parkedService": "plumbing",
+      "pendingConfirmation": "SECOND_SERVICE_CHOICE"
+    },
+    "urgency": "normal",
+    "bookingIntent": false,
+    "bookingStrategy": "TECH_REVIEW_FIRST",
+    "bookingSuspended": false,
+    "questionsAsked": 0,
+    "humanHandoffRequested": false,
+    "needsReview": false,
+    "factConfidence": {
+      "location": "EXPLICIT",
+      "name": "EXPLICIT",
+      "phone": "EXPLICIT",
+      "activeLeak": "HIGH_CONFIDENCE"
+    },
+    "corrections": []
+  },
+  "verdict": {
+    "asks_choice": true,
+    "no_silent_replace": true
+  }
+}

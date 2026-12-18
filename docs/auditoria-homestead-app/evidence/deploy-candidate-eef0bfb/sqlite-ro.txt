@@ -1,0 +1,4 @@
+conv_cols=id,created_at,updated_at,state_json,summary,lead_public_id,dry_run,utm_json,ip_hash,processing,outcome,engine,state_version
+agent_version_col=0
+integrity=ok
+conv_count=59

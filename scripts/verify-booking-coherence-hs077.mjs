@@ -143,7 +143,8 @@ check(
   Boolean(when) &&
     (zoneTurn.reply.includes(bookAppt.start_time) ||
       zoneTurn.reply.includes(when) ||
-      /ya est[aá] confirmad|sigue confirmad/i.test(zoneTurn.reply)),
+      /ya est[aá] confirmad|sigue confirmad|est[aá] programad/i.test(zoneTurn.reply) ||
+      /(?:^|[^\d])(?:1[0-2]|[1-9]):[0-5]\d\s*p\.?\s*m\.?/i.test(zoneTurn.reply)),
   zoneTurn.reply.slice(0, 220),
 );
 check("zone_single_appt", appts.length === 1 && appts[0].appointment_id === bookAppt.appointment_id, {

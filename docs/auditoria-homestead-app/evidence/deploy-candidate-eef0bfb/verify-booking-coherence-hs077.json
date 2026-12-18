@@ -1,0 +1,320 @@
+{
+  "ok": true,
+  "layer": "api+db+inject",
+  "baseShaNote": "built on b47f034 location PASS (kept separate)",
+  "leadId": "HS-2026-000085",
+  "conversationId": "6b59ea9d-342f-4e46-a911-f1a972e0b8c8",
+  "appointmentId": "HA-12bb15ea",
+  "when": "2026-10-19 16:00",
+  "leadIdInject": "HS-2026-000086",
+  "appointmentIdInject": "HA-ce2542c8",
+  "whenInject": "2026-10-19 18:00",
+  "injectActiveDuringMainFlow": false,
+  "checks": [
+    {
+      "name": "inject_cleared_before",
+      "ok": true,
+      "detail": "data\\agent-dev\\.concierge-test-inject"
+    },
+    {
+      "name": "book_persisted",
+      "ok": true,
+      "detail": {
+        "appt": {
+          "appointment_id": "HA-12bb15ea",
+          "date": "2026-10-19",
+          "start_time": "16:00",
+          "status": "CONFIRMED"
+        },
+        "stateAppt": "HA-12bb15ea"
+      }
+    },
+    {
+      "name": "book_reply_coherent",
+      "ok": true,
+      "detail": "La visita para atender la fuga en tu lavamanos ha sido confirmada para el lunes, 19 de octubre a las 4:00 p. m. en San Francisco. Si necesitas realizar algún cambio o tienes alguna pregunta adicional,"
+    },
+    {
+      "name": "book_card_matches_db",
+      "ok": true,
+      "detail": {
+        "card": {
+          "publicId": "HS-2026-000085",
+          "serviceLabel": "Plomería",
+          "status": "scheduled",
+          "when": "2026-10-19 16:00"
+        },
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "name": "zone_no_rebook_ask",
+      "ok": true,
+      "detail": "Gracias por confirmar la zona. La visita para atender la fuga en tu lavamanos está programada para el 19 de octubre a las 4:00 p. m. en San Francisco. Si necesitas realizar algún cambio o tienes alguna otra consulta, est"
+    },
+    {
+      "name": "zone_mentions_when",
+      "ok": true,
+      "detail": "Gracias por confirmar la zona. La visita para atender la fuga en tu lavamanos está programada para el 19 de octubre a las 4:00 p. m. en San Francisco. Si necesitas realizar algún cambio o tienes alguna otra consulta, est"
+    },
+    {
+      "name": "zone_single_appt",
+      "ok": true,
+      "detail": {
+        "count": 1,
+        "ids": [
+          "HA-12bb15ea"
+        ]
+      }
+    },
+    {
+      "name": "zone_card_still_scheduled",
+      "ok": true,
+      "detail": {
+        "publicId": "HS-2026-000085",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "name": "corr_address_updated",
+      "ok": true,
+      "detail": {
+        "location": "El Cangrejo",
+        "unit": "8"
+      }
+    },
+    {
+      "name": "corr_hs_synced",
+      "ok": true,
+      "detail": {
+        "hsLoc": "El Cangrejo"
+      }
+    },
+    {
+      "name": "corr_slot_preserved",
+      "ok": true,
+      "detail": {
+        "appts": [
+          {
+            "appointment_id": "HA-12bb15ea",
+            "date": "2026-10-19",
+            "start_time": "16:00",
+            "status": "CONFIRMED"
+          }
+        ],
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "name": "corr_no_rebook_ask",
+      "ok": true,
+      "detail": "Actualicé la dirección a El Cangrejo, apto 8. Tu visita sigue confirmada para 2026-10-19 16:00. No hace falta volver a reservar."
+    },
+    {
+      "name": "corr_reply_affirms_visit",
+      "ok": true,
+      "detail": "Actualicé la dirección a El Cangrejo, apto 8. Tu visita sigue confirmada para 2026-10-19 16:00. No hace falta volver a reservar."
+    },
+    {
+      "name": "corr_card_matches",
+      "ok": true,
+      "detail": {
+        "publicId": "HS-2026-000085",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "name": "reload_single_appt",
+      "ok": true,
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "name": "reload_no_rebook_ask",
+      "ok": true,
+      "detail": "Perfecto, todo está en orden. La visita para atender la fuga en tu lavamanos está confirmada para el 19 de octubre a las 4:00 p. m. en El Cangrejo, apartamento 8. Si necesitas más ayuda, aquí estoy."
+    },
+    {
+      "name": "reload_card",
+      "ok": true,
+      "detail": {
+        "publicId": "HS-2026-000085",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "name": "inject_cleared_after",
+      "ok": true,
+      "detail": "cleared"
+    },
+    {
+      "name": "inject_persisted",
+      "ok": true,
+      "detail": {
+        "appointment_id": "HA-ce2542c8",
+        "date": "2026-10-19",
+        "start_time": "18:00",
+        "status": "CONFIRMED"
+      }
+    },
+    {
+      "name": "inject_reply_has_when",
+      "ok": true,
+      "detail": "Tu solicitud HS-2026-000086 ya quedó registrada y la visita quedó en 2026-10-19 18:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso."
+    },
+    {
+      "name": "inject_no_retry_ask",
+      "ok": true,
+      "detail": "Tu solicitud HS-2026-000086 ya quedó registrada y la visita quedó en 2026-10-19 18:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso."
+    },
+    {
+      "name": "inject_card_scheduled",
+      "ok": true,
+      "detail": {
+        "card": {
+          "publicId": "HS-2026-000086",
+          "serviceLabel": "Plomería",
+          "status": "scheduled",
+          "when": "2026-10-19 18:00"
+        },
+        "when2": "2026-10-19 18:00"
+      }
+    },
+    {
+      "name": "inject_error_fact",
+      "ok": true,
+      "detail": {
+        "fact": "openai_reply_after_persist_failure",
+        "reply": "Tu solicitud HS-2026-000086 ya quedó registrada y la visita quedó en 2026-10-19 18:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si qu"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "user": "Hola, tengo una fuga en el lavamanos de la cocina",
+      "reply": "Entiendo que tienes una fuga en el lavamanos de la cocina. ¿Podrías indicarme en qué zona o barrio de Panamá te encuentras? Esto me ayudará a coordinar mejor la asistencia.",
+      "card": null
+    },
+    {
+      "user": "Soy Vera Book, teléfono 65502258, vivo en San Francisco apto 4",
+      "reply": "He registrado tu solicitud para atender la fuga en el lavamanos de la cocina en San Francisco. El número de referencia de tu solicitud es HS-2026-000085.\n\nSi tienes alguna preferencia de fecha y hora para la visita, por favor házmelo saber y puedo verificar la disponibilidad.",
+      "card": {
+        "publicId": "HS-2026-000085",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "¿Qué horarios tienen disponibles?",
+      "reply": "Tenemos los siguientes horarios disponibles para atender la fuga en tu lavamanos:\n\n- Lunes, 19 de octubre a las 4:00 p. m.\n- Lunes, 19 de octubre a las 6:00 p. m.\n- Martes, 20 de octubre a las 8:00 a. m.\n- Martes, 20 de octubre a las 10:00 a. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para proceder ",
+      "card": {
+        "publicId": "HS-2026-000085",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "Me sirve 4:00 p. m.",
+      "reply": "La visita para atender la fuga en tu lavamanos ha sido confirmada para el lunes, 19 de octubre a las 4:00 p. m. en San Francisco. Si necesitas realizar algún cambio o tienes alguna pregunta adicional, no dudes en decírmelo.",
+      "card": {
+        "publicId": "HS-2026-000085",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "user": "ok, confirmo la zona",
+      "reply": "Gracias por confirmar la zona. La visita para atender la fuga en tu lavamanos está programada para el 19 de octubre a las 4:00 p. m. en San Francisco. Si necesitas realizar algún cambio o tienes alguna otra consulta, estoy aquí para ayudarte.",
+      "card": {
+        "publicId": "HS-2026-000085",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "user": "Me equivoqué, es en El Cangrejo, apartamento 8",
+      "reply": "Actualicé la dirección a El Cangrejo, apto 8. Tu visita sigue confirmada para 2026-10-19 16:00. No hace falta volver a reservar.",
+      "card": {
+        "publicId": "HS-2026-000085",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "user": "solo confirmo que quedó todo bien",
+      "reply": "Perfecto, todo está en orden. La visita para atender la fuga en tu lavamanos está confirmada para el 19 de octubre a las 4:00 p. m. en El Cangrejo, apartamento 8. Si necesitas más ayuda, aquí estoy.",
+      "card": {
+        "publicId": "HS-2026-000085",
+        "status": "scheduled",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "user": "Hola, tengo una fuga en el fregadero",
+      "reply": "Entiendo que tienes una fuga en el fregadero. Podemos ayudarte con eso. ¿Podrías decirme en qué área de Panamá te encuentras para verificar la disponibilidad de nuestros servicios?",
+      "card": null
+    },
+    {
+      "user": "Soy Nora Persist, teléfono 65511909, estoy en Costa del Este apto 2B",
+      "reply": "He registrado tu solicitud para atender la fuga en el fregadero en Costa del Este. El número de solicitud es HS-2026-000086. Si deseas coordinar una visita para un día y hora específicos, por favor házmelo saber y puedo verificar la disponibilidad.",
+      "card": {
+        "publicId": "HS-2026-000086",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "¿Qué horarios tienen mañana?",
+      "reply": "Para mañana, tenemos disponibilidad a las 6:00 p.m. ¿Te gustaría reservar este horario para atender la fuga en el fregadero?",
+      "card": {
+        "publicId": "HS-2026-000086",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "Me sirve 6:00 p. m.",
+      "reply": "Tu solicitud HS-2026-000086 ya quedó registrada y la visita quedó en 2026-10-19 18:00. Eso ya quedó guardado en sistema; no hace falta repetir la reserva. Si quieres, dime el siguiente paso.",
+      "card": {
+        "publicId": "HS-2026-000086",
+        "status": "scheduled",
+        "when": "2026-10-19 18:00"
+      }
+    },
+    {
+      "user": "Quiero cancelar la solicitud completa",
+      "reply": "¿Confirmas que deseas cancelar la solicitud HS-2026-000086? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+      "card": {
+        "publicId": "HS-2026-000086",
+        "status": "cancel_pending",
+        "when": "2026-10-19 18:00"
+      }
+    },
+    {
+      "user": "sí",
+      "reply": "La solicitud HS-2026-000086 ha sido cancelada con éxito. Si necesitas ayuda en el futuro, no dudes en contactarnos.",
+      "card": null
+    },
+    {
+      "user": "Quiero cancelar la solicitud completa",
+      "reply": "¿Confirmas que deseas cancelar la solicitud HS-2026-000085? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+      "card": {
+        "publicId": "HS-2026-000085",
+        "status": "cancel_pending",
+        "when": "2026-10-19 16:00"
+      }
+    },
+    {
+      "user": "sí",
+      "reply": "La solicitud ha sido cancelada exitosamente. Si necesitas ayuda en el futuro, no dudes en contactarnos. Estoy aquí para asistirte en lo que necesites.",
+      "card": null
+    }
+  ]
+}

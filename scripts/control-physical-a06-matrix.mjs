@@ -2,7 +2,7 @@
  * Matriz A06 vs control:dev (HTTP al mismo backend que el APK vía adb reverse).
  * No toca producción. Escribe evidencia JSON en docs/auditoria-homestead-app/evidence/a06-isolated.
  */
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -113,33 +113,84 @@ const auth = await login();
   );
 }
 
-// --- Content: media reorder invalidates approval (use freshly created album, not stale seed) ---
+// --- Content: media reorder invalidates approval (fresh unpublished album only) ---
 {
-  // Prefer recent album from stabilize final, else create one
-  let albumId = "HC-2026-000016";
-  let media = await jget(auth, `/api/admin/content/jobs/${albumId}/media`);
-  let items = media.json.media || [];
-  if (items.length < 3) {
-    albumId = "";
-    const jobs = await jget(auth, "/api/admin/content/jobs");
-    const album = (jobs.json.jobs || []).find(
-      (j) => (j.publishMode === "album" || j.format === "CAROUSEL") && (j.mediaCount >= 3 || true),
+  const sharp = (await import("sharp")).default;
+  const colors = [
+    { r: 20, g: 90, b: 140 },
+    { r: 140, g: 60, b: 20 },
+    { r: 40, g: 120, b: 60 },
+  ];
+  const buffers = [];
+  for (const bg of colors) {
+    buffers.push(
+      Buffer.from(
+        await sharp({ create: { width: 1080, height: 1350, channels: 3, background: bg } })
+          .jpeg()
+          .toBuffer(),
+      ),
     );
-    if (album?.publicId) {
-      albumId = album.publicId;
-      media = await jget(auth, `/api/admin/content/jobs/${albumId}/media`);
-      items = media.json.media || [];
-    }
   }
+  const form = new FormData();
+  form.set("note", "matriz media reorder");
+  form.set("publishMode", "album");
+  form.set("batchKey", `phys-media-${Date.now()}`);
+  buffers.forEach((bytes, i) => {
+    form.append("files", new Blob([new Uint8Array(bytes)], { type: "image/jpeg" }), `mr-${i + 1}.jpg`);
+  });
+  const ingest = await fetch(`${BASE}/api/admin/content/intake`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${auth.session}`,
+      "X-Homestead-Client": "control-mobile",
+      "X-CSRF-Token": auth.csrf,
+    },
+    body: form,
+  });
+  const ingested = await ingest.json().catch(() => ({}));
+  let albumId = ingested.publicId || "";
+  let ready = false;
+  for (let i = 0; i < 60 && albumId; i++) {
+    const card = await jget(auth, `/api/admin/content/jobs/${albumId}`);
+    const st = String(card.json.job?.status || card.json.status || "").toUpperCase();
+    if (["AWAITING_APPROVAL", "APPROVED", "NEEDS_REVIEW"].includes(st)) {
+      ready = true;
+      break;
+    }
+    if (st === "FAILED") break;
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  // Approve so we can prove reorder clears approval
+  if (ready && albumId) {
+    const before = await jget(auth, `/api/admin/content/jobs/${albumId}`);
+    const verApprove = Number(before.json.job?.version || before.json.version || 1);
+    await jpost(auth, `/api/admin/content/jobs/${albumId}/action`, {
+      action: "approve",
+      version: verApprove,
+      confirm: true,
+      idempotencyKey: `phys-media-ap-${Date.now()}`,
+    });
+  }
+  let media = albumId ? await jget(auth, `/api/admin/content/jobs/${albumId}/media`) : { json: {} };
+  let items = media.json.media || [];
   const ids = items.map((m) => m.assetId || m.id).filter(Boolean);
-  record("Álbum seed con 3 fotos", "api_aislada", ids.length >= 3, {
+  record("Álbum fresco con 3 fotos (no seed publicado)", "api_aislada", ready && ids.length >= 3, {
     count: ids.length,
     publishMode: media.json.publishMode,
     publicId: albumId,
+    ingestOk: ingested.ok !== false,
   });
   if (ids.length >= 3 && albumId) {
+    const contentVersion = Number(media.json.contentVersion || 1);
     const reordered = [ids[2], ids[0], ids[1]];
-    const upd = await jpost(auth, `/api/admin/content/jobs/${albumId}/media`, { order: reordered });
+    const upd = await jpost(auth, `/api/admin/content/jobs/${albumId}/media`, {
+      order: reordered,
+      expectedVersion: contentVersion,
+    });
+    // Missing version must fail (no server fallback)
+    const missing = await jpost(auth, `/api/admin/content/jobs/${albumId}/media`, {
+      order: [ids[0], ids[1], ids[2]],
+    });
     const job = await jget(auth, `/api/admin/content/jobs/${albumId}`);
     const card = job.json.job || job.json;
     const approvedCleared = card.approvedVersion == null || card.approvedVersion === 0;
@@ -149,14 +200,24 @@ const auth = await login();
     record(
       "Cambio de imágenes invalida aprobación",
       "api_aislada",
-      upd.ok && (approvedCleared || statusOk || upd.json.ok),
+      upd.json.ok === true && (approvedCleared || statusOk),
       {
-        updOk: upd.ok,
+        updOk: upd.json.ok,
+        error: upd.json.error,
         status: card.status,
         approvedVersion: card.approvedVersion,
         displayState: card.displayState,
         lastError: card.lastError,
+        contentVersion: upd.json.contentVersion,
+        publicId: albumId,
       },
+    );
+    record(
+      "Media sin expectedVersion rechazada",
+      "api_aislada",
+      missing.json.ok === false &&
+        (missing.json.error === "version_required" || missing.json.error === "stale_version"),
+      { error: missing.json.error, status: missing.status },
     );
   }
 }
@@ -342,10 +403,17 @@ const auth = await login();
 
 // --- Stale version edit + concurrency (API) ---
 {
+  // Prefer a fresh awaiting job without uncertain/published pubs
   const jobs = await jget(auth, "/api/admin/content/jobs");
-  const editable = (jobs.json.jobs || []).find((j) =>
-    ["AWAITING_APPROVAL", "APPROVED", "SCHEDULED", "NEEDS_REVIEW"].includes(String(j.status || "").toUpperCase()),
-  );
+  const editable = (jobs.json.jobs || []).find((j) => {
+    const st = String(j.status || "").toUpperCase();
+    if (!["AWAITING_APPROVAL", "APPROVED", "SCHEDULED", "NEEDS_REVIEW"].includes(st)) return false;
+    const pubs = j.publications || [];
+    if (pubs.some((p) => ["UNCERTAIN", "PUBLISHING", "PUBLISHED"].includes(String(p.status || "").toUpperCase()))) {
+      return false;
+    }
+    return true;
+  });
   if (editable?.publicId) {
     const stale = await jpost(auth, `/api/admin/content/jobs/${editable.publicId}/action`, {
       action: "save_copy",
@@ -357,7 +425,7 @@ const auth = await login();
       "Edición con versión obsoleta rechazada",
       "api_aislada",
       stale.json.error === "stale_version" || stale.json.error === "version_required" || stale.status === 409,
-      { error: stale.json.error, status: stale.status },
+      { error: stale.json.error, status: stale.status, publicId: editable.publicId },
     );
 
     const key = `phys-idem-copy-${Date.now()}`;
@@ -379,8 +447,8 @@ const auth = await login();
     record(
       "Idempotencia: misma clave con copy distinto → conflicto",
       "api_aislada",
-      a.ok && b.json.error === "idempotency_conflict",
-      { aOk: a.ok, bError: b.json.error },
+      a.json.ok === true && b.json.error === "idempotency_conflict",
+      { aOk: a.json.ok, aError: a.json.error, bError: b.json.error },
     );
   } else {
     record("Edición con versión obsoleta rechazada", "api_aislada", false, { error: "no_editable_job" });
@@ -388,14 +456,35 @@ const auth = await login();
   }
 }
 
-// --- fisica_ui: checklist A06 (PENDING until exercised on device) ---
+// --- fisica_ui: loaded from device evidence (never auto-PASS from HTTP) ---
 {
-  recordPending("UI A06: preview watermark contain + álbum reorder", "fisica_ui", {
-    note: "Ejecutar en APK A06 con evidencia adb; no se auto-aprueba en matriz API",
-  });
-  recordPending("UI A06: disposición / notas internas / security forms", "fisica_ui", {
-    note: "Cubierto parcialmente por api_aislada; confirmación visual pendiente en dispositivo",
-  });
+  const fisicaPath = join(root, "docs", "auditoria-homestead-app", "evidence", "a06-fisica-ui-r2", "FISICA-UI-RESULTS.json");
+  let fisica = null;
+  try {
+    fisica = JSON.parse(readFileSync(fisicaPath, "utf8"));
+  } catch {
+    fisica = null;
+  }
+  const wanted = [
+    "UI A06: preview watermark contain + álbum reorder",
+    "UI A06: disposición / notas internas / security forms",
+  ];
+  for (const name of wanted) {
+    const hit = (fisica?.results || []).find((r) => r.name === name);
+    if (!hit) {
+      recordPending(name, "fisica_ui", {
+        note: "Ejecutar scripts/control-physical-a06-ui.mjs en A06; no se auto-aprueba por HTTP",
+      });
+      continue;
+    }
+    if (hit.result === "PASS") {
+      record(name, "fisica_ui", true, hit.detail || {}, hit.evidence || "");
+    } else if (hit.result === "FAIL") {
+      record(name, "fisica_ui", false, hit.detail || {}, hit.evidence || "");
+    } else {
+      recordPending(name, "fisica_ui", hit.detail || {});
+    }
+  }
 }
 
 // --- Disposition: reject without appt ---

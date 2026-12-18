@@ -48,8 +48,12 @@ let kind = next;
 if (next === 'BUSINESS_CONTACT') {
   const r = await tool('business_contact', {});
   reply = (r.data && r.data.reply) || 'No tengo un contacto comercial verificado.';
+} else if (next === 'GREET') {
+  reply = 'Hola, soy el asesor de Homestead. ¿En qué servicio te puedo ayudar hoy?';
 } else if (next === 'CANCEL_CONFIRM') {
-  const scope = (route.data.pendingConfirmation === 'CANCEL_APPOINTMENT') ? 'appointment' : 'request';
+  const scope = (route.data.cancelScope === 'appointment' || route.data.pendingConfirmation === 'CANCEL_APPOINTMENT')
+    ? 'appointment'
+    : 'request';
   const r = await tool('cancel', { scope, confirm: true });
   reply = r.ok
     ? (scope === 'appointment'
@@ -57,9 +61,12 @@ if (next === 'BUSINESS_CONTACT') {
       : \`Cancelé la solicitud \${(r.data && r.data.publicId) || ''}.\`)
     : \`No pude cancelar (\${r.code || 'error'}).\`;
 } else if (next === 'CANCEL_ASK') {
-  const r = await tool('cancel', { scope: 'request', confirm: false });
+  const scope = route.data.cancelScope === 'appointment' ? 'appointment' : 'request';
+  const r = await tool('cancel', { scope, confirm: false });
   reply = (r.data && r.data.awaitingConfirmation)
-    ? '¿Confirmas que cancelo la solicitud completa? Responde sí para confirmar.'
+    ? (scope === 'appointment'
+      ? '¿Confirmas que cancelo solo la cita? La solicitud queda abierta. Responde sí para confirmar.'
+      : '¿Confirmas que cancelo la solicitud completa? Responde sí para confirmar.')
     : (r.message || '¿Confirmas la cancelación?');
 } else if (next === 'CANCEL_ALL_ASK') {
   const r = await tool('cancel_all_ask', {});

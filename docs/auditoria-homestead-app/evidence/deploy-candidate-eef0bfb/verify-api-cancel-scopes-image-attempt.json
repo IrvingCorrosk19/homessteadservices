@@ -1,0 +1,28 @@
+{
+  "ok": false,
+  "reason": "no_offered_slots_parsed",
+  "results": [
+    {
+      "name": "offer_slots_parsed",
+      "ok": false,
+      "detail": "raw="
+    }
+  ],
+  "transcript": [
+    {
+      "user": "Hola, tengo una fuga en el lavamanos",
+      "reply": "",
+      "requestCard": null
+    },
+    {
+      "user": "Soy Bruno Cancel, teléfono 65337162, vivo en El Cangrejo casa",
+      "reply": "",
+      "requestCard": null
+    },
+    {
+      "user": "¿Qué horarios tienen disponibles?",
+      "reply": "",
+      "requestCard": null
+    }
+  ]
+}

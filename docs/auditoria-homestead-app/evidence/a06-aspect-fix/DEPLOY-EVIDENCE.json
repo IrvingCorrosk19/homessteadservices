@@ -1,0 +1,29 @@
+{
+  "deployedAt": "2026-10-03T08:47:38-05:00",
+  "commit": "35080a0e92a8030ec393733545e7d7f2057b15e8",
+  "scope": [
+    "src/lib/control-intake.ts (brandedSocialSet + reprocessControlBrand + controlCopyFallback)",
+    "src/lib/control-service.ts (assessPublishImage, block approve/publish, reprocess_media)",
+    "src/lib/control-status.ts (human aspect errors)",
+    "src/app/api/admin/content/jobs/[publicId]/action/route.ts (allow reprocess_media)"
+  ],
+  "excludedFromDeploy": [
+    "carousel/album (content-multi-photo, ingest album)",
+    "reject/disposition/security-review",
+    "Flutter APK source (installed separately)",
+    "uncommitted WIP"
+  ],
+  "backup": "/opt/backups/homestead-pre-control-20261003-084459",
+  "rollbackImage": "homestead-homestead_web:pre-control-20261003-084459",
+  "apk": { "versionName": "1.1.1", "versionCode": 3, "apiBase": "https://homestead.lat", "isolatedBanner": false },
+  "folio": {
+    "publicId": "HC-2026-000059",
+    "status": "AWAITING_APPROVAL",
+    "approvedVersion": null,
+    "branded": "1080x1350",
+    "assetId": 297,
+    "sha16": "c2a6fc5cfcef91f2",
+    "pubs": { "instagram": "FAILED no external", "facebook": "FAILED no external" }
+  },
+  "errorOrigin": "our validatePublishImage before Graph; Meta was not called (no external_post_id)"
+}

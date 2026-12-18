@@ -1,0 +1,362 @@
+{
+  "afterBook": {
+    "conversationId": "8ed43a65-5a6c-43fe-94a5-d0948b183c23",
+    "leadId": "HS-2026-000066",
+    "state": {
+      "service": "plumbing",
+      "problem": "Hola, tengo una fuga en el lavamanos de la cocina",
+      "location": "San Francisco",
+      "name": "Clara Browser",
+      "phone": "+50765440438",
+      "email": "",
+      "propertyType": "apartment",
+      "preferredTime": "12:00",
+      "preferredDate": "2026-10-19",
+      "intent": "",
+      "funnelStage": "HANDOFF",
+      "leadTemperature": "COLD",
+      "photoCount": 0,
+      "contactStatus": "VALID",
+      "offeredSlots": [],
+      "pendingSlot": null,
+      "appointmentId": "",
+      "awaitingSlotSelection": false,
+      "slotOfferToken": "",
+      "activeLeadId": "HS-2026-000066",
+      "historicalSlotLabels": [],
+      "humanRequested": false,
+      "lastAvailabilityAt": "",
+      "detectedServices": [
+        "plumbing",
+        "remodeling"
+      ],
+      "primaryService": "plumbing",
+      "secondaryServices": [
+        "remodeling"
+      ],
+      "facts": {
+        "location": "El Lavamanos De La Cocina",
+        "activeLeak": "reportada",
+        "lastUserText": "si",
+        "preferredWhenRaw": "si",
+        "propertyType": "apartment",
+        "unit": "4",
+        "apartment": "4",
+        "activeRequestCleared": "",
+        "lastActiveRequestId": "HS-2026-000066",
+        "selectedSlot": "2026-10-19T12:00",
+        "pendingConfirmation": "",
+        "pendingAction": "",
+        "slotConfirmed": "",
+        "slotStatus": "",
+        "selectedDate": "",
+        "selectedTime": "",
+        "selectedSlotLabel": "",
+        "lastAskedField": "",
+        "lastBotQuestion": "Cuando quieras puedo ayudarte a elegir otra fecha para la visita.",
+        "stateVersion": "1"
+      },
+      "urgency": "normal",
+      "bookingIntent": false,
+      "bookingStrategy": "DIRECT_BOOKING",
+      "bookingSuspended": false,
+      "questionsAsked": 0,
+      "humanHandoffRequested": false,
+      "needsReview": false,
+      "factConfidence": {
+        "location": "EXPLICIT",
+        "activeLeak": "HIGH_CONFIDENCE",
+        "name": "EXPLICIT",
+        "phone": "EXPLICIT",
+        "unit": "EXPLICIT"
+      },
+      "corrections": []
+    },
+    "sr": {
+      "public_id": "HS-2026-000066",
+      "status": "NEW",
+      "service": "plumbing",
+      "cancelled_at": null,
+      "cancellation_source": ""
+    },
+    "appts": [
+      {
+        "appointment_id": "HA-0a6876c0",
+        "status": "CANCELLED",
+        "date": "2026-10-19",
+        "start_time": "12:00",
+        "assigned_to": ""
+      }
+    ]
+  },
+  "afterApptCancel": {
+    "conversationId": "8ed43a65-5a6c-43fe-94a5-d0948b183c23",
+    "leadId": "HS-2026-000066",
+    "state": {
+      "service": "plumbing",
+      "problem": "Hola, tengo una fuga en el lavamanos de la cocina",
+      "location": "San Francisco",
+      "name": "Clara Browser",
+      "phone": "+50765440438",
+      "email": "",
+      "propertyType": "apartment",
+      "preferredTime": "12:00",
+      "preferredDate": "2026-10-19",
+      "intent": "",
+      "funnelStage": "HANDOFF",
+      "leadTemperature": "COLD",
+      "photoCount": 0,
+      "contactStatus": "VALID",
+      "offeredSlots": [],
+      "pendingSlot": null,
+      "appointmentId": "",
+      "awaitingSlotSelection": false,
+      "slotOfferToken": "",
+      "activeLeadId": "HS-2026-000066",
+      "historicalSlotLabels": [],
+      "humanRequested": false,
+      "lastAvailabilityAt": "",
+      "detectedServices": [
+        "plumbing",
+        "remodeling"
+      ],
+      "primaryService": "plumbing",
+      "secondaryServices": [
+        "remodeling"
+      ],
+      "facts": {
+        "location": "El Lavamanos De La Cocina",
+        "activeLeak": "reportada",
+        "lastUserText": "si",
+        "preferredWhenRaw": "si",
+        "propertyType": "apartment",
+        "unit": "4",
+        "apartment": "4",
+        "activeRequestCleared": "",
+        "lastActiveRequestId": "HS-2026-000066",
+        "selectedSlot": "2026-10-19T12:00",
+        "pendingConfirmation": "",
+        "pendingAction": "",
+        "slotConfirmed": "",
+        "slotStatus": "",
+        "selectedDate": "",
+        "selectedTime": "",
+        "selectedSlotLabel": "",
+        "lastAskedField": "",
+        "lastBotQuestion": "Cuando quieras puedo ayudarte a elegir otra fecha para la visita.",
+        "stateVersion": "1"
+      },
+      "urgency": "normal",
+      "bookingIntent": false,
+      "bookingStrategy": "DIRECT_BOOKING",
+      "bookingSuspended": false,
+      "questionsAsked": 0,
+      "humanHandoffRequested": false,
+      "needsReview": false,
+      "factConfidence": {
+        "location": "EXPLICIT",
+        "activeLeak": "HIGH_CONFIDENCE",
+        "name": "EXPLICIT",
+        "phone": "EXPLICIT",
+        "unit": "EXPLICIT"
+      },
+      "corrections": []
+    },
+    "sr": {
+      "public_id": "HS-2026-000066",
+      "status": "NEW",
+      "service": "plumbing",
+      "cancelled_at": null,
+      "cancellation_source": ""
+    },
+    "appts": [
+      {
+        "appointment_id": "HA-0a6876c0",
+        "status": "CANCELLED",
+        "date": "2026-10-19",
+        "start_time": "12:00",
+        "assigned_to": ""
+      }
+    ]
+  },
+  "afterReload": {
+    "conversationId": "8ed43a65-5a6c-43fe-94a5-d0948b183c23",
+    "leadId": "HS-2026-000066",
+    "state": {
+      "service": "plumbing",
+      "problem": "Hola, tengo una fuga en el lavamanos de la cocina",
+      "location": "San Francisco",
+      "name": "Clara Browser",
+      "phone": "+50765440438",
+      "email": "",
+      "propertyType": "apartment",
+      "preferredTime": "12:00",
+      "preferredDate": "2026-10-19",
+      "intent": "",
+      "funnelStage": "HANDOFF",
+      "leadTemperature": "COLD",
+      "photoCount": 0,
+      "contactStatus": "VALID",
+      "offeredSlots": [],
+      "pendingSlot": null,
+      "appointmentId": "",
+      "awaitingSlotSelection": false,
+      "slotOfferToken": "",
+      "activeLeadId": "HS-2026-000066",
+      "historicalSlotLabels": [],
+      "humanRequested": false,
+      "lastAvailabilityAt": "",
+      "detectedServices": [
+        "plumbing",
+        "remodeling"
+      ],
+      "primaryService": "plumbing",
+      "secondaryServices": [
+        "remodeling"
+      ],
+      "facts": {
+        "location": "El Lavamanos De La Cocina",
+        "activeLeak": "reportada",
+        "lastUserText": "si",
+        "preferredWhenRaw": "si",
+        "propertyType": "apartment",
+        "unit": "4",
+        "apartment": "4",
+        "activeRequestCleared": "",
+        "lastActiveRequestId": "HS-2026-000066",
+        "selectedSlot": "2026-10-19T12:00",
+        "pendingConfirmation": "",
+        "pendingAction": "",
+        "slotConfirmed": "",
+        "slotStatus": "",
+        "selectedDate": "",
+        "selectedTime": "",
+        "selectedSlotLabel": "",
+        "lastAskedField": "",
+        "lastBotQuestion": "Cuando quieras puedo ayudarte a elegir otra fecha para la visita.",
+        "stateVersion": "1"
+      },
+      "urgency": "normal",
+      "bookingIntent": false,
+      "bookingStrategy": "DIRECT_BOOKING",
+      "bookingSuspended": false,
+      "questionsAsked": 0,
+      "humanHandoffRequested": false,
+      "needsReview": false,
+      "factConfidence": {
+        "location": "EXPLICIT",
+        "activeLeak": "HIGH_CONFIDENCE",
+        "name": "EXPLICIT",
+        "phone": "EXPLICIT",
+        "unit": "EXPLICIT"
+      },
+      "corrections": []
+    },
+    "sr": {
+      "public_id": "HS-2026-000066",
+      "status": "NEW",
+      "service": "plumbing",
+      "cancelled_at": null,
+      "cancellation_source": ""
+    },
+    "appts": [
+      {
+        "appointment_id": "HA-0a6876c0",
+        "status": "CANCELLED",
+        "date": "2026-10-19",
+        "start_time": "12:00",
+        "assigned_to": ""
+      }
+    ]
+  },
+  "afterRequestCancel": {
+    "conversationId": "8ed43a65-5a6c-43fe-94a5-d0948b183c23",
+    "leadId": "HS-2026-000066",
+    "state": {
+      "service": "plumbing",
+      "problem": "Hola, tengo una fuga en el lavamanos de la cocina",
+      "location": "San Francisco",
+      "name": "Clara Browser",
+      "phone": "+50765440438",
+      "email": "",
+      "propertyType": "apartment",
+      "preferredTime": "12:00",
+      "preferredDate": "2026-10-19",
+      "intent": "",
+      "funnelStage": "HANDOFF",
+      "leadTemperature": "COLD",
+      "photoCount": 0,
+      "contactStatus": "VALID",
+      "offeredSlots": [],
+      "pendingSlot": null,
+      "appointmentId": "",
+      "awaitingSlotSelection": false,
+      "slotOfferToken": "",
+      "activeLeadId": "HS-2026-000066",
+      "historicalSlotLabels": [],
+      "humanRequested": false,
+      "lastAvailabilityAt": "",
+      "detectedServices": [
+        "plumbing",
+        "remodeling"
+      ],
+      "primaryService": "plumbing",
+      "secondaryServices": [
+        "remodeling"
+      ],
+      "facts": {
+        "location": "El Lavamanos De La Cocina",
+        "activeLeak": "reportada",
+        "lastUserText": "Quiero cancelar la solicitud completa",
+        "preferredWhenRaw": "Quiero cancelar la solicitud completa",
+        "propertyType": "apartment",
+        "unit": "4",
+        "apartment": "4",
+        "activeRequestCleared": "",
+        "lastActiveRequestId": "HS-2026-000066",
+        "selectedSlot": "2026-10-19T12:00",
+        "pendingConfirmation": "",
+        "pendingAction": "",
+        "slotConfirmed": "",
+        "slotStatus": "",
+        "selectedDate": "",
+        "selectedTime": "",
+        "selectedSlotLabel": "",
+        "lastAskedField": "",
+        "lastBotQuestion": "Cuando quieras puedo ayudarte a elegir otra fecha para la visita.",
+        "stateVersion": "1"
+      },
+      "urgency": "normal",
+      "bookingIntent": false,
+      "bookingStrategy": "DIRECT_BOOKING",
+      "bookingSuspended": false,
+      "questionsAsked": 0,
+      "humanHandoffRequested": false,
+      "needsReview": false,
+      "factConfidence": {
+        "location": "EXPLICIT",
+        "activeLeak": "HIGH_CONFIDENCE",
+        "name": "EXPLICIT",
+        "phone": "EXPLICIT",
+        "unit": "EXPLICIT"
+      },
+      "corrections": []
+    },
+    "sr": {
+      "public_id": "HS-2026-000066",
+      "status": "NEW",
+      "service": "plumbing",
+      "cancelled_at": null,
+      "cancellation_source": ""
+    },
+    "appts": [
+      {
+        "appointment_id": "HA-0a6876c0",
+        "status": "CANCELLED",
+        "date": "2026-10-19",
+        "start_time": "12:00",
+        "assigned_to": ""
+      }
+    ]
+  }
+}

@@ -40,6 +40,9 @@ ok("prompt version v3.2", /hs-concierge-v3\.2-nc/.test(knowledge));
 ok("no Perfecto booking rewrite", !/Perfecto, con eso ya puedo confirmar/.test(nextAction));
 ok("actionable intent module", /classifyActionableServiceIntent/.test(read("src/lib/concierge/actionable-intent.ts")));
 ok("lifecycle gates on userText", /userText/.test(read("src/lib/concierge/service-request-lifecycle.ts")));
+ok("no sink-sentence memorization in intent", !/seme danio|debajo del fregador/.test(read("src/lib/concierge/actionable-intent.ts")));
+ok("no packed human sentence in engine", !/Irving Corro, mi n[uú]mero es 65242345/.test(engine));
+ok("no HS-117 hardcoded in intent", !/HS-2026-000117/.test(read("src/lib/concierge/actionable-intent.ts")));
 
 const childEnv = {
   ...process.env,
@@ -61,7 +64,27 @@ function run(file) {
 ok("behavior pass", run("scripts/natural-conversation-behavior.ts"));
 ok("paraphrases pass", run("scripts/natural-conversation-paraphrases.ts"));
 ok("explore catalog vs actionable pass", run("scripts/natural-conversation-explore.ts"));
+ok("intent/actionability + packed facts pass", run("scripts/natural-conversation-intent-pack.ts"));
+ok("final eval matrices pass", run("scripts/natural-conversation-final-eval.ts"));
+ok("blind unseen pass", run("scripts/natural-conversation-blind.ts"));
 ok("campaign pass", run("scripts/natural-conversation-campaign.ts"));
+ok("god-level firewall + contrast + negation pass", run("scripts/god-level-hardening.ts"));
+ok("god-level holdout A/B/C pass", run("scripts/god-level-holdout.ts"));
+ok("zero-defect invariants + holdout E/F pass", run("scripts/zero-defect-invariants.ts"));
+ok("zero-defect real API route pass", run("scripts/zero-defect-runtime-api.ts"));
+ok("mutation firewall module exists", /authorizeConversationAction/.test(read("src/lib/concierge/conversation-action-gate.ts")));
+ok("speech-act safety module", /isHypotheticalSpeech/.test(read("src/lib/concierge/speech-act-safety.ts")));
+ok("ensure requires explicit authorization", /if \(!input\.authorization\) return null/.test(read("src/lib/concierge/service-request-lifecycle.ts")));
+
+const lifecycle = read("src/lib/concierge/service-request-lifecycle.ts");
+const existingOp = read("src/lib/concierge/existing-request-operation.ts");
+const memory = read("src/lib/concierge/customer-memory.ts");
+ok("cognitive runs before ensure in main path", /preMutateCognitive[\s\S]{0,1200}ensureActiveServiceRequest/.test(engine));
+ok("authorized request history grounded", /answerAuthorizedRequestHistory/.test(engine) && /answerAuthorizedRequestHistory/.test(memory));
+ok("CHECK_STATUS blocks create", /CHECK_STATUS/.test(existingOp) && /blocksRequestCreation/.test(existingOp));
+ok("no forensic HS ids in production intent", !/HS-2026-00011[4567]/.test(read("src/lib/concierge/actionable-intent.ts")));
+ok("no forensic HS ids in engine", !/HS-2026-00011[4567]/.test(engine));
+ok("no forensic HS ids in lifecycle", !/HS-2026-00011[4567]/.test(lifecycle));
 
 if (failed) {
   console.error(`\nNATURAL CONVERSATION ENGINE FAILED: ${failed}`);

@@ -1,74 +1,67 @@
 #!/bin/sh
-# READ-ONLY verification that shared n8n 2.3.6 exposes $vars and Homestead
-# workflows already resolve them. Does NOT import/activate/edit/delete workflows.
-# Never prints secret values — only key names and value lengths.
+# READ-ONLY probe on shared n8n 2.3.6 for Concierge prep.
+# - Confirms $vars availability for CONFIG (HOMESTEAD_INTERNAL_BASE)
+# - Confirms Header Auth credential presence for CONCIERGE_INTERNAL_SECRET
+# - Does NOT print secret values; does NOT create/edit/delete workflows
 set -eu
 
-echo "=== n8n shared \$vars / credentials probe (readonly) ==="
+echo "=== n8n shared vars/credentials probe (readonly) ==="
 echo "at=$(TZ=America/Panama date -Iseconds)"
 
 echo ""
-echo "--- version / block-env ---"
-docker exec n8n_n8n n8n --version 2>/dev/null || docker exec n8n_n8n sh -c 'n8n --version' || true
-docker exec n8n_n8n sh -c 'printenv N8N_BLOCK_ENV_ACCESS_IN_NODE N8N_VERSION GENERIC_TIMEZONE 2>/dev/null | sed "s/=.*/=SET/" || true'
-# Print presence of block flag without assuming name
-docker exec n8n_n8n sh -c 'printenv | awk -F= "/BLOCK_ENV|N8N_VERSION|GENERIC_TIMEZONE/{print \$1\"=SET\"}" | sort'
+echo "--- version ---"
+docker exec n8n_n8n n8n --version 2>/dev/null || true
+docker exec n8n_n8n sh -c 'printenv | awk -F= "/BLOCK_ENV|N8N_VERSION|GENERIC_TIMEZONE/{print \$1\"=SET\"}" | sort' || true
 
 echo ""
-echo "--- variables table (names + lengths only) ---"
-docker exec n8n_postgres psql -U n8nuser -d n8n -v ON_ERROR_STOP=1 -c "
-SELECT column_name, data_type
-FROM information_schema.columns
-WHERE table_name = 'variables'
-ORDER BY ordinal_position;
-"
-
-docker exec n8n_postgres psql -U n8nuser -d n8n -v ON_ERROR_STOP=1 -At -c "
-SELECT 'VAR|' || COALESCE(key, id::text) || '|len=' || COALESCE(length(value::text),0)
+echo "--- variables (names + lengths only) ---"
+docker exec n8n_postgres psql -U n8nuser -d n8n -At -c "
+SELECT 'VAR|' || key || '|len=' || COALESCE(length(value::text),0)
 FROM variables
-ORDER BY 1;
-" 2>/dev/null || docker exec n8n_postgres psql -U n8nuser -d n8n -At -c "
-SELECT 'VAR|' || COALESCE(key, \"key\", id::text) || '|len=' || COALESCE(length(value::text),0)
-FROM variables
-ORDER BY 1;
+ORDER BY key;
 "
 
 echo ""
-echo "--- credentials_entity count (no values) ---"
-docker exec n8n_postgres psql -U n8nuser -d n8n -At -c "SELECT 'CREDENTIALS_COUNT=' || COUNT(*) FROM credentials_entity;"
+echo "--- required CONFIG var ---"
+docker exec n8n_postgres psql -U n8nuser -d n8n -At -c "
+SELECT 'NEED_VAR|HOMESTEAD_INTERNAL_BASE|' ||
+  CASE WHEN EXISTS (SELECT 1 FROM variables WHERE key='HOMESTEAD_INTERNAL_BASE' AND length(value::text)>0)
+       THEN 'PRESENT' ELSE 'MISSING' END;
+SELECT 'NEED_VAR|CONCIERGE_INTERNAL_SECRET_IN_VARS|' ||
+  CASE WHEN EXISTS (SELECT 1 FROM variables WHERE key='CONCIERGE_INTERNAL_SECRET' AND length(value::text)>0)
+       THEN 'PRESENT_UNEXPECTED' ELSE 'ABSENT_OK_USE_CREDENTIAL' END;
+"
 
 echo ""
-echo "--- Homestead workflows using \$vars (names only) ---"
+echo "--- credentials_entity (names/types only; no data) ---"
+docker exec n8n_postgres psql -U n8nuser -d n8n -At -c "
+SELECT 'CRED_COUNT=' || COUNT(*) FROM credentials_entity;
+SELECT 'CRED|' || id || '|' || name || '|' || type
+FROM credentials_entity
+ORDER BY name;
+SELECT 'NEED_CRED|Homestead Concierge Internal|httpHeaderAuth|' ||
+  CASE WHEN EXISTS (
+    SELECT 1 FROM credentials_entity
+    WHERE name='Homestead Concierge Internal' AND type='httpHeaderAuth'
+  ) THEN 'PRESENT' ELSE 'MISSING' END;
+"
+
+echo ""
+echo "--- Homestead workflows \$vars vs \$env (names only) ---"
 docker exec n8n_postgres psql -U n8nuser -d n8n -At -c "
 SELECT 'WF|' || id || '|' || name || '|active=' || active || '|vars_refs=' ||
   (CASE WHEN nodes::text LIKE '%\$vars.%' THEN 'yes' ELSE 'no' END) || '|env_refs=' ||
-  (CASE WHEN nodes::text LIKE '%\$env.%' THEN 'yes' ELSE 'no' END)
+  (CASE WHEN nodes::text LIKE '%\$env.%' THEN 'yes' ELSE 'no' END) || '|headerAuth=' ||
+  (CASE WHEN nodes::text LIKE '%httpHeaderAuth%' OR nodes::text LIKE '%headerAuth%' THEN 'yes' ELSE 'no' END)
 FROM workflow_entity
 WHERE name ILIKE 'HOMESTEAD%'
 ORDER BY name;
 "
 
 echo ""
-echo "--- required vars for Concierge (presence) ---"
+echo "--- proof \$vars resolve via live Homestead executions (no payloads) ---"
 docker exec n8n_postgres psql -U n8nuser -d n8n -At -c "
-SELECT 'NEED|' || k || '|' || CASE WHEN EXISTS (
-  SELECT 1 FROM variables v
-  WHERE COALESCE(v.key, '') = k AND COALESCE(length(v.value::text),0) > 0
-) THEN 'PRESENT' ELSE 'MISSING' END
-FROM (VALUES
-  ('HOMESTEAD_WEBHOOK_SECRET'),
-  ('TELEGRAM_BOT_TOKEN'),
-  ('TELEGRAM_WEBHOOK_SECRET'),
-  ('HOMESTEAD_TELEGRAM_CHAT_ID'),
-  ('CONCIERGE_INTERNAL_SECRET'),
-  ('HOMESTEAD_INTERNAL_BASE')
-) AS t(k);
-"
-
-echo ""
-echo "--- proof \$vars resolve in live Homestead path (exec success, no payloads) ---"
-docker exec n8n_postgres psql -U n8nuser -d n8n -At -c "
-SELECT 'EXEC|' || w.name || '|status=' || e.status || '|finished=' || COALESCE(e.\"finished\"::text,'') || '|at=' || COALESCE(e.\"startedAt\"::text,'')
+SELECT 'EXEC|' || w.name || '|status=' || e.status || '|at=' || COALESCE(e.\"startedAt\"::text,'')
 FROM execution_entity e
 JOIN workflow_entity w ON w.id = e.\"workflowId\"
 WHERE w.name ILIKE 'HOMESTEAD%'
@@ -79,19 +72,15 @@ LIMIT 8;
 
 echo ""
 echo "--- concierge webhook collision ---"
+# n8n 2.x uses quoted camelCase column names in Postgres
 docker exec n8n_postgres psql -U n8nuser -d n8n -At -c "
-SELECT 'HOOK|' || COALESCE(webhook_path,'(none)') || '|wf=' || COALESCE(w.name,'?')
+SELECT 'HOOK|' || COALESCE(wh.\"webhookPath\",'(none)') || '|wf=' || COALESCE(w.name,'?')
 FROM webhook_entity wh
 LEFT JOIN workflow_entity w ON w.id = wh.\"workflowId\"
-WHERE COALESCE(webhook_path,'') ILIKE '%concierge%'
-   OR COALESCE(w.name,'') ILIKE '%concierge%';
-SELECT 'HOOK_COUNT_CONCIERGE=' || COUNT(*)
-FROM webhook_entity wh
-LEFT JOIN workflow_entity w ON w.id = wh.\"workflowId\"
-WHERE COALESCE(webhook_path,'') ILIKE '%concierge%'
+WHERE COALESCE(wh.\"webhookPath\",'') ILIKE '%concierge%'
    OR COALESCE(w.name,'') ILIKE '%concierge%';
 "
 
 echo ""
-echo "VARS_PROBE_DONE"
-echo "Secrets never printed. Do not import Concierge workflow in this script."
+echo "PROBE_DONE"
+echo "Secrets never printed. Credential for Concierge secret must be httpHeaderAuth (not \$vars)."

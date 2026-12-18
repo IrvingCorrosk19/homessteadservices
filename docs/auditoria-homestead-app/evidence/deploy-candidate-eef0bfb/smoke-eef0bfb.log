@@ -1,0 +1,54 @@
+USER: Hola, tengo una fuga en el lavamanos
+ASSISTANT: Entiendo que tienes una fuga en el lavamanos. Podemos ayudarte con eso. ¿Podrías indicarme en qué área de Panamá te encuentras para poder coordinar mejor la atención?
+USER: Soy WAVE-A-TEST SMOKE-eef0bfb-20261018-062520, teléfono 60001111, vivo en San Francisco apto 4
+ASSISTANT: He registrado tu solicitud para atender la fuga en el lavamanos en San Francisco. El número de referencia de tu solicitud es HS-2026-000143. 
+
+Si tienes una fecha y hora preferida para la visita, por 
+CARD: {"publicId":"HS-2026-000143","serviceLabel":"Plomería","status":"open","when":""}
+USER: ¿Qué horarios tienen disponibles?
+ASSISTANT: Tenemos disponibilidad para atender la fuga en el lavamanos en los siguientes horarios:
+
+- Lunes, 19 de octubre, a las 8:00 a. m.
+- Lunes, 19 de octubre, a las 10:00 a. m.
+- Lunes, 19 de octubre, a la
+CARD: {"publicId":"HS-2026-000143","serviceLabel":"Plomería","status":"open","when":""}
+PASS slots_offered: 2026-10-19 08:00, 2026-10-19 10:00, 2026-10-19 12:00, 2026-10-19 14:00
+USER: Me sirve el Lunes 19 de octubre a las 2:00 p. m.
+ASSISTANT: Tu cita ha sido confirmada para atender la fuga en el lavamanos el lunes 19 de octubre a las 2:00 p. m. en San Francisco. Si necesitas algo más o deseas modificar la cita, no dudes en decírmelo.
+CARD: {"publicId":"HS-2026-000143","serviceLabel":"Plomería","status":"scheduled","when":"2026-10-19 14:00"}
+PASS booked: {"leadId":"HS-2026-000143","apptId":"HA-2e8a1c49","when":"2026-10-19 14:00","chose":"2026-10-19 14:00"}
+PASS agent_version_v4: {"engine":"n8n","agent_version":"v4"}
+FAIL is_test_isolated: {"is_test":0,"status":"NEW"}
+PASS conversation_id_linked: {"note":"conversation_id column absent — skipped link assert; schema migrate separately"}
+USER: ok, confirmo la zona
+ASSISTANT: Gracias por confirmar la zona. Ya tenemos registrada tu ubicación en San Francisco. Si necesitas más ayuda o deseas modificar algo respecto a tu solicitud, estoy aquí para asistirte.
+CARD: {"publicId":"HS-2026-000143","serviceLabel":"Plomería","status":"scheduled","when":"2026-10-19 14:00"}
+USER: Me equivoqué, es en El Cangrejo, apartamento 8
+ASSISTANT: n8n no finalizó el turno a tiempo. Tus datos siguen guardados; puedes reenviar el mensaje o usar el formulario.
+PASS address_updated: El Cangrejo
+PASS single_appt: [{"appointment_id":"HA-2e8a1c49","date":"2026-10-19","start_time":"14:00","status":"CONFIRMED"}]
+PASS slot_preserved: {"appt":{"appointment_id":"HA-2e8a1c49","date":"2026-10-19","start_time":"14:00","status":"CONFIRMED"},"chosen":"2026-10-19 14:00"}
+PASS no_rebook_ask: n8n no finalizó el turno a tiempo. Tus datos siguen guardados; puedes reenviar el mensaje o usar el formulario.
+USER: Quiero cancelar solo la cita, no la solicitud
+ASSISTANT: ¿Confirmas que deseas cancelar solo la cita (la solicitud queda abierta)? Responde "sí" para confirmar o "no" para dejarlo como está.
+CARD: {"publicId":"HS-2026-000143","serviceLabel":"Plomería","status":"scheduled","when":"2026-10-19 14:00"}
+USER: sí
+ASSISTANT: La cita para atender la fuga en el lavamanos ha sido cancelada, pero la solicitud sigue activa. Si deseas programar una nueva cita o necesitas más ayuda, estoy aquí para asistirte.
+CARD: {"publicId":"HS-2026-000143","serviceLabel":"Plomería","status":"open","when":"","preferredWhen":"2026-10-19 14:00"}
+PASS appt_cancelled: CANCELLED
+PASS request_still_open: NEW
+USER: Cancela la solicitud completa por favor
+ASSISTANT: ¿Confirmas que deseas cancelar la solicitud completa HS-2026-000143? Responde "sí" para confirmar o "no" para dejarlo como está.
+CARD: {"publicId":"HS-2026-000143","serviceLabel":"Plomería","status":"cancel_pending","when":"","preferredWhen":"2026-10-19 14:00"}
+USER: sí
+ASSISTANT: La solicitud completa ha sido cancelada. Si necesitas ayuda en el futuro o deseas iniciar una nueva solicitud, no dudes en contactarnos. Estoy aquí para ayudarte.
+PASS request_cancelled: CANCELLED
+PASS slots_freed: []
+{
+  "ok": false,
+  "failed": [
+    "is_test_isolated"
+  ],
+  "leadId": "HS-2026-000143",
+  "apptId": "HA-2e8a1c49"
+}

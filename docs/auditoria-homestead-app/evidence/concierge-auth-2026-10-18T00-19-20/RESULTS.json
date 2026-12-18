@@ -1,0 +1,113 @@
+{
+  "ok": false,
+  "assertions": 26,
+  "failures": [
+    "2am → 00:00"
+  ],
+  "details": [
+    {
+      "ok": true,
+      "msg": "sí affirms"
+    },
+    {
+      "ok": true,
+      "msg": "no denies"
+    },
+    {
+      "ok": true,
+      "msg": "no confirmo denies"
+    },
+    {
+      "ok": true,
+      "msg": "todavía no denies"
+    },
+    {
+      "ok": true,
+      "msg": "sí pero no canceles denies"
+    },
+    {
+      "ok": true,
+      "msg": "sí pero no canceles not affirm"
+    },
+    {
+      "ok": true,
+      "msg": "bare confirmo ambiguous"
+    },
+    {
+      "ok": true,
+      "msg": "explicit cancel affirm"
+    },
+    {
+      "ok": true,
+      "msg": "por separado affirms"
+    },
+    {
+      "ok": true,
+      "msg": "otra solicitud affirms"
+    },
+    {
+      "ok": true,
+      "msg": "mention alone not affirm"
+    },
+    {
+      "ok": true,
+      "msg": "2pm → 14:00"
+    },
+    {
+      "ok": false,
+      "msg": "2am → 00:00"
+    },
+    {
+      "ok": true,
+      "msg": "10 mañana"
+    },
+    {
+      "ok": true,
+      "msg": "me sirve 2pm selects 14:00"
+    },
+    {
+      "ok": true,
+      "msg": "no me sirve rejects"
+    },
+    {
+      "ok": true,
+      "msg": "2am ≠ 14:00"
+    },
+    {
+      "ok": true,
+      "msg": "tienen a las 2 is inquiry"
+    },
+    {
+      "ok": true,
+      "msg": "model args alone no selection"
+    },
+    {
+      "ok": true,
+      "msg": "client 14:00 ≠ model 10:00"
+    },
+    {
+      "ok": true,
+      "msg": "expired offer rejected"
+    },
+    {
+      "ok": true,
+      "msg": "reschedule without when blocked"
+    },
+    {
+      "ok": true,
+      "msg": "named reschedule 10am ok"
+    },
+    {
+      "ok": true,
+      "msg": "reschedule model mismatch blocked"
+    },
+    {
+      "ok": true,
+      "msg": "sí confirms appt cancel"
+    },
+    {
+      "ok": true,
+      "msg": "todavía no rejects pending cancel"
+    }
+  ]
+}

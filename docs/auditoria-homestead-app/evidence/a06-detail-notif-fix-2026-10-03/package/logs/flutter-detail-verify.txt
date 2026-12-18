@@ -1,0 +1,2 @@
+﻿10-03 19:01:03.819 E/msys    (11366): E[N mns:DGWClient]_LogError(394)=>Failed to resolve using system DNS resolver, getaddrinfo(): No address associated with hostname
+10-03 19:01:03.820 E/msys    (11366): E[N mns:DGWClient]_LogError(394)=>Failed to resolve using system DNS resolver, getaddrinfo(): No address associated with hostname

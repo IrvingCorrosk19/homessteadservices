@@ -26,5 +26,8 @@ cd /opt/apps/homestead/deploy/vps
 docker compose up -d homestead_web
 
 echo "ROLLBACK_ENGINE_OK"
-echo "Optional: deactivate 'HOMESTEAD — Concierge Turn Coordinator (prod v2)' in n8n UI."
+echo "Meaning: NEW conversations resolve to legacy."
+echo "Pinned n8n conversations KEEP n8n — leave Concierge workflow + /api/internal/concierge/* available."
+echo "Optional: deactivate Concierge Turn workflow only if you accept recoverable errors for pinned n8n chats."
 echo "Do NOT restore homestead.sqlite from pre-backup over live data."
+echo "Do NOT silently switch engines during an n8n outage — reconcile turns first (see go-live runbook)."

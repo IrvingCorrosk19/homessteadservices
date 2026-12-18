@@ -1,9 +1,10 @@
-# controlCopyFromContext — comportamiento real
+# Copy from AI context — comportamiento real
 
-- **No invoca modelo LLM.** En aislado `OPENAI_API_KEY` está vacío.
-- Con nota: ensambla plantilla local (`${context} + folio + CTA Homestead`).
-- Sin nota: plantilla genérica / `isolatedCopyFallback`.
-- Fallo de proveedor: no aplica (no hay llamada); el texto se construye en proceso.
-- Contexto y texto editado: `description` / copy versionado; `save_copy` / `update_ai_context` / reorder invalidan aprobación.
+- **Generador:** `rewriteCopyOnly` (`src/lib/content-openai.ts`) vía `controlCopyFromContext`.
+- La nota del operador es **orientación**; no se publica literalmente como caption.
+- **Aislado:** el generador responde con `isolatedCopyFallback` → `usedFallback` + `needsReview`.
+- **Fallback plantilla:** si el modelo falla → prompt `control-template-fallback` + `needsReview`.
+- **Ediciones manuales:** `save_copy` conserva el texto hasta regenerar.
+- Sin visión de fotos en Control intake.
 
-No llamar a esto "generación IA" en UX ni en informes.
+No llamar a la plantilla "generación IA" sin marcar revisión.

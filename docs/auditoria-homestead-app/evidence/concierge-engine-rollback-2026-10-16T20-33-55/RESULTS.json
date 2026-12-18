@@ -1,0 +1,104 @@
+{
+  "evidenceDir": "C:\\Proyectos\\HOMESTEAD SERVICES\\docs\\auditoria-homestead-app\\evidence\\concierge-engine-rollback-2026-10-16T20-33-55",
+  "globalEngineAfterRollback": "legacy",
+  "scenarios": {
+    "legacy": {
+      "engine": "legacy",
+      "lead": "",
+      "messages": 2,
+      "turns": []
+    },
+    "n8nPinned": {
+      "engine": "n8n",
+      "lead": "HS-2026-000040",
+      "messages": 2,
+      "turns": [
+        {
+          "turn_id": "6ad402b5-691b-48fe-ba31-5b4b74c790b0",
+          "status": "DONE",
+          "engine": "n8n"
+        },
+        {
+          "turn_id": "57b74293-e59f-4387-8199-8774d15a1376",
+          "status": "DONE",
+          "engine": "n8n"
+        }
+      ],
+      "appointments": []
+    },
+    "freshAfterRollback": {
+      "engine": "legacy",
+      "lead": "",
+      "messages": 0,
+      "turns": []
+    }
+  },
+  "results": [
+    {
+      "id": "A_legacy_pin",
+      "ok": true,
+      "detail": "engine=legacy msgs=2"
+    },
+    {
+      "id": "B_pin_n8n",
+      "ok": true,
+      "detail": "pin=n8n"
+    },
+    {
+      "id": "B_upsert",
+      "ok": true,
+      "detail": "ok=true lead=HS-2026-000040 code="
+    },
+    {
+      "id": "B_book",
+      "ok": false,
+      "detail": "ok=false code=missing_visit_data appts=0 first={}"
+    },
+    {
+      "id": "B_n8n_turn",
+      "ok": true,
+      "detail": "ok=true engine=n8n status=DONE"
+    },
+    {
+      "id": "C_inflight_created",
+      "ok": true,
+      "detail": "turn=6ad402b5 status=INTERPRETING"
+    },
+    {
+      "id": "D_flag_legacy",
+      "ok": true,
+      "detail": "conciergeEngine()=legacy"
+    },
+    {
+      "id": "D_legacy_stays",
+      "ok": true,
+      "detail": "resolve=legacy"
+    },
+    {
+      "id": "D_n8n_pin_preserved",
+      "ok": true,
+      "detail": "resolve=n8n (global legacy must not unpin)"
+    },
+    {
+      "id": "D_inflight_untouched",
+      "ok": true,
+      "detail": "status=INTERPRETING engine=n8n"
+    },
+    {
+      "id": "D_data_retained",
+      "ok": true,
+      "detail": "lead=HS-2026-000040 apptsBefore=0 apptsAfter=0 id="
+    },
+    {
+      "id": "D_no_duplicate_on_complete",
+      "ok": true,
+      "detail": "appts still 0 (no second book)"
+    },
+    {
+      "id": "D_fresh_gets_legacy",
+      "ok": true,
+      "detail": "fresh pin=legacy"
+    }
+  ],
+  "failed": 1
+}

@@ -1,0 +1,14 @@
+{
+    "image":  "sha256:3e2ed004ba3396b1c5f7ac3c37927bfaa367d52ce4fc6bd4ba1e8c945e8eed7d",
+    "apkSha256":  "AB81C8561C0CC496E45B4C8421E8C0956CC04CE57108082B94918833390CAE79",
+    "signing":  "Android Debug — entrega interna, no Play",
+    "backupDbSha256":  "5fda3768bd2defa7a250ffb5ea942555e8b165dd5ac53a2ca87ca2a2f3f4cb02",
+    "previousSha":  "35080a0e92a8030ec393733545e7d7f2057b15e8",
+    "apk":  "1.1.11+13",
+    "certSha256":  "f6fcdc3e0ffb4980be253d9c110fdd2c207c40370ec117f09abef2b4838220c5",
+    "backupIntegrity":  "ok",
+    "backupDir":  "/opt/backups/homestead-pre-control-20261003-180519",
+    "rollbackImage":  "homestead-homestead_web:pre-control-20261003-180519",
+    "deployedSha":  "6cb42085e4e020862da283a9861833ade6c683e9",
+    "applicationId":  "lat.homestead.control"
+}

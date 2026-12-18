@@ -1,0 +1,7 @@
+﻿COMMIT=f4ad5c4270160fcedba426a3119151e6cc219022
+FILES=
+- src/app/api/admin/service-requests/[requestId]/route.ts (GET + disposition view)
+- apps/homestead_control_mobile/lib/api/api_client.dart (mensajes HTTP)
+- apps/homestead_control_mobile/lib/screens/request_detail_screen.dart (error/retry empty-id)
+- apps/homestead_control_mobile/lib/screens/requests_screen.dart (navegacion lista->detalle)
+- apps/homestead_control_mobile/pubspec.yaml (1.1.12+14)

@@ -33,8 +33,8 @@ ok("CONTACT-03 official WhatsApp via helper", /whatsappHref\(/.test(contact));
 ok("FOOTER-01 no pending placeholder", !/dictionary\.contact\.pending/.test(footer));
 ok("FOOTER-02 whatsapp gated via whatsappHref", /whatsappHref/.test(footer));
 
-ok("CTA-01 hero no WhatsApp text", !/WhatsApp|wa\.me/.test(hero));
-ok("CTA-02 final CTA Hablar con Homestead", /Hablar con Homestead/.test(finalCta) && !/WhatsApp/.test(finalCta));
+ok("CTA-01 hero official WhatsApp button", /WhatsAppHeaderCta/.test(hero) && !/wa\.me/.test(hero));
+ok("CTA-02 final CTA official WhatsApp button", /WhatsAppHeaderCta/.test(finalCta) && !/Hablar con Homestead/.test(finalCta));
 ok("CTA-03 mobile bar chat not WA", /OpenChatButton/.test(mobileBar) && !/WhatsApp|wa\.me/.test(mobileBar));
 
 ok("SOCIAL-01 only platforms with href", /filter\(\(platform\) => Boolean\(platform\.href\)\)/.test(social));

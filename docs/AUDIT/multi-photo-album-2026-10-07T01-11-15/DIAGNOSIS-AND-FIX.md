@@ -28,8 +28,10 @@ Ver `results.txt` en este directorio. Suite `control-carousel-disposition-behavi
 
 ## Deploy
 
-**Solo local.** No hay commit ni deploy a VPS en este ciclo. Producción sigue con el admin sin `publishMode=album` hasta desplegar estos cambios.
+**Desplegado en VPS.** `DEPLOYED_SHA=a54990361f3148b906337a68f5258e3e6e226054` · health 200 · `CONTENT_DRY_RUN=false` · rollback `homestead-homestead_web:pre-control-20261006-202021`.
+
+Commits: `6a7b8f4` (álbum admin + publish) + `a549903` (tipos null width/height).
 
 ## Publicación real Meta
 
-**No realizada.** No había contenido de negocio expresamente aprobado para publicar. Las 5 fotos de prueba quedaron en batería [simulacion] únicamente.
+**No realizada en este ciclo.** Usar admin → Contenido → Cargar fotos → “Una publicación con todas las fotos” con material aprobado de negocio.

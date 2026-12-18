@@ -1,0 +1,100 @@
+{
+  "label": "H-agendar",
+  "cid": "9bfa309c-d262-4379-b311-6b316b4fb194",
+  "transcript": [
+    {
+      "user": "Quiero agendar plomería, soy Pedro Prueba, 64445566, en Obarrio, fuga lavamanos. Agendemos ya.",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Estos horarios están libres ahora (se revalidan al reservar):\n1) sábado, 17 oct, 10:00 a. m.\n2) sábado, 17 oct, 12:00 p. m.\n3) sábado, 17 oct, 2:00 p. m.\n4) sábado, 17 oct, 4:00 p. m.\n¿Cuál te queda mejor?",
+      "turnId": "e535bd7f-30ea-45c2-9d3f-780a0d93e4eb",
+      "status": "DONE",
+      "leadId": "HS-2026-000045",
+      "engine": "n8n",
+      "error": ""
+    }
+  ],
+  "state": {
+    "service": "plumbing",
+    "problem": "Quiero agendar plomería, soy Pedro Prueba, 64445566, en Obarrio, fuga lavamanos. Agendemos ya.",
+    "location": "Obarrio",
+    "name": "Pedro Prueba",
+    "phone": "+50764445566",
+    "email": "",
+    "propertyType": "",
+    "preferredTime": "",
+    "preferredDate": "",
+    "intent": "",
+    "funnelStage": "DISCOVERY",
+    "leadTemperature": "COLD",
+    "photoCount": 0,
+    "contactStatus": "VALID",
+    "offeredSlots": [
+      {
+        "date": "2026-10-17",
+        "time": "10:00",
+        "label": "sábado, 17 oct, 10:00 a. m.",
+        "slotId": "2026-10-17T10:00"
+      },
+      {
+        "date": "2026-10-17",
+        "time": "12:00",
+        "label": "sábado, 17 oct, 12:00 p. m.",
+        "slotId": "2026-10-17T12:00"
+      },
+      {
+        "date": "2026-10-17",
+        "time": "14:00",
+        "label": "sábado, 17 oct, 2:00 p. m.",
+        "slotId": "2026-10-17T14:00"
+      },
+      {
+        "date": "2026-10-17",
+        "time": "16:00",
+        "label": "sábado, 17 oct, 4:00 p. m.",
+        "slotId": "2026-10-17T16:00"
+      }
+    ],
+    "pendingSlot": null,
+    "appointmentId": "",
+    "awaitingSlotSelection": true,
+    "slotOfferToken": "",
+    "activeLeadId": "HS-2026-000045",
+    "historicalSlotLabels": [],
+    "humanRequested": false,
+    "lastAvailabilityAt": "2026-10-17T00:35:18.381Z",
+    "detectedServices": [
+      "plumbing"
+    ],
+    "primaryService": "plumbing",
+    "secondaryServices": [],
+    "facts": {
+      "location": "Obarrio",
+      "activeLeak": "reportada",
+      "lastUserText": "Quiero agendar plomería, soy Pedro Prueba, 64445566, en Obarrio, fuga lavamanos. Agendemos ya.",
+      "turnAckFacts": "debajo del lavamanos|zona Obarrio",
+      "problemLocation": "lavamanos",
+      "activeRequestCleared": "",
+      "lastActiveRequestId": "HS-2026-000045"
+    },
+    "urgency": "normal",
+    "bookingIntent": true,
+    "bookingStrategy": "DIRECT_BOOKING",
+    "bookingSuspended": false,
+    "questionsAsked": 0,
+    "humanHandoffRequested": false,
+    "needsReview": false,
+    "factConfidence": {
+      "location": "EXPLICIT",
+      "name": "EXPLICIT",
+      "phone": "EXPLICIT",
+      "activeLeak": "HIGH_CONFIDENCE"
+    },
+    "corrections": []
+  },
+  "verdict": {
+    "phone_ok": true,
+    "advances": true,
+    "no_fake_confirm": true
+  }
+}

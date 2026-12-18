@@ -1,0 +1,3 @@
+﻿ M docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/COMMIT.txt
+ M docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/SHA-FINAL.txt
+ M docs/auditoria-homestead-app/evidence/browser-e2e-widget-remote/WORKING-TREE.txt

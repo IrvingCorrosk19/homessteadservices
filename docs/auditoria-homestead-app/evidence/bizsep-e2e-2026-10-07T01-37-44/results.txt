@@ -1,0 +1,16 @@
+PASS [simulacion] start · 42bb192e-f8aa-45a4-87e9-c275ef222eb8
+PASS [simulacion] homestead number reply has no customer digits · WhatsApp oficial de Homestead: +507 6661-6580. Teléfono publicado: +507 6000-1111. Si prefieres, seguimos coordinando tu solicitud por aquí.
+PASS [simulacion] homestead number uses official or published business · WhatsApp oficial de Homestead: +507 6661-6580. Teléfono publicado: +507 6000-1111. Si prefieres, seguimos coordinando tu solicitud por aquí.
+PASS [simulacion] customer phone retained on state · +50761112222
+FAIL [simulacion] location retained · Me Llamo Ana Prueba
+PASS [simulacion] lockout intent · "lockout"
+PASS [simulacion] locksmith service set · locksmith
+PASS [simulacion] phone correction kept (last wins) · +50762223333
+FAIL [simulacion] location survived phone correction · Me Llamo Ana Prueba
+FAIL [simulacion] unit not polluted by phone digits · S62223333
+PASS [simulacion] price answer no invent invents · El costo depende del diagnóstico en sitio; no hay una tarifa publicada. El técnico te confirma el alcance antes de traba
+PASS [simulacion] price reply no customer phone as biz
+PASS [simulacion] continues after price · Queda anotada la apertura. ¿Qué día y hora te conviene, o prefieres que el equipo te contacte para c
+PASS [simulacion] session2 business whatsapp official · WhatsApp oficial de Homestead: +507 6661-6580. Teléfono publicado: +507 6000-1111. Si prefieres, seguimos coordinando tu
+PASS [simulacion] session2 no customer A phone
+failed=3

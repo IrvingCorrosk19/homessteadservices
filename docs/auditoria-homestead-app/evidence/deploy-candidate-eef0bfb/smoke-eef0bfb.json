@@ -1,0 +1,209 @@
+{
+  "ok": false,
+  "stamp": "20261018-062520",
+  "conversationId": "8c9b463e-0683-4cd6-8940-721635eed58e",
+  "leadId": "HS-2026-000143",
+  "apptId": "HA-2e8a1c49",
+  "chosen": {
+    "when": "2026-10-19 14:00",
+    "isoDate": "2026-10-19",
+    "isoTime": "14:00",
+    "pickPhrase": "Me sirve el Lunes 19 de octubre a las 2:00 p. m."
+  },
+  "agent_version": "v4",
+  "engine": "n8n",
+  "checks": [
+    {
+      "name": "slots_offered",
+      "ok": true,
+      "detail": "2026-10-19 08:00, 2026-10-19 10:00, 2026-10-19 12:00, 2026-10-19 14:00"
+    },
+    {
+      "name": "booked",
+      "ok": true,
+      "detail": {
+        "leadId": "HS-2026-000143",
+        "apptId": "HA-2e8a1c49",
+        "when": "2026-10-19 14:00",
+        "chose": "2026-10-19 14:00"
+      }
+    },
+    {
+      "name": "agent_version_v4",
+      "ok": true,
+      "detail": {
+        "engine": "n8n",
+        "agent_version": "v4"
+      }
+    },
+    {
+      "name": "is_test_isolated",
+      "ok": false,
+      "detail": {
+        "is_test": 0,
+        "status": "NEW"
+      }
+    },
+    {
+      "name": "conversation_id_linked",
+      "ok": true,
+      "detail": {
+        "note": "conversation_id column absent — skipped link assert; schema migrate separately"
+      }
+    },
+    {
+      "name": "address_updated",
+      "ok": true,
+      "detail": "El Cangrejo"
+    },
+    {
+      "name": "single_appt",
+      "ok": true,
+      "detail": [
+        {
+          "appointment_id": "HA-2e8a1c49",
+          "date": "2026-10-19",
+          "start_time": "14:00",
+          "status": "CONFIRMED"
+        }
+      ]
+    },
+    {
+      "name": "slot_preserved",
+      "ok": true,
+      "detail": {
+        "appt": {
+          "appointment_id": "HA-2e8a1c49",
+          "date": "2026-10-19",
+          "start_time": "14:00",
+          "status": "CONFIRMED"
+        },
+        "chosen": "2026-10-19 14:00"
+      }
+    },
+    {
+      "name": "no_rebook_ask",
+      "ok": true,
+      "detail": "n8n no finalizó el turno a tiempo. Tus datos siguen guardados; puedes reenviar el mensaje o usar el formulario."
+    },
+    {
+      "name": "appt_cancelled",
+      "ok": true,
+      "detail": "CANCELLED"
+    },
+    {
+      "name": "request_still_open",
+      "ok": true,
+      "detail": "NEW"
+    },
+    {
+      "name": "request_cancelled",
+      "ok": true,
+      "detail": "CANCELLED"
+    },
+    {
+      "name": "slots_freed",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "transcript": [
+    {
+      "user": "Hola, tengo una fuga en el lavamanos",
+      "status": 200,
+      "reply": "Entiendo que tienes una fuga en el lavamanos. Podemos ayudarte con eso. ¿Podrías indicarme en qué área de Panamá te encuentras para poder coordinar mejor la atención?",
+      "requestCard": null
+    },
+    {
+      "user": "Soy WAVE-A-TEST SMOKE-eef0bfb-20261018-062520, teléfono 60001111, vivo en San Francisco apto 4",
+      "status": 200,
+      "reply": "He registrado tu solicitud para atender la fuga en el lavamanos en San Francisco. El número de referencia de tu solicitud es HS-2026-000143. \n\nSi tienes una fecha y hora preferida para la visita, por favor házmelo saber para verificar la disponibilidad.",
+      "requestCard": {
+        "publicId": "HS-2026-000143",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "¿Qué horarios tienen disponibles?",
+      "status": 200,
+      "reply": "Tenemos disponibilidad para atender la fuga en el lavamanos en los siguientes horarios:\n\n- Lunes, 19 de octubre, a las 8:00 a. m.\n- Lunes, 19 de octubre, a las 10:00 a. m.\n- Lunes, 19 de octubre, a las 12:00 p. m.\n- Lunes, 19 de octubre, a las 2:00 p. m.\n\nPor favor, indícame cuál de estos horarios te conviene más para proceder con la reserva.",
+      "requestCard": {
+        "publicId": "HS-2026-000143",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": ""
+      }
+    },
+    {
+      "user": "Me sirve el Lunes 19 de octubre a las 2:00 p. m.",
+      "status": 200,
+      "reply": "Tu cita ha sido confirmada para atender la fuga en el lavamanos el lunes 19 de octubre a las 2:00 p. m. en San Francisco. Si necesitas algo más o deseas modificar la cita, no dudes en decírmelo.",
+      "requestCard": {
+        "publicId": "HS-2026-000143",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 14:00"
+      }
+    },
+    {
+      "user": "ok, confirmo la zona",
+      "status": 200,
+      "reply": "Gracias por confirmar la zona. Ya tenemos registrada tu ubicación en San Francisco. Si necesitas más ayuda o deseas modificar algo respecto a tu solicitud, estoy aquí para asistirte.",
+      "requestCard": {
+        "publicId": "HS-2026-000143",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 14:00"
+      }
+    },
+    {
+      "user": "Me equivoqué, es en El Cangrejo, apartamento 8",
+      "status": 200,
+      "reply": "n8n no finalizó el turno a tiempo. Tus datos siguen guardados; puedes reenviar el mensaje o usar el formulario.",
+      "requestCard": null
+    },
+    {
+      "user": "Quiero cancelar solo la cita, no la solicitud",
+      "status": 200,
+      "reply": "¿Confirmas que deseas cancelar solo la cita (la solicitud queda abierta)? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+      "requestCard": {
+        "publicId": "HS-2026-000143",
+        "serviceLabel": "Plomería",
+        "status": "scheduled",
+        "when": "2026-10-19 14:00"
+      }
+    },
+    {
+      "user": "sí",
+      "status": 200,
+      "reply": "La cita para atender la fuga en el lavamanos ha sido cancelada, pero la solicitud sigue activa. Si deseas programar una nueva cita o necesitas más ayuda, estoy aquí para asistirte.",
+      "requestCard": {
+        "publicId": "HS-2026-000143",
+        "serviceLabel": "Plomería",
+        "status": "open",
+        "when": "",
+        "preferredWhen": "2026-10-19 14:00"
+      }
+    },
+    {
+      "user": "Cancela la solicitud completa por favor",
+      "status": 200,
+      "reply": "¿Confirmas que deseas cancelar la solicitud completa HS-2026-000143? Responde \"sí\" para confirmar o \"no\" para dejarlo como está.",
+      "requestCard": {
+        "publicId": "HS-2026-000143",
+        "serviceLabel": "Plomería",
+        "status": "cancel_pending",
+        "when": "",
+        "preferredWhen": "2026-10-19 14:00"
+      }
+    },
+    {
+      "user": "sí",
+      "status": 200,
+      "reply": "La solicitud completa ha sido cancelada. Si necesitas ayuda en el futuro o deseas iniciar una nueva solicitud, no dudes en contactarnos. Estoy aquí para ayudarte.",
+      "requestCard": null
+    }
+  ]
+}

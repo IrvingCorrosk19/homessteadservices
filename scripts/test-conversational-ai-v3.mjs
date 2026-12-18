@@ -33,6 +33,10 @@ function fold(value) {
 function aliasHits(blob, alias) {
   const needle = fold(alias);
   if (!needle) return false;
+  if (needle.length <= 2) {
+    const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:[^a-z0-9]|$)`).test(blob);
+  }
   if (needle.length <= 4) {
     const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(`(?:^|[^a-z0-9])${escaped}`).test(blob);

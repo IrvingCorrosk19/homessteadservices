@@ -1,0 +1,13 @@
+﻿IN_APP_INBOX=NO
+ANDROID_SYSTEM_PUSH=NO
+FCM_FIREBASE=NO
+flutter_local_notifications=NO
+POST_NOTIFICATIONS_PERMISSION=NO
+device_token_registration=NO
+pubspec_push_deps=ABSENT
+android_manifest_push=ABSENT
+telegram_email=OUT_OF_SCOPE (no confundir con APK)
+foreground_poll_as_push=NO (no existe)
+RESULT_FG=NO IMPLEMENTADO
+RESULT_BG=NO IMPLEMENTADO
+RESULT_KILLED=NO IMPLEMENTADO

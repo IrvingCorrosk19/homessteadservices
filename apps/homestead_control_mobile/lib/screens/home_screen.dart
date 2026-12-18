@@ -85,7 +85,17 @@ class _HomeScreenState extends State<HomeScreen> {
     final paused = _studio?["paused"] == true;
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Inicio"),
+        title: Row(
+          children: [
+            Image.asset(
+              "assets/branding/homestead-mark.png",
+              height: 28,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+            const SizedBox(width: 10),
+            const Text("Inicio"),
+          ],
+        ),
         actions: [
           IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh)),
         ],

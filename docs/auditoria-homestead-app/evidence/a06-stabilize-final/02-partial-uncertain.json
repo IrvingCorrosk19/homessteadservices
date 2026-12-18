@@ -9,7 +9,7 @@
         {
           "platform": "instagram",
           "outcome": "published",
-          "id": "sim-1791039213451",
+          "id": "sim-1791042288856",
           "permalink": "https://example.invalid/sim"
         },
         {
@@ -19,13 +19,13 @@
         }
       ],
       "job": {
-        "publicId": "HC-2026-000020",
+        "publicId": "HC-2026-000036",
         "status": "NEEDS_REVIEW",
         "displayState": "partially_published",
         "displayLabel": "Publicado parcialmente",
         "version": 1,
         "approvedVersion": 1,
-        "copy": "Parcial FB fail\n\nFolio HC-2026-000020. Homestead Services — agenda en homestead.lat",
+        "copy": "Trabajo documentado por Homestead. Folio HC-2026-000036. Texto generado en modo aislado: no describe un resultado que no esté en la foto.",
         "serviceType": "",
         "batchId": "",
         "campaignId": "",
@@ -51,9 +51,9 @@
             "errorLabel": "Facebook simuló un rechazo. Instagram no se tocó."
           }
         ],
-        "previewAssetId": 82,
-        "originalAssetId": 81,
-        "brandedAssetId": 82,
+        "previewAssetId": 192,
+        "originalAssetId": 191,
+        "brandedAssetId": 192,
         "publishImageReady": true,
         "publishImageIssue": "",
         "publishImageIssueLabel": "",
@@ -62,8 +62,79 @@
         "brandedHeight": 1350,
         "originalWidth": null,
         "originalHeight": null,
-        "updatedAt": "2026-10-03T14:53:33.459Z",
-        "createdAt": "2026-10-03T14:53:31.702Z",
+        "updatedAt": "2026-10-03T15:44:48.861Z",
+        "createdAt": "2026-10-03T15:44:47.478Z",
+        "paused": false,
+        "dryRun": false
+      }
+    }
+  },
+  "retry": {
+    "status": 200,
+    "ok": true,
+    "json": {
+      "ok": true,
+      "error": "",
+      "results": [
+        {
+          "platform": "instagram",
+          "outcome": "already",
+          "id": "sim-1791042288856",
+          "permalink": "https://example.invalid/sim"
+        },
+        {
+          "platform": "facebook",
+          "outcome": "published",
+          "id": "sim-feed-1791042288950",
+          "permalink": "https://example.invalid/sim"
+        }
+      ],
+      "job": {
+        "publicId": "HC-2026-000036",
+        "status": "PUBLISHED",
+        "displayState": "published",
+        "displayLabel": "Publicado",
+        "version": 1,
+        "approvedVersion": 1,
+        "copy": "Trabajo documentado por Homestead. Folio HC-2026-000036. Texto generado en modo aislado: no describe un resultado que no esté en la foto.",
+        "serviceType": "",
+        "batchId": "",
+        "campaignId": "",
+        "recommendedPublishAt": null,
+        "recommendedPublishLabel": "",
+        "lastError": "",
+        "lastErrorLabel": "",
+        "publications": [
+          {
+            "platform": "instagram",
+            "status": "PUBLISHED",
+            "dryRun": false,
+            "error": "",
+            "permalink": "https://example.invalid/sim",
+            "errorLabel": ""
+          },
+          {
+            "platform": "facebook",
+            "status": "PUBLISHED",
+            "dryRun": false,
+            "error": "",
+            "permalink": "https://example.invalid/sim",
+            "errorLabel": ""
+          }
+        ],
+        "previewAssetId": 192,
+        "originalAssetId": 191,
+        "brandedAssetId": 192,
+        "publishImageReady": true,
+        "publishImageIssue": "",
+        "publishImageIssueLabel": "",
+        "processingPhase": "ready",
+        "brandedWidth": 1080,
+        "brandedHeight": 1350,
+        "originalWidth": null,
+        "originalHeight": null,
+        "updatedAt": "2026-10-03T15:44:48.954Z",
+        "createdAt": "2026-10-03T15:44:47.478Z",
         "paused": false,
         "dryRun": false
       }
@@ -79,7 +150,7 @@
         {
           "platform": "instagram",
           "outcome": "published",
-          "id": "sim-1791039215443",
+          "id": "sim-1791042290499",
           "permalink": "https://example.invalid/sim"
         },
         {
@@ -89,13 +160,13 @@
         }
       ],
       "job": {
-        "publicId": "HC-2026-000021",
+        "publicId": "HC-2026-000037",
         "status": "NEEDS_REVIEW",
         "displayState": "partially_published",
         "displayLabel": "Publicado parcialmente",
         "version": 1,
         "approvedVersion": 1,
-        "copy": "Uncertain FB\n\nFolio HC-2026-000021. Homestead Services — agenda en homestead.lat",
+        "copy": "Trabajo documentado por Homestead. Folio HC-2026-000037. Texto generado en modo aislado: no describe un resultado que no esté en la foto.",
         "serviceType": "",
         "batchId": "",
         "campaignId": "",
@@ -121,9 +192,9 @@
             "errorLabel": "timeout"
           }
         ],
-        "previewAssetId": 89,
-        "originalAssetId": 88,
-        "brandedAssetId": 89,
+        "previewAssetId": 200,
+        "originalAssetId": 199,
+        "brandedAssetId": 200,
         "publishImageReady": true,
         "publishImageIssue": "",
         "publishImageIssueLabel": "",
@@ -132,8 +203,8 @@
         "brandedHeight": 1350,
         "originalWidth": null,
         "originalHeight": null,
-        "updatedAt": "2026-10-03T14:53:35.450Z",
-        "createdAt": "2026-10-03T14:53:33.503Z",
+        "updatedAt": "2026-10-03T15:44:50.506Z",
+        "createdAt": "2026-10-03T15:44:49.009Z",
         "paused": false,
         "dryRun": false
       }
@@ -147,13 +218,13 @@
       "error": "uncertain_pending",
       "hint": "Hay un resultado incierto o publicación en curso. Conciliar o revisar el estado antes de reintentar; no se repite a ciegas.",
       "job": {
-        "publicId": "HC-2026-000021",
+        "publicId": "HC-2026-000037",
         "status": "NEEDS_REVIEW",
         "displayState": "partially_published",
         "displayLabel": "Publicado parcialmente",
         "version": 1,
         "approvedVersion": 1,
-        "copy": "Uncertain FB\n\nFolio HC-2026-000021. Homestead Services — agenda en homestead.lat",
+        "copy": "Trabajo documentado por Homestead. Folio HC-2026-000037. Texto generado en modo aislado: no describe un resultado que no esté en la foto.",
         "serviceType": "",
         "batchId": "",
         "campaignId": "",
@@ -179,9 +250,9 @@
             "errorLabel": "timeout"
           }
         ],
-        "previewAssetId": 89,
-        "originalAssetId": 88,
-        "brandedAssetId": 89,
+        "previewAssetId": 200,
+        "originalAssetId": 199,
+        "brandedAssetId": 200,
         "publishImageReady": true,
         "publishImageIssue": "",
         "publishImageIssueLabel": "",
@@ -190,21 +261,21 @@
         "brandedHeight": 1350,
         "originalWidth": null,
         "originalHeight": null,
-        "updatedAt": "2026-10-03T14:53:35.450Z",
-        "createdAt": "2026-10-03T14:53:33.503Z",
+        "updatedAt": "2026-10-03T15:44:50.506Z",
+        "createdAt": "2026-10-03T15:44:49.009Z",
         "paused": false,
         "dryRun": false
       }
     }
   },
   "cardU": {
-    "publicId": "HC-2026-000021",
+    "publicId": "HC-2026-000037",
     "status": "NEEDS_REVIEW",
     "displayState": "partially_published",
     "displayLabel": "Publicado parcialmente",
     "version": 1,
     "approvedVersion": 1,
-    "copy": "Uncertain FB\n\nFolio HC-2026-000021. Homestead Services — agenda en homestead.lat",
+    "copy": "Trabajo documentado por Homestead. Folio HC-2026-000037. Texto generado en modo aislado: no describe un resultado que no esté en la foto.",
     "serviceType": "",
     "batchId": "",
     "campaignId": "",
@@ -230,9 +301,9 @@
         "errorLabel": "timeout"
       }
     ],
-    "previewAssetId": 89,
-    "originalAssetId": 88,
-    "brandedAssetId": 89,
+    "previewAssetId": 200,
+    "originalAssetId": 199,
+    "brandedAssetId": 200,
     "publishImageReady": true,
     "publishImageIssue": "",
     "publishImageIssueLabel": "",
@@ -241,8 +312,8 @@
     "brandedHeight": 1350,
     "originalWidth": null,
     "originalHeight": null,
-    "updatedAt": "2026-10-03T14:53:35.450Z",
-    "createdAt": "2026-10-03T14:53:33.503Z",
+    "updatedAt": "2026-10-03T15:44:50.506Z",
+    "createdAt": "2026-10-03T15:44:49.009Z",
     "paused": false,
     "dryRun": false,
     "description": "Uncertain FB",
@@ -252,34 +323,34 @@
       {
         "event": "CONTENT_PARTIAL",
         "detail": "instagram:published,facebook:uncertain",
-        "createdAt": "2026-10-03T14:53:35.450Z"
+        "createdAt": "2026-10-03T15:44:50.507Z"
       },
       {
         "event": "CONTENT_PUBLISHING",
         "detail": "now:live",
-        "createdAt": "2026-10-03T14:53:35.429Z"
+        "createdAt": "2026-10-03T15:44:50.479Z"
       },
       {
         "event": "CONTENT_APPROVED",
         "detail": "control:approve_only",
-        "createdAt": "2026-10-03T14:53:35.376Z"
+        "createdAt": "2026-10-03T15:44:50.422Z"
       },
       {
         "event": "CONTENT_APPROVED",
         "detail": "admin-mobile",
-        "createdAt": "2026-10-03T14:53:35.375Z"
+        "createdAt": "2026-10-03T15:44:50.421Z"
       },
       {
         "event": "CONTENT_READY",
-        "detail": "control-intake-album",
-        "createdAt": "2026-10-03T14:53:35.296Z"
+        "detail": "control-intake-album-fallback",
+        "createdAt": "2026-10-03T15:44:50.336Z"
       }
     ],
     "format": "CAROUSEL",
     "publishMode": "album",
     "mediaItems": [
       {
-        "assetId": 89,
+        "assetId": 200,
         "index": 0,
         "width": 1080,
         "height": 1350,
@@ -287,7 +358,7 @@
         "role": "PRIMARY"
       },
       {
-        "assetId": 91,
+        "assetId": 202,
         "index": 1,
         "width": 1080,
         "height": 1350,
@@ -295,7 +366,7 @@
         "role": "SECONDARY"
       },
       {
-        "assetId": 93,
+        "assetId": 204,
         "index": 2,
         "width": 1080,
         "height": 1350,
@@ -319,6 +390,148 @@
       "saveCopy": false,
       "updateAiContext": false,
       "blockedByIncompleteImage": false
+    }
+  },
+  "c1": {
+    "status": 200,
+    "ok": true,
+    "json": {
+      "ok": true,
+      "error": "",
+      "results": [
+        {
+          "platform": "instagram",
+          "outcome": "published",
+          "id": "sim-1791042291656",
+          "permalink": "https://example.invalid/sim"
+        },
+        {
+          "platform": "facebook",
+          "outcome": "published",
+          "id": "sim-feed-1791042291663",
+          "permalink": "https://example.invalid/sim"
+        }
+      ],
+      "job": {
+        "publicId": "HC-2026-000038",
+        "status": "PUBLISHED",
+        "displayState": "published",
+        "displayLabel": "Publicado",
+        "version": 1,
+        "approvedVersion": 1,
+        "copy": "Trabajo documentado por Homestead. Folio HC-2026-000038. Texto generado en modo aislado: no describe un resultado que no esté en la foto.",
+        "serviceType": "",
+        "batchId": "",
+        "campaignId": "",
+        "recommendedPublishAt": null,
+        "recommendedPublishLabel": "",
+        "lastError": "",
+        "lastErrorLabel": "",
+        "publications": [
+          {
+            "platform": "instagram",
+            "status": "PUBLISHED",
+            "dryRun": false,
+            "error": "",
+            "permalink": "https://example.invalid/sim",
+            "errorLabel": ""
+          },
+          {
+            "platform": "facebook",
+            "status": "PUBLISHED",
+            "dryRun": false,
+            "error": "",
+            "permalink": "https://example.invalid/sim",
+            "errorLabel": ""
+          }
+        ],
+        "previewAssetId": 207,
+        "originalAssetId": 206,
+        "brandedAssetId": 207,
+        "publishImageReady": true,
+        "publishImageIssue": "",
+        "publishImageIssueLabel": "",
+        "processingPhase": "ready",
+        "brandedWidth": 1080,
+        "brandedHeight": 1350,
+        "originalWidth": null,
+        "originalHeight": null,
+        "updatedAt": "2026-10-03T15:44:51.671Z",
+        "createdAt": "2026-10-03T15:44:50.638Z",
+        "paused": false,
+        "dryRun": false
+      }
+    }
+  },
+  "c2": {
+    "status": 200,
+    "ok": true,
+    "json": {
+      "ok": true,
+      "error": "",
+      "results": [
+        {
+          "platform": "instagram",
+          "outcome": "already",
+          "id": "sim-1791042291656",
+          "permalink": "https://example.invalid/sim"
+        },
+        {
+          "platform": "facebook",
+          "outcome": "already",
+          "id": "sim-feed-1791042291663",
+          "permalink": "https://example.invalid/sim"
+        }
+      ],
+      "job": {
+        "publicId": "HC-2026-000038",
+        "status": "PUBLISHED",
+        "displayState": "published",
+        "displayLabel": "Publicado",
+        "version": 1,
+        "approvedVersion": 1,
+        "copy": "Trabajo documentado por Homestead. Folio HC-2026-000038. Texto generado en modo aislado: no describe un resultado que no esté en la foto.",
+        "serviceType": "",
+        "batchId": "",
+        "campaignId": "",
+        "recommendedPublishAt": null,
+        "recommendedPublishLabel": "",
+        "lastError": "",
+        "lastErrorLabel": "",
+        "publications": [
+          {
+            "platform": "instagram",
+            "status": "PUBLISHED",
+            "dryRun": false,
+            "error": "",
+            "permalink": "https://example.invalid/sim",
+            "errorLabel": ""
+          },
+          {
+            "platform": "facebook",
+            "status": "PUBLISHED",
+            "dryRun": false,
+            "error": "",
+            "permalink": "https://example.invalid/sim",
+            "errorLabel": ""
+          }
+        ],
+        "previewAssetId": 207,
+        "originalAssetId": 206,
+        "brandedAssetId": 207,
+        "publishImageReady": true,
+        "publishImageIssue": "",
+        "publishImageIssueLabel": "",
+        "processingPhase": "ready",
+        "brandedWidth": 1080,
+        "brandedHeight": 1350,
+        "originalWidth": null,
+        "originalHeight": null,
+        "updatedAt": "2026-10-03T15:44:51.691Z",
+        "createdAt": "2026-10-03T15:44:50.638Z",
+        "paused": false,
+        "dryRun": false
+      }
     }
   }
 }

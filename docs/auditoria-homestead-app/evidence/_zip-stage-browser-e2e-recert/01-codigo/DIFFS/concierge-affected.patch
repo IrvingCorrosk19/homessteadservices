@@ -1,0 +1,829 @@
+﻿diff --git a/src/lib/concierge-tools.ts b/src/lib/concierge-tools.ts
+index 08f6c09..cd294c9 100644
+--- a/src/lib/concierge-tools.ts
++++ b/src/lib/concierge-tools.ts
+@@ -594,6 +594,24 @@ export async function executeConciergeTool(
+         leadId: bookingLeadId,
+       };
+     }
++    {
++      const { assertSecurityReviewAllowsBooking } = await import("@/lib/service-request-disposition");
++      if (bookingLeadId) {
++        const security = assertSecurityReviewAllowsBooking(bookingLeadId);
++        if (!security.ok) {
++          return {
++            result: {
++              ok: false,
++              reason: "security_review_required",
++              instruction:
++                "Esta solicitud está en revisión de seguridad interna. NO confirmes citas ni servicios automáticamente. Indica que un asesor humano revisará el caso.",
++            },
++            state,
++            leadId: bookingLeadId,
++          };
++        }
++      }
++    }
+     if (!bookingLeadId) {
+       const created = await createLeadFromConcierge({
+         conversationId: ctx.conversationId,
+@@ -632,6 +650,8 @@ export async function executeConciergeTool(
+       if (!moved.ok) return { result: { ok: false, reason: moved.reason || "reschedule_failed" }, state, leadId };
+       state = consumeOfferedSlots(state, { date, time, label: `${date} ${time}` });
+       state.appointmentId = existing.appointment_id;
++      state.preferredDate = date;
++      state.preferredTime = time;
+       saveLeadPreference(leadId, date, time);
+       if (!isConciergeDryRun() && (existing.status === "CONFIRMED" || existing.status === "RESCHEDULED")) {
+         await notifyAppointmentEvent(existing.appointment_id, "RESCHEDULED", {
+@@ -639,6 +659,11 @@ export async function executeConciergeTool(
+           previousTime: existing.start_time,
+         });
+       }
++      if (!isConciergeDryRun()) {
++        void import("@/lib/control-push")
++          .then((m) => m.syncAppointmentPushReminder(existing.appointment_id))
++          .catch(() => undefined);
++      }
+       ctx.bookedThisTurn = true;
+       return { result: { ok: true, appointmentId: existing.appointment_id, date, time, status: moved.status }, state, leadId };
+     }
+@@ -653,10 +678,15 @@ export async function executeConciergeTool(
+     setAppointmentStatus(id, "CONFIRMED");
+     state = consumeOfferedSlots(state, { date, time, label: `${date} ${time}` });
+     state.appointmentId = id;
++    state.preferredDate = date;
++    state.preferredTime = time;
+     saveLeadPreference(leadId, date, time);
+     if (!isConciergeDryRun()) {
+       recordFunnelEvent(ctx.conversationId, "TelegramNotificationRequested", { stage: "appointment" });
+       await notifyAppointmentEvent(id, "CONFIRMED");
++      void import("@/lib/control-push")
++        .then((m) => m.syncAppointmentPushReminder(id))
++        .catch(() => undefined);
+     }
+     recordFunnelEvent(ctx.conversationId, "AppointmentCreated", { appointmentId: id });
+     ctx.bookedThisTurn = true;
+@@ -678,8 +708,16 @@ export async function executeConciergeTool(
+     }
+     const moved = rescheduleAppointment(id, date, time, { actor: "concierge" });
+     if (!moved.ok) return { result: { ok: false, reason: moved.reason || "reschedule_failed" }, state, leadId };
++    state = consumeOfferedSlots(state, { date, time, label: `${date} ${time}` });
++    state.appointmentId = id;
++    state.preferredDate = date;
++    state.preferredTime = time;
++    if (leadId) saveLeadPreference(leadId, date, time);
+     if (!isConciergeDryRun()) {
+       await notifyAppointmentEvent(id, "RESCHEDULED", { previousDate: moved.previousDate, previousTime: moved.previousTime });
++      void import("@/lib/control-push")
++        .then((m) => m.syncAppointmentPushReminder(id))
++        .catch(() => undefined);
+     }
+     ctx.bookedThisTurn = true;
+     return { result: { ok: true, appointmentId: id, date, time, status: moved.status }, state, leadId };
+diff --git a/src/lib/concierge-transaction.ts b/src/lib/concierge-transaction.ts
+index 61e6e7f..38a5586 100644
+--- a/src/lib/concierge-transaction.ts
++++ b/src/lib/concierge-transaction.ts
+@@ -133,6 +133,8 @@ export function consumeOfferedSlots(state: ConversationState, slot: OfferedSlot)
+     ...state,
+     offeredSlots: [],
+     pendingSlot: slot,
++    preferredDate: slot.date || state.preferredDate,
++    preferredTime: slot.time || state.preferredTime,
+     awaitingSlotSelection: false,
+     slotOfferToken: "",
+     funnelStage: "BOOKED",
+diff --git a/src/lib/concierge/agent-turn.ts b/src/lib/concierge/agent-turn.ts
+index 7a183d1..5329b92 100644
+--- a/src/lib/concierge/agent-turn.ts
++++ b/src/lib/concierge/agent-turn.ts
+@@ -31,6 +31,7 @@ import {
+   toolReconcileRequest,
+   toolSecondServiceAsk,
+   toolFinalizeTurn,
++  buildPersistedCancelDenyReply,
+ } from "@/lib/concierge/business-tools";
+ import { bumpConversationStateVersion, claimTurn, getTurn, updateTurn } from "@/lib/concierge/turn-store";
+ import type { ToolResultEnvelope, TurnReplyPayload } from "@/lib/concierge/turn-protocol";
+@@ -785,16 +786,23 @@ export async function runConciergeAgentTurn(input: {
+     finalText = recoveryReply(stopReason || "rounds_exhausted", confirmed);
+   }
+ 
+-  const convEnd = getConversation(conversationId);
+-  // Mixed "sí pero no canceles": never invent a cancel; clear pending and tell the truth.
+-  if (convEnd && clientDeniesCancellation(userText)) {
+-    const facts = { ...(convEnd.state.facts || {}) };
+-    if (facts.pendingCancelAuth || facts.pendingConfirmation) {
++  // Mixed "sí pero no canceles" / "todavía no": only rewrite when a cancel is pending.
++  // Do not hijack unrelated phrases like "todavía no sé cuándo" (reschedule).
++  {
++    const live = getConversation(conversationId);
++    const facts = { ...(live?.state.facts || {}) };
++    const cancelPending = Boolean(
++      facts.pendingCancelAuth ||
++        /^(CANCEL_REQUEST|CANCEL_APPOINTMENT|CANCEL_ALL)$/i.test(String(facts.pendingConfirmation || "")),
++    );
++    if (cancelPending && clientDeniesCancellation(userText)) {
+       delete facts.pendingCancelAuth;
+       facts.pendingConfirmation = "";
+-      touchConversation(conversationId, { state: { ...convEnd.state, facts } });
++      if (live) {
++        touchConversation(conversationId, { state: { ...live.state, facts } });
++      }
++      finalText = buildPersistedCancelDenyReply(conversationId);
+     }
+-    finalText = "Entendido, no cancelo nada. Tu solicitud y la cita siguen activas.";
+   }
+   const cancelToolOk = trace.toolsExecuted.some(
+     (t) => (t.name === "confirm_cancel" || t.name === "cancel") && t.ok,
+@@ -803,14 +811,12 @@ export async function runConciergeAgentTurn(input: {
+     /\b(cita|solicitud|visita)\s+(ha\s+sido\s+)?cancelad/i.test(finalText) &&
+     !cancelToolOk
+   ) {
+-    const stillOpen = Boolean(getConversation(conversationId)?.state.appointmentId);
+-    finalText = stillOpen
+-      ? "No cancelé nada: la cita sigue activa. Si quieres cancelarla de verdad, escribe claramente que confirmas la cancelación."
+-      : finalText;
++    finalText = buildPersistedCancelDenyReply(conversationId);
+   }
++  const convBeforeFinalize = getConversation(conversationId);
+   if (
+     /\b(visita|cita)\s+(qued[oó]|confirmad|reservad)/i.test(finalText) &&
+-    !convEnd?.state.appointmentId
++    !convBeforeFinalize?.state.appointmentId
+   ) {
+     finalText =
+       "Aún no tengo una visita reservada en el calendario. ¿Quieres que revise horarios disponibles?";
+@@ -844,7 +850,9 @@ export async function runConciergeAgentTurn(input: {
+     phone: String(trace.toolsExecuted.length),
+   });
+ 
+-  const session = convEnd ? buildSessionSnapshot(convEnd.state) : null;
++  // Always re-read state after tools/finalize — never return a stale requestCard.
++  const convFresh = getConversation(conversationId);
++  const session = convFresh ? buildSessionSnapshot(convFresh.state) : null;
+   return {
+     ok: Boolean(finalized.ok),
+     reply: finalText,
+@@ -852,7 +860,7 @@ export async function runConciergeAgentTurn(input: {
+     status: "DONE",
+     engine: "n8n",
+     modelCalled: trace.modelCalled,
+-    leadId: session?.leadBanner || convEnd?.state.activeLeadId || null,
++    leadId: session?.leadBanner || convFresh?.state.activeLeadId || null,
+     requestCard: (session?.requestCard as Record<string, unknown> | null) || null,
+     chips: session?.chips || [],
+     historicalChips: session?.historicalChips || [],
+diff --git a/src/lib/concierge/business-tools.ts b/src/lib/concierge/business-tools.ts
+index a643b3e..142d911 100644
+--- a/src/lib/concierge/business-tools.ts
++++ b/src/lib/concierge/business-tools.ts
+@@ -27,6 +27,7 @@ import { checkAvailability } from "@/lib/concierge-availability";
+ import { executeConciergeTool, type ToolContext } from "@/lib/concierge-tools";
+ import { cancelServiceRequest } from "@/lib/service-request-cancellation";
+ import { getHomesteadDb, getRequestByPublicId } from "@/lib/service-requests";
++import { getAppointment } from "@/lib/revenue-store";
+ import {
+   bumpConversationStateVersion,
+   getConversationStateVersion,
+@@ -49,12 +50,14 @@ import {
+ } from "@/lib/concierge/compose-conversational-ask";
+ import { maybeLogContactBeforeNeed } from "@/lib/concierge/supervised-improvement";
+ import {
++  clientAffirmsSecondService,
++  clientDeniesCancellation,
++  clientNamedRescheduleTarget,
+   clientSelectedOfferedSlot,
+   createPendingCancelAuth,
+   requestVisibleToConversation,
+   serializePendingCancelAuth,
+   verifyCancelConfirmation,
+-  clientDeniesCancellation,
+ } from "@/lib/concierge/operation-auth";
+ import { hasRescheduleSignal } from "@/lib/concierge/canonical-state";
+ 
+@@ -101,6 +104,40 @@ function ok(tool: string, data: Record<string, unknown>, extra?: Partial<ToolRes
+   return { ok: true, tool, data, ...extra };
+ }
+ 
++/** Build deny-cancel copy from persisted request/appointment — never invent status. */
++export function buildPersistedCancelDenyReply(conversationId: string): string {
++  const conv = getConversation(conversationId);
++  if (!conv) return "Entendido, no cancelo nada.";
++  const leadId = conv.state.activeLeadId || "";
++  const apptId = conv.state.appointmentId || "";
++  let reqOpen = false;
++  let reqId = "";
++  if (leadId && !leadId.startsWith("DRY-")) {
++    const row = getRequestByPublicId(leadId);
++    if (row && !/^(CANCELLED|COMPLETED)$/i.test(String(row.status || ""))) {
++      reqOpen = true;
++      reqId = row.publicId;
++    }
++  }
++  let apptLive: { date: string; startTime: string } | null = null;
++  if (apptId) {
++    const appt = getAppointment(apptId);
++    if (appt && !/^(CANCELLED|COMPLETED)$/i.test(String(appt.status || ""))) {
++      apptLive = { date: appt.date, startTime: appt.startTime };
++    }
++  }
++  if (!reqOpen && !apptLive) {
++    return "Entendido, no cancelo nada. En este momento no hay una cita ni una solicitud activa que cancelar.";
++  }
++  if (reqOpen && apptLive) {
++    return `Entendido, no cancelo nada. Tu solicitud ${reqId} y la cita del ${apptLive.date} a las ${apptLive.startTime} siguen activas.`;
++  }
++  if (apptLive) {
++    return `Entendido, no cancelo nada. Tu cita del ${apptLive.date} a las ${apptLive.startTime} sigue activa.`;
++  }
++  return `Entendido, no cancelo nada. Tu solicitud ${reqId} sigue abierta.`;
++}
++
+ export function toolGetContext(conversationId: string): ToolResultEnvelope {
+   const conv = getConversation(conversationId);
+   if (!conv) return fail("get_context", "not_found", "Conversación no encontrada");
+@@ -254,6 +291,27 @@ export async function toolUpsertRequest(
+   let state = conv.state;
+   const incomingSvc = detectServices(userText)[0] || "";
+   const currentSvc = state.primaryService || state.service || "";
++  const affirmsSecond = clientAffirmsSecondService(userText);
++  // Explicit "por separado / registra electricidad" counts as confirmation — do not re-ask.
++  if (
++    affirmsSecond &&
++    state.activeLeadId &&
++    incomingSvc &&
++    currentSvc &&
++    incomingSvc !== currentSvc
++  ) {
++    state = {
++      ...state,
++      facts: {
++        ...(state.facts || {}),
++        pendingConfirmation: "SECOND_SERVICE_CHOICE",
++        pendingSecondService: incomingSvc,
++        parkedRequestId: state.activeLeadId,
++        parkedService: currentSvc,
++      },
++    };
++    touchConversation(conversationId, { state });
++  }
+   const pendingSecond =
+     state.facts?.pendingConfirmation === "SECOND_SERVICE_CHOICE"
+       ? String(state.facts?.pendingSecondService || incomingSvc || "").trim()
+@@ -275,12 +333,18 @@ export async function toolUpsertRequest(
+   if (pendingSecond && state.activeLeadId) {
+     const parkedId = state.activeLeadId;
+     const parkedService = currentSvc;
++    // Keep only the second-trade problem text — never carry the parked HS description.
++    const secondProblem = userText.trim().slice(0, 500) || state.problem || "";
+     state = {
+       ...state,
+       primaryService: pendingSecond,
+       service: pendingSecond,
++      problem: secondProblem,
+       activeLeadId: "",
+       appointmentId: "",
++      preferredDate: "",
++      preferredTime: "",
++      pendingSlot: null,
+       facts: {
+         ...(state.facts || {}),
+         parkedRequestId: parkedId,
+@@ -468,11 +532,20 @@ export async function toolBookAppointment(
+     });
+   }
+   // Booking consumes the offer — stale chips must not gate a later reschedule.
++  // Force preferredDate/Time from the persisted appointment so requestCard.when matches DB.
+   const booked = getConversation(conversationId);
+   if (booked) {
++    const apptId = String(parsed.appointmentId || parsed.id || booked.state.appointmentId || "");
++    const appt = apptId ? getAppointment(apptId) : null;
++    const date = appt?.date || args.date;
++    const time = appt?.startTime || args.time;
+     touchConversation(conversationId, {
+       state: {
+         ...booked.state,
++        appointmentId: apptId || booked.state.appointmentId,
++        preferredDate: date,
++        preferredTime: time,
++        pendingSlot: { date, time, label: `${date} ${time}` },
+         offeredSlots: [],
+         awaitingSlotSelection: false,
+         lastAvailabilityAt: "",
+@@ -498,6 +571,9 @@ export async function toolReschedule(
+     return fail("reschedule", "no_appointment", "No hay cita activa para reprogramar");
+   }
+   const userText = String(args.userText || conv.state.facts?.lastUserText || "");
++  if (!args.date || !args.time) {
++    return fail("reschedule", "missing_slot", "Falta fecha u hora concreta para reprogramar");
++  }
+   const wantsReschedule =
+     hasRescheduleSignal(userText) ||
+     conv.state.facts?.pendingConfirmation === "RESCHEDULE" ||
+@@ -509,12 +585,13 @@ export async function toolReschedule(
+       "El cliente no pidió reprogramar en este contexto; no ejecuto el cambio",
+     );
+   }
+-  if (conv.state.offeredSlots?.length) {
++  // Model args.date/time alone never authorize — require client clock/ordinal evidence.
++  if (conv.state.offeredSlots?.length && conv.state.awaitingSlotSelection) {
+     const selection = clientSelectedOfferedSlot(conv.state, args.date, args.time, userText);
+-    // Explicit reprogram + target time is enough; do not require chip phrasing on a leftover offer.
+-    if (!selection.ok && !(hasRescheduleSignal(userText) && Boolean(args.date && args.time))) {
+-      return fail("reschedule", selection.code, selection.message);
+-    }
++    if (!selection.ok) return fail("reschedule", selection.code, selection.message);
++  } else {
++    const named = clientNamedRescheduleTarget(userText, args.date, args.time);
++    if (!named.ok) return fail("reschedule", named.code, named.message);
+   }
+   const toolResult = await executeConciergeTool(
+     "reschedule_appointment",
+@@ -536,10 +613,25 @@ export async function toolReschedule(
+       String(parsed.message || "No se pudo reprogramar; la cita anterior se conserva"),
+     );
+   }
+-  touchConversation(conversationId, { state: toolResult.state, leadPublicId: toolResult.leadId || "" });
++  const apptId = String(parsed.appointmentId || toolResult.state.appointmentId || priorAppointmentId);
++  const appt = apptId ? getAppointment(apptId) : null;
++  const date = appt?.date || args.date;
++  const time = appt?.startTime || args.time;
++  touchConversation(conversationId, {
++    state: {
++      ...toolResult.state,
++      appointmentId: apptId,
++      preferredDate: date,
++      preferredTime: time,
++      pendingSlot: { date, time, label: `${date} ${time}` },
++      offeredSlots: [],
++      awaitingSlotSelection: false,
++    },
++    leadPublicId: toolResult.leadId || "",
++  });
+   bumpConversationStateVersion(conversationId);
+   return ok("reschedule", parsed, {
+-    persistedIds: { appointmentId: String(parsed.appointmentId || toolResult.state.appointmentId || "") },
++    persistedIds: { appointmentId: apptId },
+   });
+ }
+ 
+@@ -597,7 +689,11 @@ export async function toolCancel(
+     delete cleared.pendingCancelAuth;
+     cleared.pendingConfirmation = "";
+     touchConversation(conversationId, { state: { ...conv.state, facts: cleared } });
+-    return ok("cancel", { cancelled: false, denied: true, reply: "Entendido, no cancelo nada." });
++    return ok("cancel", {
++      cancelled: false,
++      denied: true,
++      reply: buildPersistedCancelDenyReply(conversationId),
++    });
+   }
+   const verified = verifyCancelConfirmation({
+     conversationId,
+@@ -765,6 +861,7 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
+     Boolean(priorService) &&
+     incomingService !== priorService &&
+     conv.state.facts?.pendingConfirmation !== "SECOND_SERVICE_CHOICE";
++  const secondServiceAffirmed = secondService && clientAffirmsSecondService(text);
+ 
+   const priorState: ConversationState = {
+     ...conv.state,
+@@ -772,7 +869,8 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
+   };
+   let state = applyPackedExtraction(conv.state, text);
+   if (secondService) {
+-    // Keep the first request's service while we ask how to continue.
++    // Keep the first request's service while we ask how to continue
++    // (or park immediately when the client already affirmed a separate request).
+     state = {
+       ...state,
+       primaryService: priorService,
+@@ -780,6 +878,13 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
+       facts: {
+         ...(state.facts || {}),
+         pendingSecondService: incomingService,
++        ...(secondServiceAffirmed
++          ? {
++              pendingConfirmation: "SECOND_SERVICE_CHOICE",
++              parkedRequestId: conv.state.activeLeadId || "",
++              parkedService: priorService,
++            }
++          : {}),
+       },
+     };
+   }
+@@ -930,6 +1035,7 @@ export function toolRouteDecision(conversationId: string, text: string): ToolRes
+   else if (cancelAll) nextAction = "CANCEL_ALL_ASK";
+   else if (cancelApptIntent || cancelRequestIntent) nextAction = "CANCEL_ASK";
+   else if (/\b(reprogram\w*|cambiar\s+(la\s+)?(cita|hora|fecha))\b/i.test(text)) nextAction = "RESCHEDULE";
++  else if (secondServiceAffirmed) nextAction = "UPSERT_AND_CONTINUE";
+   else if (secondService) nextAction = "SECOND_SERVICE_ASK";
+   else if (digitalLock) nextAction = "DIGITAL_LOCK";
+   else if (lockout) nextAction = "LOCKOUT";
+@@ -1039,6 +1145,29 @@ export function toolSecondServiceAsk(conversationId: string, text: string): Tool
+   const incoming = detectServices(text)[0] || "";
+   const current = conv.state.primaryService || conv.state.service || "";
+   const parked = conv.state.activeLeadId || "";
++  // Client already said "por separado / registra …" — park and let upsert create without re-asking.
++  if (clientAffirmsSecondService(text) && incoming && parked) {
++    touchConversation(conversationId, {
++      state: {
++        ...conv.state,
++        facts: {
++          ...(conv.state.facts || {}),
++          parkedRequestId: parked,
++          parkedService: current,
++          pendingSecondService: incoming,
++          pendingConfirmation: "SECOND_SERVICE_CHOICE",
++        },
++      },
++    });
++    return ok("second_service", {
++      reply: "",
++      affirmed: true,
++      skipAsk: true,
++      parkedRequestId: parked,
++      pendingService: incoming,
++      nextAction: "UPSERT_AND_CONTINUE",
++    });
++  }
+   touchConversation(conversationId, {
+     state: {
+       ...conv.state,
+diff --git a/src/lib/concierge/operation-auth.ts b/src/lib/concierge/operation-auth.ts
+index b4a68c8..52d5f9b 100644
+--- a/src/lib/concierge/operation-auth.ts
++++ b/src/lib/concierge/operation-auth.ts
+@@ -31,27 +31,92 @@ export function hashAuthToken(token: string): string {
+   return createHash("sha256").update(token).digest("hex");
+ }
+ 
+-/** Client affirms cancellation of the pending cancel — not a booking, not a bare "confirmo". */
+-export function clientAffirmsCancellation(text: string): boolean {
++/** Parse a spoken/typed clock in the client message → HH:MM 24h, or "". */
++export function parseSpokenClock24(text: string): string {
+   const t = fold(text);
+-  if (!t) return false;
+-  // Explicit refusals / mixed intents
+-  if (
+-    /\bno\b/.test(t) &&
+-    /\b(confirm|cancel)/.test(t)
+-  ) {
+-    return false;
++  const clock12 = t.match(/(\d{1,2}):(\d{2})\s*([ap])\.?\s*m\.?/);
++  if (clock12) {
++    const hour12 = Number(clock12[1]);
++    const mm = clock12[2].padStart(2, "0");
++    const isPm = clock12[3] === "p";
++    let h24 = hour12 % 12;
++    if (isPm) h24 += 12;
++    if (!isPm && hour12 === 12) h24 = 0;
++    return `${String(h24).padStart(2, "0")}:${mm}`;
++  }
++  const clock24 = t.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
++  if (clock24 && !/[ap]\.?\s*m\.?/.test(t)) {
++    return `${clock24[1].padStart(2, "0")}:${clock24[2]}`;
+   }
+-  if (/\b(pero\s+)?no\s+cancel|no\s+quiero\s+cancel|mejor\s+no\s+cancel|deja(lo)?\s+asi\b/.test(t)) {
++  // "a las 10 de la mañana/tarde"
++  const spoken = t.match(/\b(?:a\s+las|las)\s+(\d{1,2})(?::(\d{2}))?\s*(?:de\s+la\s+)?(manana|tarde|noche)?\b/);
++  if (spoken) {
++    let h = Number(spoken[1]) % 12;
++    const mm = (spoken[2] || "00").padStart(2, "0");
++    const period = spoken[3] || "";
++    if (period === "tarde" || period === "noche") h += 12;
++    if (period === "manana" && Number(spoken[1]) === 12) h = 0;
++    // Without period, ambiguous — do not invent PM.
++    if (!period && Number(spoken[1]) <= 12) {
++      return "";
++    }
++    return `${String(h).padStart(2, "0")}:${mm}`;
++  }
++  return "";
++}
++
++function clientRejectsSlot(text: string): boolean {
++  const t = fold(text);
++  return (
++    /\bno\s+(me\s+)?sirve\b/.test(t) ||
++    /\bno\s+quiero\s+(ese|esa|el|la|ese\s+horario)?/.test(t) ||
++    /\bmejor\s+no\b/.test(t) ||
++    /\bno\s+ese\b/.test(t) ||
++    /\bdescart(o|a|amos)\b/.test(t)
++  );
++}
++
++function clientInquiresAvailability(text: string): boolean {
++  const t = fold(text);
++  if (clientRejectsSlot(text)) return false;
++  if (/\b(me\s+sirve|quiero\s+(ese|esa|el|reserv|agend)|reserv[ae]|agend[ae]|confirmo\s+ese)\b/.test(t)) {
+     return false;
+   }
++  return (
++    /\?/.test(text) ||
++    /\b(tienen|hay|podr[ií]an|disponible|disponibilidad|abre[n]?)\b/.test(t)
++  );
++}
++
++function clientUnsureWhen(text: string): boolean {
++  const t = fold(text);
++  return (
++    /\bno\s+s[eé]\s+cu[aá]ndo\b/.test(t) ||
++    /\btodav[ií]a\s+no\s+s[eé]\b/.test(t) ||
++    /\baun\s+no\s+s[eé]\b/.test(t) ||
++    /\bdespues\s+te\s+digo\b/.test(t) ||
++    /\bluego\s+te\s+digo\b/.test(t)
++  );
++}
++
++/** Explicit affirmative selection language (not mere presence of a number). */
++function hasSelectionAffirmation(text: string): boolean {
++  const t = fold(text);
++  return /\b(me\s+sirve|esa|este|la\s+de|quiero\s+(ese|esa|el|la)?|reserv[ae]|agend[ae]|dale|ok|de\s+acuerdo|perfecto|ese\s+horario|esa\s+hora)\b/.test(
++    t,
++  );
++}
++
++/** Client affirms cancellation of the pending cancel — not a booking, not a bare "confirmo". */
++export function clientAffirmsCancellation(text: string): boolean {
++  const t = fold(text);
++  if (!t) return false;
++  if (clientDeniesCancellation(text)) return false;
+   if (/\bconfirmo\s+(la\s+)?(hora|horario|cita|visita)\b/.test(t)) return false;
+-  if (/\bconfirmo\b/.test(t) && /\bno\s+(la\s+)?cancel/.test(t)) return false;
+-  // Bare "confirmo" is ambiguous — do not authorize cancel
+   if (/^confirmo([\s!.?]*)$/.test(t)) return false;
+ 
+   if (/^(si|ok|okay|dale|afirmativo|de acuerdo|procede)([\s!.?]*)$/.test(t)) return true;
+-  if (/\b(si|sí),?\s*(por\s+favor\s+)?(cancel|confirma\s+la\s+cancel)/.test(t)) return true;
++  if (/\b(si),?\s*(por\s+favor\s+)?(cancel|confirma\s+la\s+cancel)/.test(t)) return true;
+   if (/^confirmo\s+la\s+cancelaci[oó]n([\s!.?]*)$/.test(t)) return true;
+   if (/^(cancel[ae]|adelante|procede\s+a\s+cancelar)([\s!.?]*)$/.test(t)) return true;
+   return false;
+@@ -62,7 +127,23 @@ export function clientDeniesCancellation(text: string): boolean {
+   if (/^(no|nop|nel)([\s!.?]*)$/.test(t)) return true;
+   if (/\bno\s+confirm/.test(t)) return true;
+   if (/\bno\s+cancel/.test(t)) return true;
+-  if (/\b(si|sí).*\bno\s+cancel/.test(t)) return true;
++  if (/\b(si).*\bno\s+cancel/.test(t)) return true;
++  if (/\btodav[ií]a\s+no\b/.test(t)) return true;
++  if (/\baun\s+no\b/.test(t) && /\b(cancel|confirm)/.test(t)) return true;
++  if (/\bmejor\s+no\b/.test(t)) return true;
++  if (/\bdeja(lo)?\s+asi\b/.test(t)) return true;
++  return false;
++}
++
++/** Client already chose a separate second-service request (skip re-asking). */
++export function clientAffirmsSecondService(text: string): boolean {
++  const t = fold(text);
++  if (/\bpor\s+separado\b/.test(t)) return true;
++  if (/\b(abre|crea|registra|abrir|crear|registrar)\b.*\b(nueva\s+)?solicitud\b/.test(t)) return true;
++  if (/\b(nueva|otra)\s+solicitud\b/.test(t) && /\b(electric|plomer|pintur|cerraj|aire|tomacorriente)\w*\b/.test(t)) {
++    return true;
++  }
++  if (/\bopci[oó]n\s*2\b/.test(t) || /\babrir\s+otra\b/.test(t)) return true;
+   return false;
+ }
+ 
+@@ -160,7 +241,6 @@ export function verifyCancelConfirmation(input: {
+       message: "Necesito un sí claro a la cancelación (no basta confirmar otra cosa)",
+     };
+   }
+-  // Target still matches live state
+   if (auth.action === "CANCEL_REQUEST") {
+     const live = input.state.activeLeadId || "";
+     if (!live || live !== auth.targetId) {
+@@ -185,7 +265,10 @@ export function verifyCancelConfirmation(input: {
+ 
+ const SLOT_OFFER_TTL_MS = 30 * 60 * 1000;
+ 
+-/** Evidence that the client selected this offered slot (not just the model). */
++/**
++ * Evidence that the client selected this offered slot (not just the model).
++ * Model-supplied args.date/time alone never authorize.
++ */
+ export function clientSelectedOfferedSlot(
+   state: ConversationState,
+   date: string,
+@@ -216,56 +299,50 @@ export function clientSelectedOfferedSlot(
+       message: "Ese horario no está entre las opciones activas ofrecidas al cliente",
+     };
+   }
+-  const t = fold(userText);
+-  const hm = time.replace(/^0/, "");
+-  const hmFull = time;
+-  const selectedFact = state.facts?.selectedSlot || "";
+-  if (selectedFact === `${date}T${time}`) return { ok: true };
++  if (clientRejectsSlot(userText)) {
++    return { ok: false, code: "client_rejected_slot", message: "El cliente rechazó ese horario" };
++  }
++  if (clientInquiresAvailability(userText)) {
++    return {
++      ok: false,
++      code: "inquiry_not_selection",
++      message: "El cliente pregunta por disponibilidad; debo consultar, no reservar",
++    };
++  }
++  if (clientUnsureWhen(userText)) {
++    return {
++      ok: false,
++      code: "no_target_time",
++      message: "El cliente aún no eligió un horario concreto",
++    };
++  }
+ 
+-  // Chip / spoken 12h labels ("2:00 p. m.") must match internal HH:MM (14:00).
+-  const clock12 = t.match(/(\d{1,2}):(\d{2})\s*([ap])\.?\s*m\.?/);
+-  if (clock12) {
+-    const hour12 = Number(clock12[1]);
+-    const mm = clock12[2].padStart(2, "0");
+-    const isPm = clock12[3] === "p";
+-    let h24 = hour12 % 12;
+-    if (isPm) h24 += 12;
+-    if (!isPm && hour12 === 12) h24 = 0;
+-    const want = `${String(h24).padStart(2, "0")}:${mm}`;
+-    if (want === time || want === hmFull) {
+-      if (/\b(esa|este|la\s+de|me\s+sirve|quiero|reserv|agend|ok|si|dale)\b/.test(t) || t.length <= 28) {
+-        return { ok: true };
+-      }
+-    }
++  const t = fold(userText);
++  const spoken = parseSpokenClock24(userText);
++  // Meridiem / explicit clock in the message must equal the candidate — never map a.m.→p.m.
++  if (spoken && spoken !== time) {
++    return {
++      ok: false,
++      code: "clock_mismatch",
++      message: "El horario mencionado por el cliente no coincide con el candidato a reservar",
++    };
+   }
+-  const labelFold = fold(String(match.label || ""));
+-  if (labelFold && t.includes(labelFold.replace(/\s+/g, " ")) && /\b(esa|este|la\s+de|me\s+sirve|quiero|reserv|agend|ok|si|dale)\b/.test(t)) {
++  if (spoken && spoken === time && hasSelectionAffirmation(userText)) {
+     return { ok: true };
+   }
+ 
+-  const hourNum = Number(time.slice(0, 2));
+-  const hour12 = hourNum % 12 || 12;
+-  const spokenHour =
+-    new RegExp(`\\b${hourNum}\\b`).test(t) ||
+-    new RegExp(`\\b${hour12}\\b`).test(t) ||
+-    new RegExp(`\\b(a\\s+las|las)\\s+${hour12}\\b`).test(t) ||
+-    new RegExp(`\\b${hour12}\\s+de\\s+la\\s+(manana|tarde|noche)\\b`).test(t);
+-
+-  // Explicit time mention (24h, 12h spoken, or bare hour)
+-  if (t.includes(hmFull) || t.includes(hm) || spokenHour) {
+-    if (
+-      /\b(esa|este|la\s+de|me\s+sirve|quiero|reserv|agend|reprogram|cambiar|necesito|ok|si|dale)\b/.test(t) ||
+-      t.length <= 24
+-    ) {
+-      return { ok: true };
+-    }
++  const labelFold = fold(String(match.label || ""));
++  if (labelFold && t.includes(labelFold) && hasSelectionAffirmation(userText)) {
++    return { ok: true };
+   }
+-  // Ordinal pick
++
++  // Ordinal pick against the offer list
+   const idx = offered.findIndex((s) => s.date === date && s.time === time);
+   if (idx === 0 && /\b(la\s+primera|opcion\s*1|opci[oó]n\s*1|el\s+primero)\b/.test(t)) return { ok: true };
+   if (idx === 1 && /\b(la\s+segunda|opcion\s*2|opci[oó]n\s*2)\b/.test(t)) return { ok: true };
+   if (idx >= 0 && new RegExp(`\\b(opcion|opci[oó]n)\\s*${idx + 1}\\b`).test(t)) return { ok: true };
+-  // Affirmative after single slot
++
++  // Single offered slot + bare affirmative
+   if (offered.length === 1 && /^(si|ok|okay|dale|me\s+sirve|esa)([\s!.?]*)$/.test(t)) return { ok: true };
+ 
+   return {
+@@ -275,6 +352,48 @@ export function clientSelectedOfferedSlot(
+   };
+ }
+ 
++/** Client named a concrete target slot for reschedule (with or without an active offer). */
++export function clientNamedRescheduleTarget(
++  userText: string,
++  date: string,
++  time: string,
++): { ok: true } | { ok: false; code: string; message: string } {
++  if (clientUnsureWhen(userText)) {
++    return {
++      ok: false,
++      code: "no_target_time",
++      message: "El cliente quiere reprogramar pero aún no eligió cuándo",
++    };
++  }
++  if (clientRejectsSlot(userText)) {
++    return { ok: false, code: "client_rejected_slot", message: "El cliente rechazó ese horario" };
++  }
++  const spoken = parseSpokenClock24(userText);
++  if (!spoken) {
++    return {
++      ok: false,
++      code: "no_client_selection",
++      message: "Falta un horario concreto dicho por el cliente para reprogramar",
++    };
++  }
++  if (spoken !== time) {
++    return {
++      ok: false,
++      code: "clock_mismatch",
++      message: "El horario del cliente no coincide con el candidato del modelo",
++    };
++  }
++  const t = fold(userText);
++  if (!/\b(reprogram\w*|cambiar|mover|para|a\s+las|me\s+sirve|quiero)\b/.test(t)) {
++    return {
++      ok: false,
++      code: "no_client_selection",
++      message: "No hay evidencia de que el cliente eligió ese horario para reprogramar",
++    };
++  }
++  return { ok: true };
++}
++
+ export function requestVisibleToConversation(
+   conversationId: string,
+   publicId: string,
+diff --git a/src/lib/concierge/service-request-lifecycle.ts b/src/lib/concierge/service-request-lifecycle.ts
+index f04a926..251ac33 100644
+--- a/src/lib/concierge/service-request-lifecycle.ts
++++ b/src/lib/concierge/service-request-lifecycle.ts
+@@ -13,7 +13,7 @@ import { getPlaybook, playbookById } from "@/lib/concierge/service-playbooks";
+ import { detectServices, formatRequestBrief } from "@/lib/concierge/playbook-engine";
+ import { conciergePhotoBuffers, copyConciergePhotosToRequest } from "@/lib/concierge/photo-link";
+ import { getHomesteadDb, getRequestByPublicId } from "@/lib/service-requests";
+-import { ingestCanonicalLead, saveLeadPreference } from "@/lib/revenue-store";
++import { getAppointment, getActiveAppointmentIdForLead, ingestCanonicalLead, saveLeadPreference } from "@/lib/revenue-store";
+ import { isTestHandoff, shouldCreateCanonicalLead } from "@/lib/concierge-handoff";
+ import { parseUtmRecord } from "@/lib/campaign-attribution";
+ import {
+@@ -391,25 +391,56 @@ export function requestFolioBookingConfirm(publicId: string, when: string, servi
+   return `Listo. Tu solicitud ${publicId}${svc ? ` (${svc.trim()})` : ""} quedó agendada para ${when}.`;
+ }
+ 
++/**
++ * Card fields are sourced from persisted HS + active appointment when available.
++ * Conversation memory alone must not invent serviceLabel/when.
++ */
+ export function buildRequestCard(state: ConversationState, publicId: string) {
+   if (!publicId || publicId.startsWith("DRY-")) return null;
+-  const service = state.primaryService || state.service;
++  const row = getRequestByPublicId(publicId);
++  // Prefer DB trade for the folio — never fall back to a parked/prior conversation service.
++  const service = String(row?.service || "").trim() ||
++    (state.activeLeadId === publicId
++      ? String(state.primaryService || state.service || "").trim()
++      : "");
+   const playbook = service ? getPlaybook(service) : null;
+-  const when =
+-    state.pendingSlot?.date && state.pendingSlot?.time
++  const requestCancelled = Boolean(row && /^(CANCELLED|COMPLETED)$/i.test(String(row.status || "")));
++
++  // Prefer live DB row for this lead; state.appointmentId only when it belongs to this folio.
++  let apptLive: { date: string; startTime: string; status: string } | null = null;
++  const leadApptId = getActiveAppointmentIdForLead(publicId);
++  const stateApptId =
++    state.appointmentId && state.activeLeadId === publicId ? state.appointmentId : "";
++  for (const id of [leadApptId, stateApptId].filter(Boolean)) {
++    const appt = getAppointment(id);
++    if (appt && !/^(CANCELLED|COMPLETED)$/i.test(String(appt.status || ""))) {
++      apptLive = { date: appt.date, startTime: appt.startTime, status: String(appt.status || "") };
++      break;
++    }
++  }
++
++  const when = apptLive
++    ? `${apptLive.date} ${apptLive.startTime}`
++    : state.pendingSlot?.date && state.pendingSlot?.time && state.activeLeadId === publicId
+       ? `${state.pendingSlot.date} ${state.pendingSlot.time}`
+-      : state.appointmentId && state.preferredDate && state.preferredTime
++      : state.preferredDate && state.preferredTime && state.activeLeadId === publicId
+         ? `${state.preferredDate} ${state.preferredTime}`
+         : "";
+-  const pendingCancel = state.facts?.pendingAction === "CONFIRM_CANCEL_REQUEST";
++
++  const pendingCancel =
++    state.facts?.pendingAction === "CONFIRM_CANCEL_REQUEST" ||
++    state.facts?.pendingConfirmation === "CANCEL_REQUEST";
++
+   return {
+     publicId,
+     serviceLabel: playbook?.label || service || "",
+-    status: pendingCancel
+-      ? ("cancel_pending" as const)
+-      : state.appointmentId
+-        ? ("scheduled" as const)
+-        : ("open" as const),
++    status: requestCancelled
++      ? ("cancelled" as const)
++      : pendingCancel
++        ? ("cancel_pending" as const)
++        : apptLive
++          ? ("scheduled" as const)
++          : ("open" as const),
+     when,
+   };
+ }

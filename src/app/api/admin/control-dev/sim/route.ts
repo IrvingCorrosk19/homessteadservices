@@ -24,7 +24,13 @@ const GRAPH: SimulatedGraphScenario[] = [
   "fail_ig_child_wait",
   "fail_ig_carousel_parent",
 ];
-const NOTIFY: SimulatedNotifyScenario[] = ["ok", "fail_once", "fail"];
+const NOTIFY: SimulatedNotifyScenario[] = [
+  "ok",
+  "fail_once",
+  "fail",
+  "fail_before_send",
+  "uncertain_after_accept",
+];
 
 function forbidUnlessIsolated() {
   if (!isControlIsolated()) {

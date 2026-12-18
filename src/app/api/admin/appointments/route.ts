@@ -21,6 +21,7 @@ export async function GET(request: Request) {
     leadId: item.leadId,
     date: item.date,
     startTime: item.startTime,
+    endTime: item.endTime,
     status: item.status,
     serviceLabel: item.serviceLabel,
     customerFirst: item.customerFirst,

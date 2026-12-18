@@ -561,6 +561,13 @@ function migrateContentStudio(database: Database.Database) {
   if (requestCols.length && !requestCols.includes("facts_json")) {
     database.exec(`ALTER TABLE service_requests ADD COLUMN facts_json TEXT NOT NULL DEFAULT ''`);
   }
+  const requestColsAfter = columnNames(database, "service_requests");
+  if (requestColsAfter.length && !requestColsAfter.includes("conversation_id")) {
+    database.exec(`ALTER TABLE service_requests ADD COLUMN conversation_id TEXT NOT NULL DEFAULT ''`);
+    database.exec(
+      `CREATE INDEX IF NOT EXISTS idx_requests_conversation ON service_requests (conversation_id)`,
+    );
+  }
   migrateServiceRequestCancellation(database);
   migrateRevenueEngine(database);
 }
@@ -1199,6 +1206,7 @@ export function saveServiceRequest(input: {
   hsRef?: string;
   isTest?: boolean;
   clientSubmissionId?: string;
+  conversationId?: string;
 }): SavedServiceRequest {
   const database = getDb();
   const clientSubmissionId = String(input.clientSubmissionId || "").trim();
@@ -1240,11 +1248,12 @@ export function saveServiceRequest(input: {
     const utmJson = input.utmJson || "";
     const hsRef = input.hsRef || "";
     const isTest = input.isTest ? 1 : 0;
+    const conversationId = String(input.conversationId || "").trim();
     const info = database
       .prepare(
         `INSERT INTO service_requests
-          (public_id, created_at, updated_at, status, name, phone, email, property, service, message, photos_json, facts_json, campaign_public_id, piece_public_id, utm_json, hs_ref, is_test, client_submission_id)
-         VALUES (?, ?, ?, 'NEW', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          (public_id, created_at, updated_at, status, name, phone, email, property, service, message, photos_json, facts_json, campaign_public_id, piece_public_id, utm_json, hs_ref, is_test, client_submission_id, conversation_id)
+         VALUES (?, ?, ?, 'NEW', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         publicId,
@@ -1264,6 +1273,7 @@ export function saveServiceRequest(input: {
         hsRef,
         isTest,
         clientSubmissionId,
+        conversationId,
       );
     const saved: SavedServiceRequest = {
       id: Number(info.lastInsertRowid),

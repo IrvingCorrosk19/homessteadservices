@@ -72,12 +72,12 @@ Do **not** treat HTTP-only booking as Layer B PASS.
 
 A06 physical cases: **BLOCKED** — empty `adb devices`; connect authorized test phone before retrying. Do not mutate production appointments/customers.
 
-## Remaining exact pendings
+## Remaining exact pendings (updated 2026-10-16 resume)
 
-1. **A06 physical** — phone unavailable; left pending. Not declared verified.
-2. **Shared n8n 2.3.6 `$vars` live probe** — BLOCKED this session (SSH Access denied). Run `deploy/vps/verify-n8n-vars-readonly.sh` before import. Prior inventory still shows Homestead WFs use `$vars`.
-3. **VPS Phase 0 backup execution** — script ready (`backup-before-concierge-n8n.sh`); must run before any deploy.
-4. **Production go-live Phases 2–7** — not executed. Runbook: `docs/DEPLOY/HOMESTEAD-CONCIERGE-N8N-GO-LIVE.md`.
+1. **A06 physical** — non-blocking on operator checklist.
+2. **Shared n8n 2.3.6 `$vars` live probe** — **DONE** (SSH restored). `HOMESTEAD_INTERNAL_BASE` PRESENT; secret ABSENT_OK; Header Auth present.
+3. **VPS Phase 0 backup** — **DONE** (`concierge-n8n-pre-20261016-183705` + checkpoint `…-191825`).
+4. **Production go-live** — engine already `n8n` on VPS at resume; see `docs/.../concierge-resume-2026-10-16/RESUME-STATUS.md`.
 5. Optional: UI live race re-offer chips after BOOK fail.
 
 ### Prep corrections verified locally

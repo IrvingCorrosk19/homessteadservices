@@ -1,8 +1,10 @@
-PLACEHOLDER — NOT PRODUCTION
-
-android/app/google-services.json currently uses project_id "homestead-control-pending"
-so the Google Services Gradle plugin can resolve the file during builds.
-
-Replace google-services.json with the real Firebase console download for
-package name lat.homestead.control before shipping push notifications.
-See google-services.json.example for the expected fields.
+# Real Firebase google-services.json is gitignored.
+# Source of truth for local builds:
+#   apps/homestead_control_mobile/android/app/google-services.json
+#
+# Expected identity (do not put API keys here):
+#   project_id: homestead-control-a413c
+#   package_name: lat.homestead.control
+#
+# Download from Firebase Console → Project settings → Your apps → Android.
+# See google-services.json.example for the JSON shape (placeholders only).

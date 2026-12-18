@@ -404,7 +404,7 @@ function enqueueJobCompleted(jobId: string) {
 
 export function schedulePostServiceFollowup(jobId: string) {
   const job = getServiceJob(jobId);
-  if (!job || job.status !== "COMPLETED") return "";
+  if (!job || job.status !== "COMPLETED" || job.isTest) return "";
   if (job.satisfactionResponse) return "";
   const cycle = Math.max(1, job.feedbackCycle || 1);
   const delayMin = aftercareDelayMinutesForService(job.service);

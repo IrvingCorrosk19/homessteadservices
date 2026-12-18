@@ -1,0 +1,13 @@
+PASS [simulacion] start · 4faece88-a27c-412e-b740-ce27251feca2
+PASS [simulacion] homestead number reply has no customer digits · WhatsApp oficial de Homestead: +507 6661-6580. Teléfono publicado: +507 6000-1111. Si prefieres, seguimos coordinando tu solicitud por aquí.
+PASS [simulacion] homestead number uses official or published business · WhatsApp oficial de Homestead: +507 6661-6580. Teléfono publicado: +507 6000-1111. Si prefieres, seguimos coordinando tu solicitud por aquí.
+PASS [simulacion] customer phone retained on state · +50761112222
+PASS [simulacion] location retained · San Miguelito
+PASS [simulacion] lockout intent · "lockout"
+PASS [simulacion] phone correction kept (last wins) · +50762223333
+PASS [simulacion] price answer no invent invents · El costo depende del diagnóstico en sitio; no hay una tarifa publicada. El técnico te confirma el alcance antes de traba
+PASS [simulacion] price reply no customer phone as biz
+PASS [simulacion] continues after price · Estoy teniendo un inconveniente para continuar por aquí. Lo que ya me contaste queda anotado. Si me 
+PASS [simulacion] session2 business whatsapp official · WhatsApp oficial de Homestead: +507 6661-6580. Teléfono publicado: +507 6000-1111. Si prefieres, seguimos coordinando tu
+PASS [simulacion] session2 no customer A phone
+failed=0

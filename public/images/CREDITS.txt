@@ -3,8 +3,9 @@ Licencias: Unsplash License y Pexels License (uso comercial permitido).
 Reemplazar estos archivos por fotografías reales manteniendo el mismo nombre.
 
 hero.webp
-  Unsplash — interior residencial (Spacejoy)
-  https://unsplash.com/photos/brown-wooden-table-and-chairs-near-white-sofa-1600210492486
+  Unsplash — técnico eléctrico trabajando en una vivienda
+  https://unsplash.com/photos/man-in-blue-long-sleeve-shirt-holding-black-and-yellow-corded-device-Kp9z6zcUfFw
+  https://unsplash.com/photos/1621905251189-08b45d6a269e
   Licencia: Unsplash License
 
 cta.webp / contact.webp

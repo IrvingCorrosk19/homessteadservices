@@ -147,29 +147,50 @@ record("login_isolated", "api_aislada", true, { base: BASE });
   const job = await waitReady(auth, publicId);
   const detail = await jget(auth, `/api/admin/content/jobs/${publicId}`);
   const card = detail.json.job || detail.json;
-  const copy = String(card.copy || "");
+  const copy = String(card.copy || card.selectedCaption || "");
   const contextKept = String(card.aiContext || card.description || note).includes("tres fotos");
-  const copyFromTemplate = copy.includes(note.slice(0, 40)) || copy.startsWith(note.slice(0, 20));
-  record("context_template_not_model", "api_aislada", copyFromTemplate && contextKept, {
+  const noteNotLiteral = !copy.includes(note.slice(0, 40));
+  const captionsMeta = typeof card.captionsJson === "string" ? JSON.parse(card.captionsJson || "{}") : card.captions || {};
+  const fallbackMarked =
+    captionsMeta.needsReview === true ||
+    captionsMeta.usedFallback === true ||
+    String(captionsMeta.prompt || "").includes("isolated") ||
+    copy.includes("modo aislado");
+  record("context_orients_generator_not_literal", "api_aislada", contextKept && noteNotLiteral && fallbackMarked, {
     publicId,
-    copyStartsWithContext: copyFromTemplate,
+    noteNotLiteral,
     notePersisted: contextKept,
+    fallbackMarked,
     copyPreview: copy.slice(0, 120),
-    doc: "controlCopyFromContext is a local template assembler; OPENAI_API_KEY is cleared in isolated env — no model call.",
+    doc: "rewriteCopyOnly via isolated fallback; operator note is orientation only, never the caption body.",
   });
 
   // media order before approve
   const mediaBefore = await jget(auth, `/api/admin/content/jobs/${publicId}/media`);
   const orderBefore = mediaBefore.json.order || mediaBefore.json.media?.map((m) => m.assetId) || [];
-  record("album_three_assets", "api_aislada", orderBefore.length === 3, { orderBefore, media: mediaBefore.json.media });
+  const contentVersion = Number(mediaBefore.json.contentVersion || card.version || 1);
+  record("album_three_assets", "api_aislada", orderBefore.length === 3, { orderBefore, media: mediaBefore.json.media, contentVersion });
 
-  // reorder last -> first
+  // reorder last -> first (client revision required)
   const reversed = [...orderBefore].reverse();
-  const reorder = await jpost(auth, `/api/admin/content/jobs/${publicId}/media`, { order: reversed });
+  const reorder = await jpost(auth, `/api/admin/content/jobs/${publicId}/media`, {
+    order: reversed,
+    expectedVersion: contentVersion,
+  });
   record("reorder_clears_approval", "api_aislada", reorder.json.ok === true && reorder.json.approvalCleared === true, {
     order: reorder.json.order,
     approvalCleared: reorder.json.approvalCleared,
+    contentVersion: reorder.json.contentVersion,
+    error: reorder.json.error,
   });
+  // missing version must fail
+  const missingVer = await jpost(auth, `/api/admin/content/jobs/${publicId}/media`, { order: orderBefore });
+  record(
+    "reorder_version_required",
+    "api_aislada",
+    missingVer.json.error === "version_required" || missingVer.status === 409,
+    { error: missingVer.json.error },
+  );
   const mediaAfter = await jget(auth, `/api/admin/content/jobs/${publicId}/media`);
   const orderAfter = mediaAfter.json.order || mediaAfter.json.media?.map((m) => m.assetId) || [];
   record("reorder_persists", "api_aislada", JSON.stringify(orderAfter) === JSON.stringify(reversed), {

@@ -1,0 +1,150 @@
+{
+  "ok": true,
+  "conversationId": "82825bf6-d86f-4c81-b082-8ce8de9b8be7",
+  "transcript": [
+    {
+      "user": "hola",
+      "status": 200,
+      "reply": "¡Hola! ¿En qué puedo ayudarte hoy? Si tienes alguna necesidad de mantenimiento o reparación en tu hogar, estoy aquí para asistirte.",
+      "modelCalled": true,
+      "leadId": null,
+      "tools": [],
+      "preferredHint": {
+        "modelCalled": true,
+        "model": "gpt-4o",
+        "promptVersion": "hs-agent-v1.0-2026-10-17",
+        "promptHash": "44840d0af4c33d7d",
+        "providerRequestId": "req_e3c286ca…",
+        "latencyMs": 1039,
+        "promptTokens": 1700,
+        "completionTokens": 29,
+        "toolsProposed": [],
+        "toolsExecuted": [],
+        "exception": ""
+      },
+      "awaitingSlotSelection": false,
+      "chips": []
+    },
+    {
+      "user": "tengo un problema con mi lava manos, parece que se tapa",
+      "status": 200,
+      "reply": "Entiendo que tienes un problema con tu lavamanos que parece estar tapado. Podemos ayudarte con servicios de plomería para resolverlo. \n\nPara avanzar, ¿podrías indicarme en qué zona de Panamá te encuentras? Esto nos ayudará a coordinar mejor el servicio.",
+      "modelCalled": true,
+      "leadId": null,
+      "tools": [],
+      "preferredHint": {
+        "modelCalled": true,
+        "model": "gpt-4o",
+        "promptVersion": "hs-agent-v1.0-2026-10-17",
+        "promptHash": "44840d0af4c33d7d",
+        "providerRequestId": "req_a190b72d…",
+        "latencyMs": 1070,
+        "promptTokens": 1789,
+        "completionTokens": 59,
+        "toolsProposed": [],
+        "toolsExecuted": [],
+        "exception": ""
+      },
+      "awaitingSlotSelection": false,
+      "chips": []
+    },
+    {
+      "user": "como sabes que es obarrio?",
+      "status": 200,
+      "reply": "Pregunto por la zona, barrio, sector o PH para orientar la visita y la cobertura del equipo. No asumo un barrio concreto: puedes decirme el que te quede más claro. \n\n¿Podrías indicarme en qué zona te encuentras para poder ayudarte mejor con el problema de tu lavamanos?",
+      "modelCalled": true,
+      "leadId": null,
+      "tools": [],
+      "preferredHint": {
+        "modelCalled": true,
+        "model": "gpt-4o",
+        "promptVersion": "hs-agent-v1.0-2026-10-17",
+        "promptHash": "44840d0af4c33d7d",
+        "providerRequestId": "req_ad16a4a4…",
+        "latencyMs": 1301,
+        "promptTokens": 1919,
+        "completionTokens": 65,
+        "toolsProposed": [],
+        "toolsExecuted": [],
+        "exception": ""
+      },
+      "awaitingSlotSelection": false,
+      "chips": []
+    },
+    {
+      "user": "estoy en san miguelito, me llamo Carlos Prueba, mi celular es 6677-8899",
+      "status": 200,
+      "reply": "He creado la solicitud para el servicio de plomería en San Miguelito con el problema de tu lavamanos. El número de seguimiento de tu solicitud es HS-2026-000001.\n\nSi tienes alguna preferencia de fecha y hora para la visita, por favor indícamela, y puedo verificar la disponibilidad para coordinar una cita.",
+      "modelCalled": true,
+      "leadId": "HS-2026-000001",
+      "tools": [
+        {
+          "name": "upsert_request",
+          "ok": true
+        }
+      ],
+      "preferredHint": {
+        "modelCalled": true,
+        "model": "gpt-4o",
+        "promptVersion": "hs-agent-v1.0-2026-10-17",
+        "promptHash": "44840d0af4c33d7d",
+        "providerRequestId": "req_247a110c…",
+        "latencyMs": 2566,
+        "promptTokens": 4380,
+        "completionTokens": 155,
+        "toolsProposed": [
+          "upsert_request"
+        ],
+        "toolsExecuted": [
+          {
+            "name": "upsert_request",
+            "ok": true
+          }
+        ],
+        "exception": ""
+      },
+      "awaitingSlotSelection": false,
+      "chips": []
+    },
+    {
+      "user": "te oarece manana a las 3 de la atre",
+      "status": 200,
+      "reply": "Para mañana, tengo disponibles los siguientes horarios para el servicio de plomería:\n\n- 8:00 a. m.\n- 10:00 a. m.\n- 12:00 p. m.\n- 2:00 p. m.\n\nLamentablemente, no hay disponibilidad exactamente a las 3:00 p. m. ¿Alguno de estos horarios te funciona?",
+      "modelCalled": true,
+      "leadId": "HS-2026-000001",
+      "tools": [
+        {
+          "name": "check_availability",
+          "ok": true
+        }
+      ],
+      "preferredHint": {
+        "modelCalled": true,
+        "model": "gpt-4o",
+        "promptVersion": "hs-agent-v1.0-2026-10-17",
+        "promptHash": "44840d0af4c33d7d",
+        "providerRequestId": "req_d895c4e7…",
+        "latencyMs": 2242,
+        "promptTokens": 4731,
+        "completionTokens": 105,
+        "toolsProposed": [
+          "check_availability"
+        ],
+        "toolsExecuted": [
+          {
+            "name": "check_availability",
+            "ok": true
+          }
+        ],
+        "exception": ""
+      },
+      "awaitingSlotSelection": true,
+      "chips": [
+        "domingo, 18 oct, 8:00 a. m.",
+        "domingo, 18 oct, 10:00 a. m.",
+        "domingo, 18 oct, 12:00 p. m.",
+        "domingo, 18 oct, 2:00 p. m."
+      ]
+    }
+  ]
+}

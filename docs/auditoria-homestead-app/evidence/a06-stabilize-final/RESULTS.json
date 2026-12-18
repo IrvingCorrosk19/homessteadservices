@@ -8,7 +8,7 @@
       "detail": {
         "base": "http://127.0.0.1:3000"
       },
-      "at": "2026-10-03T14:53:22.373Z"
+      "at": "2026-10-03T15:44:40.747Z"
     },
     {
       "name": "album_create_one_folio",
@@ -16,27 +16,28 @@
       "result": "PASS",
       "detail": {
         "status": 202,
-        "publicId": "HC-2026-000016",
+        "publicId": "HC-2026-000034",
         "publishMode": "album",
         "itemCount": 3,
         "uniqueIds": [
-          "HC-2026-000016"
+          "HC-2026-000034"
         ]
       },
-      "at": "2026-10-03T14:53:24.222Z"
+      "at": "2026-10-03T15:44:42.297Z"
     },
     {
-      "name": "context_template_not_model",
+      "name": "context_orients_generator_not_literal",
       "kind": "api_aislada",
       "result": "PASS",
       "detail": {
-        "publicId": "HC-2026-000016",
-        "copyStartsWithContext": true,
+        "publicId": "HC-2026-000034",
+        "noteNotLiteral": true,
         "notePersisted": true,
-        "copyPreview": "Contexto prueba estabilización: tres fotos distinguibles A B C. Sin inventar datos.\n\nFolio HC-2026-000016. Homestead Ser",
-        "doc": "controlCopyFromContext is a local template assembler; OPENAI_API_KEY is cleared in isolated env — no model call."
+        "fallbackMarked": true,
+        "copyPreview": "Trabajo documentado por Homestead. Folio HC-2026-000034. Texto generado en modo aislado: no describe un resultado que no",
+        "doc": "rewriteCopyOnly via isolated fallback; operator note is orientation only, never the caption body."
       },
-      "at": "2026-10-03T14:53:25.629Z"
+      "at": "2026-10-03T15:44:43.347Z"
     },
     {
       "name": "album_three_assets",
@@ -44,13 +45,13 @@
       "result": "PASS",
       "detail": {
         "orderBefore": [
-          64,
-          66,
-          68
+          178,
+          180,
+          182
         ],
         "media": [
           {
-            "assetId": 64,
+            "assetId": 178,
             "index": 0,
             "width": 1080,
             "height": 1350,
@@ -60,7 +61,7 @@
             "filename": "branded-v1-001-feed.jpg"
           },
           {
-            "assetId": 66,
+            "assetId": 180,
             "index": 1,
             "width": 1080,
             "height": 1350,
@@ -70,7 +71,7 @@
             "filename": "branded-v1-002-feed.jpg"
           },
           {
-            "assetId": 68,
+            "assetId": 182,
             "index": 2,
             "width": 1080,
             "height": 1350,
@@ -79,9 +80,10 @@
             "role": "SECONDARY",
             "filename": "branded-v1-003-feed.jpg"
           }
-        ]
+        ],
+        "contentVersion": 1
       },
-      "at": "2026-10-03T14:53:27.081Z"
+      "at": "2026-10-03T15:44:44.317Z"
     },
     {
       "name": "reorder_clears_approval",
@@ -89,13 +91,23 @@
       "result": "PASS",
       "detail": {
         "order": [
-          68,
-          66,
-          64
+          182,
+          180,
+          178
         ],
-        "approvalCleared": true
+        "approvalCleared": true,
+        "contentVersion": 2
       },
-      "at": "2026-10-03T14:53:27.115Z"
+      "at": "2026-10-03T15:44:44.347Z"
+    },
+    {
+      "name": "reorder_version_required",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "error": "version_required"
+      },
+      "at": "2026-10-03T15:44:44.366Z"
     },
     {
       "name": "reorder_persists",
@@ -103,17 +115,17 @@
       "result": "PASS",
       "detail": {
         "orderAfter": [
-          68,
-          66,
-          64
+          182,
+          180,
+          178
         ],
         "expected": [
-          68,
-          66,
-          64
+          182,
+          180,
+          178
         ]
       },
-      "at": "2026-10-03T14:53:27.133Z"
+      "at": "2026-10-03T15:44:44.385Z"
     },
     {
       "name": "save_copy_invalidates_or_ok",
@@ -122,14 +134,14 @@
       "detail": {
         "invalidatedApproval": true
       },
-      "at": "2026-10-03T14:53:28.579Z"
+      "at": "2026-10-03T15:44:45.438Z"
     },
     {
       "name": "approve_album",
       "kind": "api_aislada",
       "result": "PASS",
       "detail": {},
-      "at": "2026-10-03T14:53:28.638Z"
+      "at": "2026-10-03T15:44:45.497Z"
     },
     {
       "name": "approve_idempotent_replay",
@@ -138,7 +150,7 @@
       "detail": {
         "replayed": true
       },
-      "at": "2026-10-03T14:53:28.670Z"
+      "at": "2026-10-03T15:44:45.522Z"
     },
     {
       "name": "publish_album_simulated_graph",
@@ -150,18 +162,18 @@
           {
             "platform": "instagram",
             "outcome": "published",
-            "id": "sim-1791039209046",
+            "id": "sim-1791042285699",
             "permalink": "https://example.invalid/sim"
           },
           {
             "platform": "facebook",
             "outcome": "published",
-            "id": "sim-feed-1791039209054",
+            "id": "sim-feed-1791042285706",
             "permalink": "https://example.invalid/sim"
           }
         ]
       },
-      "at": "2026-10-03T14:53:29.064Z"
+      "at": "2026-10-03T15:44:45.715Z"
     },
     {
       "name": "ig_carousel_three_children_ordered_path",
@@ -193,10 +205,10 @@
             }
           },
           {
-            "detail": "GET sim-child-1791039209042-619?fields=status_code,status",
+            "detail": "GET sim-child-1-1791042285695?fields=status_code,status",
             "request": {
               "method": "GET",
-              "path": "sim-child-1791039209042-619?fields=status_code,status"
+              "path": "sim-child-1-1791042285695?fields=status_code,status"
             }
           },
           {
@@ -216,10 +228,10 @@
             }
           },
           {
-            "detail": "GET sim-child-1791039209043-888?fields=status_code,status",
+            "detail": "GET sim-child-2-1791042285696?fields=status_code,status",
             "request": {
               "method": "GET",
-              "path": "sim-child-1791039209043-888?fields=status_code,status"
+              "path": "sim-child-2-1791042285696?fields=status_code,status"
             }
           },
           {
@@ -239,10 +251,10 @@
             }
           },
           {
-            "detail": "GET sim-child-1791039209044-831?fields=status_code,status",
+            "detail": "GET sim-child-3-1791042285697?fields=status_code,status",
             "request": {
               "method": "GET",
-              "path": "sim-child-1791039209044-831?fields=status_code,status"
+              "path": "sim-child-3-1791042285697?fields=status_code,status"
             }
           },
           {
@@ -263,10 +275,10 @@
             }
           },
           {
-            "detail": "GET sim-carousel-1791039209045?fields=status_code,status",
+            "detail": "GET sim-carousel-1791042285698?fields=status_code,status",
             "request": {
               "method": "GET",
-              "path": "sim-carousel-1791039209045?fields=status_code,status"
+              "path": "sim-carousel-1791042285698?fields=status_code,status"
             }
           },
           {
@@ -285,10 +297,10 @@
             }
           },
           {
-            "detail": "GET sim-1791039209046?fields=id,permalink",
+            "detail": "GET sim-1791042285699?fields=id,permalink",
             "request": {
               "method": "GET",
-              "path": "sim-1791039209046?fields=id,permalink"
+              "path": "sim-1791042285699?fields=id,permalink"
             }
           },
           {
@@ -359,15 +371,15 @@
             }
           },
           {
-            "detail": "GET sim-feed-1791039209054?fields=id,permalink_url",
+            "detail": "GET sim-feed-1791042285706?fields=id,permalink_url",
             "request": {
               "method": "GET",
-              "path": "sim-feed-1791039209054?fields=id,permalink_url"
+              "path": "sim-feed-1791042285706?fields=id,permalink_url"
             }
           }
         ]
       },
-      "at": "2026-10-03T14:53:29.083Z"
+      "at": "2026-10-03T15:44:45.731Z"
     },
     {
       "name": "fb_multi_photo_attached_media",
@@ -394,23 +406,23 @@
         ],
         "metaPaths": [
           "POST sim-instagram-account/media",
-          "GET sim-child-1791039209042-619?fields=status_code,status",
+          "GET sim-child-1-1791042285695?fields=status_code,status",
           "POST sim-instagram-account/media",
-          "GET sim-child-1791039209043-888?fields=status_code,status",
+          "GET sim-child-2-1791042285696?fields=status_code,status",
           "POST sim-instagram-account/media",
-          "GET sim-child-1791039209044-831?fields=status_code,status",
+          "GET sim-child-3-1791042285697?fields=status_code,status",
           "POST sim-instagram-account/media",
-          "GET sim-carousel-1791039209045?fields=status_code,status",
+          "GET sim-carousel-1791042285698?fields=status_code,status",
           "POST sim-instagram-account/media_publish",
-          "GET sim-1791039209046?fields=id,permalink",
+          "GET sim-1791042285699?fields=id,permalink",
           "POST sim-facebook-page/photos",
           "POST sim-facebook-page/photos",
           "POST sim-facebook-page/photos",
           "POST sim-facebook-page/feed",
-          "GET sim-feed-1791039209054?fields=id,permalink_url"
+          "GET sim-feed-1791042285706?fields=id,permalink_url"
         ]
       },
-      "at": "2026-10-03T14:53:29.084Z"
+      "at": "2026-10-03T15:44:45.732Z"
     },
     {
       "name": "publish_lost_response_replay",
@@ -420,28 +432,28 @@
         "replayed": true,
         "error": ""
       },
-      "at": "2026-10-03T14:53:29.117Z"
+      "at": "2026-10-03T15:44:45.758Z"
     },
     {
       "name": "album_batchkey_no_duplicate_folio",
       "kind": "api_aislada",
       "result": "PASS",
       "detail": {
-        "original": "HC-2026-000016",
-        "retryId": "HC-2026-000016",
+        "original": "HC-2026-000034",
+        "retryId": "HC-2026-000034",
         "replayed": true
       },
-      "at": "2026-10-03T14:53:29.149Z"
+      "at": "2026-10-03T15:44:45.788Z"
     },
     {
       "name": "same_hash_new_batch_new_folio",
       "kind": "api_aislada",
       "result": "PASS",
       "detail": {
-        "publicId": "HC-2026-000016",
-        "id2": "HC-2026-000017"
+        "publicId": "HC-2026-000034",
+        "id2": "HC-2026-000035"
       },
-      "at": "2026-10-03T14:53:30.562Z"
+      "at": "2026-10-03T15:44:47.188Z"
     },
     {
       "name": "separate_mode_two_folios",
@@ -454,7 +466,7 @@
         ],
         "publishMode": "separate"
       },
-      "at": "2026-10-03T14:53:31.485Z"
+      "at": "2026-10-03T15:44:47.279Z"
     },
     {
       "name": "branded_feed_1080x1350",
@@ -465,7 +477,7 @@
         "height": 1350,
         "sha16": "74bb4cbc134be4ff"
       },
-      "at": "2026-10-03T14:53:31.568Z"
+      "at": "2026-10-03T15:44:47.356Z"
     },
     {
       "name": "partial_ig_ok_fb_fail",
@@ -476,7 +488,7 @@
           {
             "platform": "instagram",
             "outcome": "published",
-            "id": "sim-1791039213451",
+            "id": "sim-1791042288856",
             "permalink": "https://example.invalid/sim"
           },
           {
@@ -488,7 +500,30 @@
         "ok": false,
         "error": "publish_failed"
       },
-      "at": "2026-10-03T14:53:33.464Z"
+      "at": "2026-10-03T15:44:48.866Z"
+    },
+    {
+      "name": "partial_retry_skips_instagram",
+      "kind": "simulacion",
+      "result": "PASS",
+      "detail": {
+        "results": [
+          {
+            "platform": "instagram",
+            "outcome": "already",
+            "id": "sim-1791042288856",
+            "permalink": "https://example.invalid/sim"
+          },
+          {
+            "platform": "facebook",
+            "outcome": "published",
+            "id": "sim-feed-1791042288950",
+            "permalink": "https://example.invalid/sim"
+          }
+        ],
+        "metaCalls": 6
+      },
+      "at": "2026-10-03T15:44:48.974Z"
     },
     {
       "name": "uncertain_blocks_blind_retry",
@@ -500,7 +535,7 @@
           {
             "platform": "instagram",
             "outcome": "published",
-            "id": "sim-1791039215443",
+            "id": "sim-1791042290499",
             "permalink": "https://example.invalid/sim"
           },
           {
@@ -527,19 +562,41 @@
             "permalink": "",
             "errorLabel": "timeout"
           }
-        ]
+        ],
+        "newMetaCalls": 0
       },
-      "at": "2026-10-03T14:53:35.604Z"
+      "at": "2026-10-03T15:44:50.620Z"
+    },
+    {
+      "name": "concurrent_publish_single_ig",
+      "kind": "simulacion",
+      "result": "PASS",
+      "detail": {
+        "c1": true,
+        "c2": true,
+        "igPublishedRows": 1
+      },
+      "at": "2026-10-03T15:44:51.723Z"
+    },
+    {
+      "name": "stale_version_edit_blocked",
+      "kind": "api_aislada",
+      "result": "PASS",
+      "detail": {
+        "error": "already_published"
+      },
+      "at": "2026-10-03T15:44:51.745Z"
     },
     {
       "name": "disposition_matrix_delegated",
       "kind": "implementacion",
-      "result": "PASS",
+      "result": "PENDING",
       "detail": {
+        "pending": true,
         "run": "node scripts/control-physical-a06-matrix.mjs",
-        "note": "Reject/cancel/security/notify/auth covered there against same isolated backend"
+        "note": "Reject/cancel/security/notify covered there; not auto-PASS here"
       },
-      "at": "2026-10-03T14:53:35.606Z"
+      "at": "2026-10-03T15:44:51.745Z"
     },
     {
       "name": "disposition_unauthorized",
@@ -548,7 +605,7 @@
       "detail": {
         "status": 401
       },
-      "at": "2026-10-03T14:53:35.620Z"
+      "at": "2026-10-03T15:44:51.756Z"
     },
     {
       "name": "revoked_session_blocked",
@@ -557,7 +614,7 @@
       "detail": {
         "status": 401
       },
-      "at": "2026-10-03T14:53:36.170Z"
+      "at": "2026-10-03T15:44:51.955Z"
     }
   ]
 }

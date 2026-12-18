@@ -120,11 +120,26 @@ async function main() {
   ok("summary says simulation", /Simulación: sí/.test(summary));
   ok("carousel limitation stated", /Carrusel/.test(summary));
 
+  ok("caption uses real piece id", feed.every((p) => p.copy.includes(p.publicId) && !p.copy.includes("CP-PENDING")));
+  ok("destination uses real piece id", feed.every((p) => p.destinationUrl.includes(p.publicId) && !p.destinationUrl.includes("CP-PENDING")));
+
   const approved = approveCampaign(created.campaign.publicId, "test");
   ok("approve campaign", approved.ok === true);
   ok("manifest exact versions", approved.ok && approved.manifest.length === 5 && approved.manifest.every((m) => m.version === 1));
   const job1 = getJobByPublicId(feed[0].contentJobId);
   ok("jobs scheduled after approve", job1?.status === "SCHEDULED");
+  const jobsBefore = feed.map((p) => p.contentJobId).sort().join(",");
+  const secondApprove = approveCampaign(created.campaign.publicId, "test-duplicate");
+  const jobsAfter = listCampaignPieces(created.campaign.publicId)
+    .filter((p) => p.format === "SINGLE_IMAGE")
+    .map((p) => p.contentJobId)
+    .sort()
+    .join(",");
+  const jobRows = getHomesteadDb()
+    .prepare("SELECT COUNT(*) n FROM content_jobs WHERE campaign_public_id = ?")
+    .get(created.campaign.publicId) as { n: number };
+  ok("duplicate approve still ok", secondApprove.ok === true);
+  ok("duplicate approve does not add jobs", jobsBefore === jobsAfter && jobRows.n === 5);
 
   const edited = editPieceCopy(feed[0].publicId, `${feed[0].copy}\n\nAjuste de prueba sin claims.`);
   ok("edit bumps version", edited.ok === true && edited.ok && edited.piece.version === 2);
@@ -148,6 +163,13 @@ async function main() {
     channel: "web",
   });
   ok("web destination has utm", dest.web.includes("utm_campaign=") && dest.web.includes("hs_ref="));
+  ok("web destination utm_source website", dest.web.includes("utm_source=website"));
+  ok(
+    "facebook destination utm_source facebook",
+    campaignDestination({ campaignId: created.campaign.publicId, pieceId: feed[2].publicId, channel: "fb" }).web.includes(
+      "utm_source=facebook",
+    ),
+  );
   ok("whatsapp official number", dest.whatsapp.includes("50766616580"));
   ok("click wrapper", dest.click.includes("/api/r/"));
   ok("ref parse", parseCampaignRef(`${created.campaign.publicId}.${feed[2].publicId}.web`)?.pieceId === feed[2].publicId);

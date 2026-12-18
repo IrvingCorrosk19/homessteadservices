@@ -1,9 +1,9 @@
 {
-  "_comment": "Copy to google-services.json after creating a Firebase Android app for package lat.homestead.control. Do not commit production secrets if your policy forbids it; replace PLACEHOLDER values.",
+  "_comment": "Shape only. Real file is gitignored at android/app/google-services.json. Expected project_id=homestead-control-a413c package_name=lat.homestead.control",
   "project_info": {
     "project_number": "YOUR_PROJECT_NUMBER",
-    "project_id": "YOUR_FIREBASE_PROJECT_ID",
-    "storage_bucket": "YOUR_FIREBASE_PROJECT_ID.appspot.com"
+    "project_id": "homestead-control-a413c",
+    "storage_bucket": "homestead-control-a413c.firebasestorage.app"
   },
   "client": [
     {

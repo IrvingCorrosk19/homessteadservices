@@ -1,8 +1,10 @@
 import "package:flutter/material.dart";
 import "package:provider/provider.dart";
 
+import "../config.dart";
 import "../state/session_controller.dart";
 import "../theme/homestead_theme.dart";
+import "../widgets/homestead_brand_header.dart";
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -41,28 +43,16 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+          padding: const EdgeInsets.fromLTRB(24, 36, 24, 24),
           children: [
-            Text(
-              "HOMESTEAD",
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    color: HomesteadColors.navy,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.2,
-                  ),
+            const HomesteadBrandHeader(
+              subtitle:
+                  "Administra contenido, solicitudes y agenda. Facebook e Instagram se publican en el servidor.",
             ),
-            const SizedBox(height: 8),
-            Text(
-              "Control",
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: HomesteadColors.accentDeep,
-                  ),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              "Administra contenido, solicitudes y agenda. Facebook e Instagram se publican en el servidor.",
-              style: TextStyle(color: HomesteadColors.charcoal, height: 1.4),
-            ),
+            if (kApiEnvironmentLabel.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _Banner(text: kApiEnvironmentLabel, danger: true),
+            ],
             if (!online) ...[
               const SizedBox(height: 16),
               const _Banner(
@@ -70,7 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 danger: true,
               ),
             ],
-            const SizedBox(height: 32),
+            const SizedBox(height: 28),
             TextField(
               controller: _controller,
               obscureText: _obscure,

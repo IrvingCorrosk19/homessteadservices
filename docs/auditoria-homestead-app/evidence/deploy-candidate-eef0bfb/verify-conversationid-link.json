@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "shaNote": "eef0bfb",
+  "conversationId": "b574be57-0f61-405a-8c23-49eb76ff142f",
+  "leadId": "HS-2026-000084",
+  "row": {
+    "public_id": "HS-2026-000084",
+    "conversation_id": "b574be57-0f61-405a-8c23-49eb76ff142f"
+  },
+  "checks": {
+    "upsertOk": true,
+    "leadId": true,
+    "conversationIdColumnMatches": true
+  },
+  "note": "lifecycle conversationId on ServiceRequestInput → service_requests.conversation_id"
+}

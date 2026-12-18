@@ -1,0 +1,176 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "publicId": "HC-2026-000004",
+  "publicId2": "HC-2026-000005",
+  "failed": 0,
+  "results": [
+    {
+      "name": "session aislada",
+      "result": "PASS",
+      "detail": {
+        "isolated": true
+      },
+      "at": "2026-10-03T13:20:42.400Z"
+    },
+    {
+      "name": "ingest tall foto",
+      "result": "PASS",
+      "detail": {
+        "publicId": "HC-2026-000004",
+        "status": "duplicate",
+        "error": ""
+      },
+      "at": "2026-10-03T13:20:42.475Z"
+    },
+    {
+      "name": "processingPhase ready",
+      "result": "PASS",
+      "detail": {
+        "processingPhase": "ready",
+        "publishImageReady": true,
+        "branded": "1080x1350",
+        "original": "1200x1600"
+      },
+      "at": "2026-10-03T13:20:42.508Z"
+    },
+    {
+      "name": "publishImageReady true",
+      "result": "PASS",
+      "detail": {
+        "issue": "",
+        "label": ""
+      },
+      "at": "2026-10-03T13:20:42.509Z"
+    },
+    {
+      "name": "branded es 1080x1350 (4:5)",
+      "result": "PASS",
+      "detail": {
+        "w": 1080,
+        "h": 1350,
+        "ratio": 0.8
+      },
+      "at": "2026-10-03T13:20:42.509Z"
+    },
+    {
+      "name": "preview != original (hash)",
+      "result": "PASS",
+      "detail": {
+        "brandedHash": "de6530ddef90b898",
+        "originalHash": "c222dacae2cb7fe5",
+        "brandedDims": "1080x1350",
+        "originalDims": "1200x1600"
+      },
+      "at": "2026-10-03T13:20:42.633Z"
+    },
+    {
+      "name": "acciones: approve on, blocked off",
+      "result": "PASS",
+      "detail": {
+        "actions": {
+          "approve": true,
+          "approveAndSchedule": true,
+          "reschedule": false,
+          "reject": true,
+          "publishNow": false,
+          "retryPlatform": false,
+          "retryBlockedByUncertain": false,
+          "reprocessMedia": false,
+          "blockedByIncompleteImage": false
+        }
+      },
+      "at": "2026-10-03T13:20:42.634Z"
+    },
+    {
+      "name": "aprobar+programar",
+      "result": "PASS",
+      "detail": {
+        "error": "",
+        "scheduled": true
+      },
+      "at": "2026-10-03T13:20:44.014Z"
+    },
+    {
+      "name": "publish simulado ok",
+      "result": "PASS",
+      "detail": {
+        "error": "",
+        "pubs": [
+          {
+            "platform": "instagram",
+            "status": "PUBLISHED",
+            "dryRun": false,
+            "error": ""
+          },
+          {
+            "platform": "facebook",
+            "status": "PUBLISHED",
+            "dryRun": false,
+            "error": ""
+          }
+        ]
+      },
+      "at": "2026-10-03T13:20:44.080Z"
+    },
+    {
+      "name": "sin external real / sin Meta live",
+      "result": "PASS",
+      "detail": {
+        "pubs": [
+          {
+            "platform": "instagram",
+            "status": "PUBLISHED",
+            "dryRun": false,
+            "error": "",
+            "permalink": "https://example.invalid/sim",
+            "errorLabel": ""
+          },
+          {
+            "platform": "facebook",
+            "status": "PUBLISHED",
+            "dryRun": false,
+            "error": "",
+            "permalink": "https://example.invalid/sim",
+            "errorLabel": ""
+          }
+        ]
+      },
+      "at": "2026-10-03T13:20:44.081Z"
+    },
+    {
+      "name": "segunda pieza también crop 4:5",
+      "result": "PASS",
+      "detail": {
+        "publicId": "HC-2026-000005",
+        "ready": true,
+        "dims": "1080x1350"
+      },
+      "at": "2026-10-03T13:20:44.750Z"
+    },
+    {
+      "name": "reprocess ok e invalida aprobación",
+      "result": "PASS",
+      "detail": {
+        "approveFirst": true,
+        "reprocess": {
+          "ok": true,
+          "error": "",
+          "invalidated": true
+        },
+        "approvedVersion": null,
+        "status": "AWAITING_APPROVAL"
+      },
+      "at": "2026-10-03T13:20:45.359Z"
+    },
+    {
+      "name": "UX fields presentes",
+      "result": "PASS",
+      "detail": {
+        "processingPhase": "ready",
+        "publishImageReady": true,
+        "reprocessMedia": false
+      },
+      "at": "2026-10-03T13:20:45.359Z"
+    }
+  ]
+}

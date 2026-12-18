@@ -6,6 +6,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "homestead-concierge-turn",
+        "authentication": "headerAuth",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -17,24 +18,46 @@
         200,
         300
       ],
-      "webhookId": "homestead-concierge-turn"
+      "webhookId": "homestead-concierge-turn",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      }
     },
     {
       "parameters": {
-        "conditions": {
-          "string": [
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
             {
-              "value1": "={{ $json.headers['x-homestead-internal-secret'] || $json.headers['X-Homestead-Internal-Secret'] }}",
-              "operation": "equal",
-              "value2": "={{ $vars.CONCIERGE_INTERNAL_SECRET }}"
+              "id": "turnId",
+              "name": "turnId",
+              "value": "={{ $json.body?.turnId || $json.turnId }}",
+              "type": "string"
+            },
+            {
+              "id": "conversationId",
+              "name": "conversationId",
+              "value": "={{ $json.body?.conversationId || $json.conversationId }}",
+              "type": "string"
+            },
+            {
+              "id": "executionId",
+              "name": "executionId",
+              "value": "={{ $execution.id }}",
+              "type": "string"
             }
           ]
-        }
+        },
+        "options": {}
       },
-      "id": "ct-auth",
-      "name": "Auth OK?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 1,
+      "id": "ct-normalize",
+      "name": "Normalize Turn",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
         420,
         300
@@ -42,38 +65,1517 @@
     },
     {
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ { ok: false, code: 'unauthorized' } }}",
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/interpret",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
         "options": {
-          "responseCode": 401
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
         }
       },
-      "id": "ct-deny",
-      "name": "Deny",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1,
+      "id": "ct-interpret",
+      "name": "Tool interpret",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         640,
-        480
-      ]
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
     },
     {
       "parameters": {
-        "jsCode": "const base = ($vars.HOMESTEAD_INTERNAL_BASE || 'http://127.0.0.1:3095').replace(/\\/$/, '');\nconst secret = $vars.CONCIERGE_INTERNAL_SECRET || '';\nconst root = $input.first().json;\nconst body = root.body || root;\nconst turnId = body.turnId;\nconst conversationId = body.conversationId;\nconst executionId = String($execution.id || '');\n\nasync function tool(name, payload = {}) {\n  try {\n    return await this.helpers.httpRequest({\n      method: 'POST',\n      url: `${base}/api/internal/concierge/${name}`,\n      headers: {\n        'content-type': 'application/json',\n        'x-homestead-internal-secret': secret,\n      },\n      body: { turnId, conversationId, ...payload },\n      json: true,\n      timeout: 20000,\n    });\n  } catch (err) {\n    const msg = err && err.message ? String(err.message) : String(err);\n    let parsed = null;\n    try { parsed = err && err.response && err.response.body ? err.response.body : null; } catch (_) {}\n    return parsed && typeof parsed === 'object'\n      ? parsed\n      : { ok: false, code: 'tool_http_error', message: msg.slice(0, 200), tool: name };\n  }\n}\n\nconst interpret = await tool('interpret', {});\nconst route = await tool('route_decision', {});\nconst next = (route && route.data && route.data.nextAction) || 'ASK_MISSING';\nconst missing = (route && route.data && route.data.missing) || [];\nlet reply = '';\nlet kind = next;\n\nif (next === 'BUSINESS_CONTACT') {\n  const r = await tool('business_contact', {});\n  reply = (r.data && r.data.reply) || 'No tengo un contacto comercial verificado.';\n} else if (next === 'CANCEL_CONFIRM') {\n  const scope = (route.data.pendingConfirmation === 'CANCEL_APPOINTMENT') ? 'appointment' : 'request';\n  const r = await tool('cancel', { scope, confirm: true });\n  reply = r.ok\n    ? (scope === 'appointment'\n      ? 'Listo, cancelé la cita. La solicitud queda abierta si aún la necesitas.'\n      : `Cancelé la solicitud ${(r.data && r.data.publicId) || ''}.`)\n    : `No pude cancelar (${r.code || 'error'}).`;\n} else if (next === 'CANCEL_ASK') {\n  const r = await tool('cancel', { scope: 'request', confirm: false });\n  reply = (r.data && r.data.awaitingConfirmation)\n    ? '¿Confirmas que cancelo la solicitud completa? Responde sí para confirmar.'\n    : (r.message || '¿Confirmas la cancelación?');\n} else if (next === 'CANCEL_ALL_ASK') {\n  const r = await tool('cancel_all_ask', {});\n  reply = (r.data && r.data.reply) || r.message || 'No pude listar solicitudes.';\n} else if (next === 'CANCEL_ALL_CONFIRM') {\n  const r = await tool('cancel_all_confirm', {});\n  reply = (r.data && r.data.reply) || r.message || 'No pude cancelar.';\n} else if (next === 'SECOND_SERVICE_ASK') {\n  const r = await tool('second_service', {});\n  reply = (r.data && r.data.reply) || '¿Seguimos con la solicitud actual o abrimos otra?';\n} else if (next === 'HUMAN') {\n  const r = await tool('human_handoff', {});\n  reply = (r.data && r.data.reply) || 'Dejo tu caso para revisión humana.';\n} else if (next === 'BOOK') {\n  const hint = route.data.bookHint || {};\n  const r = await tool('book_appointment', { date: hint.date, time: hint.time });\n  if (r.ok) {\n    reply = `Quedó reservada la visita para ${hint.date || ''} ${hint.time || ''}.`;\n  } else {\n    // Race after offer: keep data, never announce success, re-offer fresh slots.\n    const avail = await tool('check_availability', {});\n    const composed = await tool('compose_ask', { kind: 'slots', toolData: avail.data || {} });\n    const slotsReply = (composed.data && composed.data.reply) || '';\n    reply = (r.message || 'Ese horario ya no está disponible. Tus datos siguen guardados.') +\n      (slotsReply ? `\\n\\n${slotsReply}` : ' ¿Cuál otro te sirve?');\n  }\n} else if (next === 'RESCHEDULE') {\n  const hint = route.data.bookHint || {};\n  if (!hint.date || !hint.time) {\n    const avail = await tool('check_availability', {});\n    const composed = await tool('compose_ask', { kind: 'slots', toolData: avail.data || {} });\n    reply = (composed.data && composed.data.reply) || '¿Qué nuevo horario te sirve?';\n  } else {\n    const r = await tool('reschedule', { date: hint.date, time: hint.time });\n    reply = r.ok\n      ? `Reprogramé la visita para ${hint.date} ${hint.time}.`\n      : (r.message || 'No pude reprogramar; la cita anterior se conserva.');\n  }\n} else if (next === 'CHECK_AVAILABILITY') {\n  await tool('upsert_request', {});\n  const avail = await tool('check_availability', {});\n  const composed = await tool('compose_ask', { kind: 'slots', toolData: avail.data || {} });\n  reply = (composed.data && composed.data.reply) || 'No veo horarios libres.';\n} else if (next === 'DIGITAL_LOCK') {\n  await tool('upsert_request', {});\n  const composed = await tool('compose_ask', { kind: 'digital_lock' });\n  reply = (composed.data && composed.data.reply) || 'Para cerradura digital necesito fotos y contacto.';\n} else if (next === 'LOCKOUT') {\n  const up = await tool('upsert_request', {});\n  const composed = await tool('compose_ask', { kind: 'lockout', toolData: up.data || {} });\n  reply = (composed.data && composed.data.reply) || 'Para la apertura necesito teléfono y zona.';\n} else if (next === 'UPSERT_AND_CONTINUE') {\n  const up = await tool('upsert_request', {});\n  if (up && up.ok) {\n    const composed = await tool('compose_ask', { kind: 'folio_continue', toolData: up.data || {} });\n    reply = (composed.data && composed.data.reply) || 'Seguimos con tu solicitud.';\n  } else {\n    const composed = await tool('compose_ask', { kind: 'missing', toolData: { missing, code: up && up.code } });\n    reply = (composed.data && composed.data.reply) || 'Me faltan algunos datos para registrar la solicitud.';\n  }\n} else {\n  const composed = await tool('compose_ask', { kind: 'missing', toolData: { missing } });\n  reply = (composed.data && composed.data.reply) || 'Cuéntame un poco más (zona y teléfono) para dejarte registrada.';\n}\n\nconst fin = await tool('finalize_turn', { reply, n8nExecutionId: executionId, kind });\nreturn [{\n  json: {\n    ok: true,\n    executionId,\n    turnId,\n    conversationId,\n    nextAction: next,\n    folio: (fin.data && fin.data.folio) || '',\n    interpretOk: !!(interpret && interpret.ok),\n    routeOk: !!(route && route.ok),\n    finalized: !!(fin && fin.ok),\n  }\n}];\n"
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/route_decision",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
       },
-      "id": "ct-coordinate",
-      "name": "Coordinate Tools",
+      "id": "ct-route",
+      "name": "Tool route_decision",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        860,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const route = $input.first().json || {};\n// HTTP Request may wrap as {body|data|json}; normalize aggressively.\nconst payload = (route && (route.body || route.data || route.json || route)) || {};\nconst data = (payload && payload.data) || payload;\nconst next = String((data && data.nextAction) || payload.nextAction || 'ASK_MISSING');\nconst missing = (data && data.missing) || [];\nconst bookHint = (data && data.bookHint) || {};\nconst pendingConfirmation = (data && data.pendingConfirmation) || '';\nconst cancelScope = (data && data.cancelScope) || (pendingConfirmation === 'CANCEL_APPOINTMENT' ? 'appointment' : 'request');\nconst turnId = $('Normalize Turn').item.json.turnId;\nconst conversationId = $('Normalize Turn').item.json.conversationId;\nconst executionId = String($('Normalize Turn').item.json.executionId || '');\nconst switchMap = {\n  BUSINESS_CONTACT: 0,\n  CANCEL_CONFIRM: 1,\n  CANCEL_ASK: 2,\n  CANCEL_ALL_ASK: 3,\n  CANCEL_ALL_CONFIRM: 4,\n  SECOND_SERVICE_ASK: 5,\n  HUMAN: 6,\n  BOOK: 7,\n  RESCHEDULE: 8,\n  CHECK_AVAILABILITY: 9,\n  DIGITAL_LOCK: 10,\n  LOCKOUT: 11,\n  UPSERT_AND_CONTINUE: 12,\n  ASK_MISSING: 13,\n  GREET: 14,\n};\nconst switchIndex = Number.isInteger(switchMap[next]) ? switchMap[next] : 13;\nreturn [{ json: { turnId, conversationId, executionId, nextAction: next, switchIndex, missing, bookHint, pendingConfirmation, cancelScope, routeOk: route.ok !== false && payload.ok !== false } }];"
+      },
+      "id": "ct-plan",
+      "name": "Plan nextAction",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        640,
-        200
+        1080,
+        300
       ]
     },
     {
       "parameters": {
+        "mode": "expression",
+        "numberOutputs": 15,
+        "output": "={{ Number($json.switchIndex ?? 13) }}"
+      },
+      "id": "ct-switch",
+      "name": "Switch nextAction",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/business_contact",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-bc",
+      "name": "Tool business_contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        -200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nreturn [{json:{...p, kind:p.nextAction, reply:(r.data&&r.data.reply)||'No tengo un contacto comercial verificado.'}}];"
+      },
+      "id": "ct-bc-reply",
+      "name": "Reply business_contact",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/cancel",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ Object.assign({ turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId }, { scope: ($json.cancelScope === 'appointment' || $json.pendingConfirmation === 'CANCEL_APPOINTMENT' ? 'appointment' : 'request'), confirm: true }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-cancel-confirm",
+      "name": "Tool cancel confirm",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        -40
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nconst scope=(p.cancelScope==='appointment'||p.pendingConfirmation==='CANCEL_APPOINTMENT')?'appointment':'request';\nconst reply=r.ok?(scope==='appointment'?'Listo, cancelé la cita. La solicitud queda abierta si aún la necesitas.':('Cancelé la solicitud '+((r.data&&r.data.publicId)||'')+'.')):('No pude cancelar ('+(r.code||'error')+').');\nreturn [{json:{...p, kind:p.nextAction, reply}}];"
+      },
+      "id": "ct-cancel-confirm-reply",
+      "name": "Reply cancel confirm",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/cancel",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ Object.assign({ turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId }, { scope: ($json.cancelScope === 'appointment' ? 'appointment' : 'request'), confirm: false }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-cancel-ask",
+      "name": "Tool cancel ask",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        120
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nconst scope=p.cancelScope==='appointment'?'appointment':'request';\nconst reply=(r.data&&r.data.awaitingConfirmation)\n  ?(scope==='appointment'\n    ?'¿Confirmas que cancelo solo la cita? La solicitud queda abierta. Responde sí para confirmar.'\n    :'¿Confirmas que cancelo la solicitud completa? Responde sí para confirmar.')\n  :(r.message||'¿Confirmas la cancelación?');\nreturn [{json:{...p, kind:p.nextAction, reply}}];"
+      },
+      "id": "ct-cancel-ask-reply",
+      "name": "Reply cancel ask",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const p=$('Plan nextAction').item.json;\nreturn [{json:{...p, kind:'GREET', reply:'Hola, soy el asesor virtual de Homestead. ¿En qué servicio te puedo ayudar hoy?'}}];"
+      },
+      "id": "ct-greet-reply",
+      "name": "Reply greet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        1880
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/cancel_all_ask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-cancel-all-ask",
+      "name": "Tool cancel_all_ask",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        280
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nreturn [{json:{...p, kind:p.nextAction, reply:(r.data&&r.data.reply)||r.message||'No pude listar solicitudes.'}}];"
+      },
+      "id": "ct-cancel-all-ask-reply",
+      "name": "Reply cancel_all_ask",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/cancel_all_confirm",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-cancel-all-confirm",
+      "name": "Tool cancel_all_confirm",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        440
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nreturn [{json:{...p, kind:p.nextAction, reply:(r.data&&r.data.reply)||r.message||'No pude cancelar.'}}];"
+      },
+      "id": "ct-cancel-all-confirm-reply",
+      "name": "Reply cancel_all_confirm",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/second_service",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-second",
+      "name": "Tool second_service",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        600
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nreturn [{json:{...p, kind:p.nextAction, reply:(r.data&&r.data.reply)||'¿Seguimos con la solicitud actual o abrimos otra?'}}];"
+      },
+      "id": "ct-second-reply",
+      "name": "Reply second_service",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        600
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/human_handoff",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-human",
+      "name": "Tool human_handoff",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        760
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nreturn [{json:{...p, kind:p.nextAction, reply:(r.data&&r.data.reply)||'Dejo tu caso para revisión humana.'}}];"
+      },
+      "id": "ct-human-reply",
+      "name": "Reply human_handoff",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        760
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/book_appointment",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ Object.assign({ turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId }, { date: $json.bookHint?.date, time: $json.bookHint?.time }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-book",
+      "name": "Tool book_appointment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        920
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok === true }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "ct-book-ok",
+      "name": "Book ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        920
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const p=$('Plan nextAction').item.json; const h=p.bookHint||{};\nreturn [{json:{...p, kind:'BOOK', reply:('Quedó reservada la visita para '+(h.date||'')+' '+(h.time||'')+'.').trim()}}];"
+      },
+      "id": "ct-book-ok-reply",
+      "name": "Reply book ok",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        840
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/check_availability",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-book-avail",
+      "name": "Tool check_availability after book fail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        1000
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/compose_ask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ Object.assign({ turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId }, { kind: 'slots', toolData: $json.data || $json }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-book-compose",
+      "name": "Tool compose_ask slots after book fail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        1000
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const composed=$input.first().json||{}; const book=$('Tool book_appointment').item.json||{}; const p=$('Plan nextAction').item.json;\nconst slotsReply=(composed.data&&composed.data.reply)||'';\nconst reply=(book.message||'Ese horario ya no está disponible. Tus datos siguen guardados.')+(slotsReply?('\\n\\n'+slotsReply):' ¿Cuál otro te sirve?');\nreturn [{json:{...p, kind:'BOOK', reply}}];"
+      },
+      "id": "ct-book-fail-reply",
+      "name": "Reply book fail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        1000
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ Boolean($json.bookHint?.date && $json.bookHint?.time) }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "ct-resched-has",
+      "name": "Reschedule has slot?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        1160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/reschedule",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ Object.assign({ turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId }, { date: $json.bookHint?.date, time: $json.bookHint?.time }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-resched",
+      "name": "Tool reschedule",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        1080
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json; const h=p.bookHint||{};\nconst reply=r.ok?('Reprogramé la visita para '+h.date+' '+h.time+'.'):(r.message||'No pude reprogramar; la cita anterior se conserva.');\nreturn [{json:{...p, kind:'RESCHEDULE', reply}}];"
+      },
+      "id": "ct-resched-reply",
+      "name": "Reply reschedule",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        1080
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/check_availability",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-resched-avail",
+      "name": "Tool check_availability reschedule",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        1240
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/compose_ask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ Object.assign({ turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId }, { kind: 'slots', toolData: $json.data || $json }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-resched-compose",
+      "name": "Tool compose_ask slots reschedule",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        1240
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nreturn [{json:{...p, kind:'RESCHEDULE', reply:(r.data&&r.data.reply)||'¿Qué nuevo horario te sirve?'}}];"
+      },
+      "id": "ct-resched-ask-reply",
+      "name": "Reply reschedule ask",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        1240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/upsert_request",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-upsert-avail",
+      "name": "Tool upsert before availability",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        1400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/check_availability",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-avail",
+      "name": "Tool check_availability",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        1400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/compose_ask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ Object.assign({ turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId }, { kind: 'slots', toolData: $json.data || $json }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-avail-compose",
+      "name": "Tool compose_ask slots",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        1400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nreturn [{json:{...p, kind:'CHECK_AVAILABILITY', reply:(r.data&&r.data.reply)||'No veo horarios libres.'}}];"
+      },
+      "id": "ct-avail-reply",
+      "name": "Reply availability",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        1400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/upsert_request",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-upsert-dl",
+      "name": "Tool upsert digital_lock",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        1560
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/compose_ask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ Object.assign({ turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId }, { kind: 'digital_lock' }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-compose-dl",
+      "name": "Tool compose_ask digital_lock",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        1560
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nreturn [{json:{...p, kind:'DIGITAL_LOCK', reply:(r.data&&r.data.reply)||'Para cerradura digital necesito fotos y contacto.'}}];"
+      },
+      "id": "ct-dl-reply",
+      "name": "Reply digital_lock",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        1560
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/upsert_request",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-upsert-lo",
+      "name": "Tool upsert lockout",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        1720
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/compose_ask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ Object.assign({ turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId }, { kind: 'lockout', toolData: $json.data || $json }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-compose-lo",
+      "name": "Tool compose_ask lockout",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        1720
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nreturn [{json:{...p, kind:'LOCKOUT', reply:(r.data&&r.data.reply)||'Para la apertura necesito teléfono y zona.'}}];"
+      },
+      "id": "ct-lo-reply",
+      "name": "Reply lockout",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        1720
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/upsert_request",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-upsert",
+      "name": "Tool upsert_request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        1880
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok === true }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "ct-upsert-ok",
+      "name": "Upsert ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        1880
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/compose_ask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ Object.assign({ turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId }, { kind: 'folio_continue', toolData: $json.data || $json }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-compose-folio",
+      "name": "Tool compose_ask folio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        1800
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nreturn [{json:{...p, kind:'UPSERT_AND_CONTINUE', reply:(r.data&&r.data.reply)||'Seguimos con tu solicitud.'}}];"
+      },
+      "id": "ct-folio-reply",
+      "name": "Reply folio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        1800
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/compose_ask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ Object.assign({ turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId }, { kind: 'missing', toolData: { missing: $('Plan nextAction').item.json.missing, code: $json.code } }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-compose-missing-up",
+      "name": "Tool compose_ask missing after upsert fail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        1960
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nreturn [{json:{...p, kind:'ASK_MISSING', reply:(r.data&&r.data.reply)||'Me faltan algunos datos para registrar la solicitud.'}}];"
+      },
+      "id": "ct-missing-up-reply",
+      "name": "Reply missing after upsert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        1960
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/compose_ask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ Object.assign({ turnId: $('Normalize Turn').item.json.turnId || $json.turnId || $json.body?.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId || $json.body?.conversationId }, { kind: 'missing', toolData: { missing: $json.missing } }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": false,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-compose-missing",
+      "name": "Tool compose_ask missing",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        2120
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json||{}; const p=$('Plan nextAction').item.json;\nreturn [{json:{...p, kind:'ASK_MISSING', reply:(r.data&&r.data.reply)||'Cuéntame un poco más (zona y teléfono) para dejarte registrada.'}}];"
+      },
+      "id": "ct-missing-reply",
+      "name": "Reply missing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        2120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($vars.HOMESTEAD_INTERNAL_BASE || 'http://homestead_web:3000').replace(/\\/$/, '') }}/api/internal/concierge/finalize_turn",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { turnId: $('Normalize Turn').item.json.turnId || $json.turnId, conversationId: $('Normalize Turn').item.json.conversationId || $json.conversationId, reply: $json.reply, n8nExecutionId: $json.executionId || $('Normalize Turn').item.json.executionId, kind: $json.kind || $json.nextAction } }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "ct-finalize",
+      "name": "Tool finalize_turn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_CREATE",
+          "name": "Homestead Concierge Internal"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ $json }}",
+        "responseBody": "={{ { ok: true, executionId: $json.executionId || $('Normalize Turn').item.json.executionId, turnId: $json.turnId || $('Normalize Turn').item.json.turnId, conversationId: $json.conversationId || $('Normalize Turn').item.json.conversationId, nextAction: $json.nextAction || $json.kind || '', finalized: $json.ok !== false } }}",
         "options": {
           "responseCode": 200
         }
@@ -83,8 +1585,8 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        880,
-        200
+        2420,
+        300
       ]
     }
   ],
@@ -93,32 +1595,683 @@
       "main": [
         [
           {
-            "node": "Auth OK?",
+            "node": "Normalize Turn",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Auth OK?": {
+    "Normalize Turn": {
       "main": [
         [
           {
-            "node": "Coordinate Tools",
+            "node": "Tool interpret",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool interpret": {
+      "main": [
+        [
+          {
+            "node": "Tool route_decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool route_decision": {
+      "main": [
+        [
+          {
+            "node": "Plan nextAction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan nextAction": {
+      "main": [
+        [
+          {
+            "node": "Switch nextAction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch nextAction": {
+      "main": [
+        [
+          {
+            "node": "Tool business_contact",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Deny",
+            "node": "Tool cancel confirm",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool cancel ask",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool cancel_all_ask",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool cancel_all_confirm",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool second_service",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool human_handoff",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool book_appointment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reschedule has slot?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool upsert before availability",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool upsert digital_lock",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool upsert lockout",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool upsert_request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool compose_ask missing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply greet",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Coordinate Tools": {
+    "Tool business_contact": {
+      "main": [
+        [
+          {
+            "node": "Reply business_contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply business_contact": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool cancel confirm": {
+      "main": [
+        [
+          {
+            "node": "Reply cancel confirm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply cancel confirm": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool cancel ask": {
+      "main": [
+        [
+          {
+            "node": "Reply cancel ask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply cancel ask": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply greet": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool cancel_all_ask": {
+      "main": [
+        [
+          {
+            "node": "Reply cancel_all_ask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply cancel_all_ask": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool cancel_all_confirm": {
+      "main": [
+        [
+          {
+            "node": "Reply cancel_all_confirm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply cancel_all_confirm": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool second_service": {
+      "main": [
+        [
+          {
+            "node": "Reply second_service",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply second_service": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool human_handoff": {
+      "main": [
+        [
+          {
+            "node": "Reply human_handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply human_handoff": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool book_appointment": {
+      "main": [
+        [
+          {
+            "node": "Book ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book ok?": {
+      "main": [
+        [
+          {
+            "node": "Reply book ok",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool check_availability after book fail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply book ok": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool check_availability after book fail": {
+      "main": [
+        [
+          {
+            "node": "Tool compose_ask slots after book fail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool compose_ask slots after book fail": {
+      "main": [
+        [
+          {
+            "node": "Reply book fail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply book fail": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reschedule has slot?": {
+      "main": [
+        [
+          {
+            "node": "Tool reschedule",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool check_availability reschedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool reschedule": {
+      "main": [
+        [
+          {
+            "node": "Reply reschedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply reschedule": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool check_availability reschedule": {
+      "main": [
+        [
+          {
+            "node": "Tool compose_ask slots reschedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool compose_ask slots reschedule": {
+      "main": [
+        [
+          {
+            "node": "Reply reschedule ask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply reschedule ask": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool upsert before availability": {
+      "main": [
+        [
+          {
+            "node": "Tool check_availability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool check_availability": {
+      "main": [
+        [
+          {
+            "node": "Tool compose_ask slots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool compose_ask slots": {
+      "main": [
+        [
+          {
+            "node": "Reply availability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply availability": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool upsert digital_lock": {
+      "main": [
+        [
+          {
+            "node": "Tool compose_ask digital_lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool compose_ask digital_lock": {
+      "main": [
+        [
+          {
+            "node": "Reply digital_lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply digital_lock": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool upsert lockout": {
+      "main": [
+        [
+          {
+            "node": "Tool compose_ask lockout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool compose_ask lockout": {
+      "main": [
+        [
+          {
+            "node": "Reply lockout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply lockout": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool upsert_request": {
+      "main": [
+        [
+          {
+            "node": "Upsert ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert ok?": {
+      "main": [
+        [
+          {
+            "node": "Tool compose_ask folio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool compose_ask missing after upsert fail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool compose_ask folio": {
+      "main": [
+        [
+          {
+            "node": "Reply folio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply folio": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool compose_ask missing after upsert fail": {
+      "main": [
+        [
+          {
+            "node": "Reply missing after upsert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply missing after upsert": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool compose_ask missing": {
+      "main": [
+        [
+          {
+            "node": "Reply missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply missing": {
+      "main": [
+        [
+          {
+            "node": "Tool finalize_turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool finalize_turn": {
       "main": [
         [
           {
@@ -138,12 +2291,12 @@
   "meta": {
     "templateCredsSetupCompleted": false,
     "homesteadNotes": [
-      "SHARED n8n compatible: uses $vars (not $env). n8n 2.3.6 blocks $env in Code/IF.",
-      "Required n8n Variables: CONCIERGE_INTERNAL_SECRET, HOMESTEAD_INTERNAL_BASE.",
-      "Webhook path: homestead-concierge-turn (do not collide with Telegram/Content/Control push).",
-      "Import inactive; activate only after Homestead code deploy + secret match.",
-      "Does NOT modify other workflows. No credentials embedded in JSON.",
-      "Coordinates via /api/internal/concierge/* only — no SQL from n8n."
+      "SHARED n8n 2.3.6: inbound Webhook authentication = httpHeaderAuth credential 'Homestead Concierge Internal'.",
+      "Outbound tools: HTTP Request + same httpHeaderAuth (header name x-homestead-internal-secret).",
+      "Config var only: $vars.HOMESTEAD_INTERNAL_BASE (e.g. http://homestead_web:3000).",
+      "Do NOT store CONCIERGE_INTERNAL_SECRET in $vars or workflow JSON — use Credentials.",
+      "After import: create Header Auth credential, set its id on all credential refs, then activate.",
+      "Import inactive; do not modify Telegram/Content/Control Push workflows."
     ]
   }
 }

@@ -1,0 +1,43 @@
+{
+  "evidenceDir": "C:\\Proyectos\\HOMESTEAD SERVICES\\docs\\auditoria-homestead-app\\evidence\\n8n-vars-isolated-2026-10-16T20-34-10",
+  "isolatedBase": "http://127.0.0.1:5679",
+  "note": "Secret values never printed. Shared n8n 2.3.6 still requires SSH readonly probe.",
+  "results": [
+    {
+      "id": "health",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "id": "variables_table",
+      "ok": true,
+      "detail": "cols=id,key,type,value"
+    },
+    {
+      "id": "vars_written",
+      "ok": true,
+      "detail": "CONCIERGE_INTERNAL_SECRET:len=48 HOMESTEAD_INTERNAL_BASE:len=21"
+    },
+    {
+      "id": "credentials_empty_or_ok",
+      "ok": true,
+      "detail": "credentials_entity.count=0"
+    },
+    {
+      "id": "webhook_row",
+      "ok": true,
+      "detail": "path=hs-vars-probe-b22dd7"
+    },
+    {
+      "id": "vars_resolve_runtime",
+      "ok": false,
+      "detail": "fetch failed"
+    },
+    {
+      "id": "temp_workflow_removed",
+      "ok": true,
+      "detail": "id=tmpvars1e8b61b5"
+    }
+  ],
+  "failed": 1
+}

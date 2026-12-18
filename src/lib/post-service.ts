@@ -220,7 +220,7 @@ export function recordSatisfaction(token: string, response: string) {
 
 function openServiceRecovery(jobId: string, problemText = "") {
   const job = getServiceJob(jobId);
-  if (!job) return;
+  if (!job || job.isTest) return;
   const priority = classifyRecoveryPriority(problemText);
   const opened = getHomesteadDb()
     .prepare(
@@ -283,7 +283,7 @@ function openServiceRecovery(jobId: string, problemText = "") {
 
 function maybeRequestReview(jobId: string) {
   const job = getServiceJob(jobId);
-  if (!job) return "";
+  if (!job || job.isTest) return "";
   if (job.reviewRequestedAt) return configuredReviewUrl();
   if (job.recoveryStatus === "OPEN" || job.recoveryStatus === "CONTACTED") return "";
   const gate = canSendMarketingRetention(job.customerId, "review");

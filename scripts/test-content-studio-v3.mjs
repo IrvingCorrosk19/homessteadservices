@@ -43,7 +43,26 @@ ok("CSV3-20 watermark deterministic", /applyHomesteadWatermark/.test(images));
 ok("CSV3-21 content statuses include APPROVED", /APPROVED/.test(types));
 ok("CSV3-22 silence not approval", /tryApproveContentJob/.test(handler) && !/auto.?approv/i.test(handler));
 ok("CSV3-23 one generation default", /Generando 1 visual/.test(processMod));
-ok("CSV3-24 cost control note", /sin generar imágenes todavía|1 propuesta/.test(handler));
+ok("CSV3-24 cost control note", /sin generar imágenes todavía|propuesta independiente|1 propuesta/.test(handler));
+ok("CSV3-25 album media_group wait", /media_group_id/.test(handler) && /Recibiendo álbum/.test(handler));
+ok("CSV3-26 independent proposals", /content-photo-batch/.test(handler) && /APROBAR LOTE/.test(readFileSync(join(root, "src/lib/content-photo-batch.ts"), "utf8")));
+ok("CSV3-27 carousel not silent", /no publica carruseles/.test(readFileSync(join(root, "src/lib/content-photo-batch.ts"), "utf8")));
+ok("CSV3-28 publisher blocks carousel", /carousel_unsupported/.test(publish));
+
+import { spawnSync } from "node:child_process";
+const childEnv = {
+  ...process.env,
+  PATH: `C:\\Program Files\\nodejs;${process.env.PATH || ""}`,
+};
+const run = spawnSync("npx", ["tsx", "scripts/content-photo-batch-behavior.ts"], {
+  cwd: root,
+  encoding: "utf8",
+  shell: true,
+  env: childEnv,
+});
+if (run.stdout) process.stdout.write(run.stdout);
+if (run.stderr) process.stderr.write(run.stderr);
+ok("CSV3-29 photo batch behavior", run.status === 0);
 
 if (failed) {
   console.error(`\n${failed} assertion(s) failed`);

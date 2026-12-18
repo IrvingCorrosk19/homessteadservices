@@ -1,0 +1,277 @@
+{
+  "conversationId": "5cabd97b-b52e-48f2-adf6-903db5f056a0",
+  "requests": [
+    {
+      "publicId": "HS-2026-000016",
+      "service": "plumbing",
+      "status": "NEW",
+      "createdAt": "2026-10-18T00:21:31.749Z"
+    },
+    {
+      "publicId": "HS-2026-000017",
+      "service": "electrical",
+      "status": "CANCELLED",
+      "createdAt": "2026-10-18T00:23:29.418Z"
+    }
+  ],
+  "appointments": [
+    {
+      "appointment_id": "HA-b47860fd",
+      "lead_id": "HS-2026-000016",
+      "date": "2026-10-18",
+      "start_time": "10:00",
+      "status": "CANCELLED",
+      "assigned_to": "op:2",
+      "version": 4,
+      "created_at": "2026-10-18T00:21:54.685Z"
+    }
+  ],
+  "reminders": [
+    {
+      "reminder_id": "f0ad727e-ea56-42e0-967e-3e8c502fab9c",
+      "appointment_id": "HA-b47860fd",
+      "status": "SENT",
+      "fire_at": "2026-10-18 00:20:19",
+      "offset_label": "30m",
+      "revision_key": "HA-b47860fd|2|2026-10-18|14:00|op:2",
+      "created_at": "2026-10-18T00:22:19.709Z"
+    },
+    {
+      "reminder_id": "f502e623-b80d-4861-a1e8-4b357809d3a7",
+      "appointment_id": "HA-b47860fd",
+      "status": "SENT",
+      "fire_at": "2026-10-18 00:20:53",
+      "offset_label": "30m",
+      "revision_key": "HA-b47860fd|4|2026-10-18|10:00|op:2",
+      "created_at": "2026-10-18T00:22:53.280Z"
+    }
+  ],
+  "outbox": [
+    {
+      "eventId": "fd86ac52-33cf-4bfd-baf6-e0c204c9f1ba",
+      "eventType": "control.push.new_request",
+      "status": "DELIVERED",
+      "attempts": 1,
+      "idempotencyKey": "control.push.new_request:HS-2026-000013:op:2",
+      "createdAt": "2026-10-17T23:25:39.005Z",
+      "deliveredAt": "2026-10-17T23:35:38.748Z",
+      "lastError": "n8n_accepted"
+    },
+    {
+      "eventId": "991cc24f-abeb-471e-a1b9-a2b77cdd3caf",
+      "eventType": "control.push.new_request",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "idempotencyKey": "control.push.new_request:HS-2026-000014:op:2",
+      "createdAt": "2026-10-17T23:49:37.315Z",
+      "deliveredAt": "2026-10-17T23:49:37.328Z",
+      "lastError": "n8n_accepted"
+    },
+    {
+      "eventId": "aefc772a-ff22-43d8-8d88-eb3fa927f4d0",
+      "eventType": "control.push.new_request",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "idempotencyKey": "control.push.new_request:HS-2026-000015:op:2",
+      "createdAt": "2026-10-17T23:51:44.800Z",
+      "deliveredAt": "2026-10-17T23:51:44.811Z",
+      "lastError": "n8n_accepted"
+    }
+  ],
+  "turns": [
+    {
+      "seq": 1,
+      "turnId": "62aac161-7a2c-4d12-80f9-f14897be8719",
+      "n8nExecutionId": "321",
+      "user": "hola, tengo una fuga debajo del fregadero de la cocina",
+      "leadId": "",
+      "tools": []
+    },
+    {
+      "seq": 2,
+      "turnId": "4841edb0-a718-4c10-aac1-e8e1a7e118ae",
+      "n8nExecutionId": "322",
+      "user": "Es un apartamento en Punta Pacífica. Me llamo Ana Vargas y mi teléfono es 6677-9",
+      "leadId": "HS-2026-000016",
+      "tools": [
+        "upsert_request:ok"
+      ]
+    },
+    {
+      "seq": 3,
+      "turnId": "df84d2a1-8a3a-4c7c-808b-a93cf38ef04c",
+      "n8nExecutionId": "323",
+      "user": "¿Qué horarios tienen mañana? Preferiría por la tarde.",
+      "leadId": "HS-2026-000016",
+      "tools": [
+        "check_availability:ok"
+      ]
+    },
+    {
+      "seq": 4,
+      "turnId": "4c6bac4a-b29c-48ae-92d7-de55e299b61c",
+      "n8nExecutionId": "324",
+      "user": "¿Tienen a las 2?",
+      "leadId": "HS-2026-000016",
+      "tools": [
+        "book_appointment:fail"
+      ]
+    },
+    {
+      "seq": 5,
+      "turnId": "a558c1a4-79ed-4b30-9356-505c72d98737",
+      "n8nExecutionId": "325",
+      "user": "Me sirve 2:00 p. m.",
+      "leadId": "HS-2026-000016",
+      "tools": [
+        "book_appointment:ok"
+      ]
+    },
+    {
+      "seq": 6,
+      "turnId": "ae879416-b8e6-44a3-abc6-71b83340660d",
+      "n8nExecutionId": "326",
+      "user": "Quiero reprogramar, pero todavía no sé cuándo",
+      "leadId": "HS-2026-000016",
+      "tools": []
+    },
+    {
+      "seq": 7,
+      "turnId": "043e5fc2-2769-404a-bd00-5832abc24fc5",
+      "n8nExecutionId": "327",
+      "user": "reprograma la cita para mañana a las 10:00 a. m.",
+      "leadId": "HS-2026-000016",
+      "tools": []
+    },
+    {
+      "seq": 8,
+      "turnId": "b8bb081b-c47d-4f43-9130-60f419234561",
+      "n8nExecutionId": "328",
+      "user": "quiero cancelar la cita",
+      "leadId": "HS-2026-000016",
+      "tools": [
+        "prepare_cancel:ok"
+      ]
+    },
+    {
+      "seq": 9,
+      "turnId": "39d04133-e6a6-45ce-aff4-c1293f2ca59d",
+      "n8nExecutionId": "329",
+      "user": "sí, pero no canceles",
+      "leadId": "HS-2026-000016",
+      "tools": []
+    },
+    {
+      "seq": 10,
+      "turnId": "22bbc2fc-ef01-4162-8a14-c1a934b6edea",
+      "n8nExecutionId": "330",
+      "user": "quiero cancelar la cita",
+      "leadId": "HS-2026-000016",
+      "tools": [
+        "prepare_cancel:ok"
+      ]
+    },
+    {
+      "seq": 11,
+      "turnId": "87da4029-c7a9-4872-86da-ceda0cbd4414",
+      "n8nExecutionId": "331",
+      "user": "no confirmo",
+      "leadId": "HS-2026-000016",
+      "tools": []
+    },
+    {
+      "seq": 12,
+      "turnId": "4730ea70-cf67-4efa-bf05-2a06e2eec024",
+      "n8nExecutionId": "332",
+      "user": "quiero cancelar la cita",
+      "leadId": "HS-2026-000016",
+      "tools": []
+    },
+    {
+      "seq": 13,
+      "turnId": "8023a512-61e1-41e3-a1c2-b3624bbbbc60",
+      "n8nExecutionId": "333",
+      "user": "todavía no",
+      "leadId": "HS-2026-000016",
+      "tools": []
+    },
+    {
+      "seq": 14,
+      "turnId": "a70db501-08f2-4005-a1fd-981fdf00b3eb",
+      "n8nExecutionId": "334",
+      "user": "quiero cancelar la cita",
+      "leadId": "HS-2026-000016",
+      "tools": []
+    },
+    {
+      "seq": 15,
+      "turnId": "1ac6ce3b-779b-42c8-9b92-feebc6780dfc",
+      "n8nExecutionId": "335",
+      "user": "sí, cancela la cita",
+      "leadId": "HS-2026-000016",
+      "tools": [
+        "prepare_cancel:ok"
+      ]
+    },
+    {
+      "seq": 16,
+      "turnId": "f3bf8368-3f91-4908-a92a-fdc50f54952c",
+      "n8nExecutionId": "336",
+      "user": "sí",
+      "leadId": "HS-2026-000016",
+      "tools": [
+        "confirm_cancel:ok"
+      ]
+    },
+    {
+      "seq": 17,
+      "turnId": "b3bff46f-d376-495f-9b20-86404fdccbde",
+      "n8nExecutionId": "337",
+      "user": "Por separado, registra electricidad: se dañó un tomacorriente en la cocina y no ",
+      "leadId": "HS-2026-000017",
+      "tools": [
+        "second_service:ok",
+        "save_facts:ok",
+        "upsert_request:ok"
+      ]
+    },
+    {
+      "seq": 18,
+      "turnId": "e0f11962-844f-4915-b375-4fe021112fa0",
+      "n8nExecutionId": "338",
+      "user": "quiero cancelar la solicitud completa",
+      "leadId": "HS-2026-000017",
+      "tools": [
+        "prepare_cancel:ok"
+      ]
+    },
+    {
+      "seq": 19,
+      "turnId": "91bdb7f5-2174-4e8c-8272-ab041c14dfc8",
+      "n8nExecutionId": "339",
+      "user": "sí",
+      "leadId": "HS-2026-000017",
+      "tools": [
+        "prepare_cancel:ok"
+      ]
+    },
+    {
+      "seq": 20,
+      "turnId": "79c55163-420c-44f5-8f40-8ef448153ac5",
+      "n8nExecutionId": "340",
+      "user": "sí",
+      "leadId": "",
+      "tools": [
+        "confirm_cancel:ok"
+      ]
+    },
+    {
+      "seq": 21,
+      "turnId": "619d1618-2027-41de-ba93-e10300d62f4d",
+      "n8nExecutionId": "341",
+      "user": "quiero cancelar una cita",
+      "leadId": "",
+      "tools": []
+    }
+  ]
+}

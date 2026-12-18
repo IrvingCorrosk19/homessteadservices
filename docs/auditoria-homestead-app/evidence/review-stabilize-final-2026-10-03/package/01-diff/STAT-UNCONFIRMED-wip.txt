@@ -1,0 +1,13 @@
+﻿ .../android/app/src/debug/AndroidManifest.xml      |  12 +-
+ .../android/app/src/main/AndroidManifest.xml       |   1 +
+ .../main/res/drawable-v21/launch_background.xml    |  11 +-
+ .../src/main/res/drawable/launch_background.xml    |  11 +-
+ .../app/src/main/res/mipmap-hdpi/ic_launcher.png   | Bin 544 -> 3267 bytes
+ .../app/src/main/res/mipmap-mdpi/ic_launcher.png   | Bin 442 -> 1769 bytes
+ .../app/src/main/res/mipmap-xhdpi/ic_launcher.png  | Bin 721 -> 5063 bytes
+ .../app/src/main/res/mipmap-xxhdpi/ic_launcher.png | Bin 1031 -> 9332 bytes
+ .../src/main/res/mipmap-xxxhdpi/ic_launcher.png    | Bin 1443 -> 14035 bytes
+ apps/homestead_control_mobile/lib/main.dart        |  28 +-
+ .../lib/screens/appointments_screen.dart           | 405 +++++++++++++++++++--
+ .../lib/screens/login_screen.dart                  |  32 +-
+ 12 files changed, 423 insertions(+), 77 deletions(-)

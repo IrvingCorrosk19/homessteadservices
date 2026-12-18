@@ -39,10 +39,10 @@ docker exec homestead_web sh -c '
 echo ""
 echo "--- webhook path collision check (n8n postgres, names only) ---"
 docker exec n8n_postgres psql -U n8nuser -d n8n -tAc "
-SELECT COALESCE(w.name,'(no-name)'), COALESCE(webhook_path,'(none)'), w.active
+SELECT COALESCE(w.name,'(no-name)'), COALESCE(wh.\"webhookPath\",'(none)'), w.active
 FROM workflow_entity w
 LEFT JOIN webhook_entity wh ON wh.\"workflowId\" = w.id
-WHERE COALESCE(webhook_path,'') ILIKE '%concierge%'
+WHERE COALESCE(wh.\"webhookPath\",'') ILIKE '%concierge%'
    OR COALESCE(w.name,'') ILIKE '%concierge%'
 ORDER BY 1;
 " 2>/dev/null || echo "WARN: could not query webhook_entity (schema may differ)"
@@ -50,10 +50,10 @@ ORDER BY 1;
 echo ""
 echo "--- other homestead webhooks (must remain untouched) ---"
 docker exec n8n_postgres psql -U n8nuser -d n8n -tAc "
-SELECT COALESCE(w.name,'(no-name)'), COALESCE(webhook_path,'(none)'), w.active
+SELECT COALESCE(w.name,'(no-name)'), COALESCE(wh.\"webhookPath\",'(none)'), w.active
 FROM workflow_entity w
 LEFT JOIN webhook_entity wh ON wh.\"workflowId\" = w.id
-WHERE COALESCE(webhook_path,'') ILIKE '%homestead%'
+WHERE COALESCE(wh.\"webhookPath\",'') ILIKE '%homestead%'
 ORDER BY 1;
 " 2>/dev/null | head -40 || true
 

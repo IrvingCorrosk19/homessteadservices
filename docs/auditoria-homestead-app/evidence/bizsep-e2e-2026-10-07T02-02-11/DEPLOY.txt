@@ -1,0 +1,13 @@
+DEPLOY_OK
+DEPLOYED_SHA=82f39aa45d6da4e1124fe305a0851698f4adfeb1
+ROLLBACK_IMAGE=homestead-homestead_web:pre-control-20261006-210850
+BACKUP_DIR=/opt/backups/homestead-pre-control-20261006-210850
+public_health=200
+loopback_ready=200
+HOMESTEAD_CONTROL_ISOLATED=ABSENT
+CONTENT_DRY_RUN=false
+CONTENT_PUBLISH_ENABLED=true
+MARKER=v3.2-nc-bizsep
+NIGHTLY_BACKUP_VERIFY_FAIL=1 (shebang/CRLF on production-backup.sh; deploy continued; production DB untouched)
+LOCAL_EVIDENCE=docs/auditoria-homestead-app/evidence/bizsep-e2e-2026-10-07T02-02-11
+PHYSICAL_A06=outbox DELIVERED proven in isolated e2e; shade/tap on device pending live FCM receive

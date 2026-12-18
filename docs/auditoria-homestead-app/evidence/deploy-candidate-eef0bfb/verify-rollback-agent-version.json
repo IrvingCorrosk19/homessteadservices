@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "conversationId": "e8d481bb-6048-4535-9e48-ad07cb17cbb6",
+  "implications": [
+    "Stopping new traffic to v4 (flag/webhook) does not migrate existing v4 chats.",
+    "Rolling back to an image without agent_turn leaves v4-pinned chats without a compatible handler.",
+    "SQLite rows (requests/appointments) must be preserved; do not restore pre-deploy DB over newer data."
+  ],
+  "checks": [
+    {
+      "name": "pinned_v4",
+      "ok": true,
+      "detail": {
+        "engine": "n8n",
+        "agent": "v4"
+      }
+    },
+    {
+      "name": "desired_v2_does_not_rewrite_pin",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "pinned": "v4",
+        "reason": "agent_version_pinned"
+      }
+    }
+  ]
+}

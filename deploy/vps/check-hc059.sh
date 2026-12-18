@@ -1,0 +1,2 @@
+#!/bin/sh
+docker exec homestead_web node -e 'const D=require("better-sqlite3");const db=new D("/app/data/homestead.sqlite");const j=db.prepare("SELECT public_id,status,last_error FROM content_jobs WHERE public_id=?").get("HC-2026-000059");const p=db.prepare("SELECT platform,status,external_post_id FROM content_publications WHERE public_id=?").all("HC-2026-000059");console.log(JSON.stringify({job:j,pubs:p.map(function(x){return{platform:x.platform,status:x.status,hasExternal:!!x.external_post_id}})}));'

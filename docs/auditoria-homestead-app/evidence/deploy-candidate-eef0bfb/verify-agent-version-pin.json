@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "note": "Rollback to prior image does not rewrite agent_version/engine pins; v4-started chats remain pinned v4 and need v4 webhook+agent_turn or recoverable errors.",
+  "checks": [
+    {
+      "name": "fresh_pins_n8n",
+      "ok": true,
+      "detail": "n8n"
+    },
+    {
+      "name": "fresh_pins_v4",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "pinned": "v4"
+      }
+    },
+    {
+      "name": "v4_cannot_flip_to_v2",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "pinned": "v4",
+        "reason": "agent_version_pinned"
+      }
+    },
+    {
+      "name": "prior_work_stays_legacy",
+      "ok": true,
+      "detail": "legacy"
+    },
+    {
+      "name": "engine_pin_sticky_n8n",
+      "ok": true,
+      "detail": "n8n"
+    }
+  ]
+}

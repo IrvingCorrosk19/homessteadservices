@@ -33,8 +33,8 @@ ok("WA-01 Telegram/ops WA still opt-in", /NEXT_PUBLIC_WHATSAPP_PUBLIC_ENABLED ==
 ok("WA-02 official href gated", /isOfficialWhatsAppEnabled\(\)/.test(site) && /return null/.test(site));
 ok("WA-03 header CTA returns null when official off", /!isOfficialWhatsAppEnabled\(\)\) return null/.test(waHeaderCta));
 ok("WA-04 contact uses official helper", /whatsappHref/.test(contact));
-ok("WA-05 hero no WhatsApp CTA", !/WhatsApp|wa\.me/.test(hero));
-ok("WA-06 final CTA no WhatsApp", !/WhatsApp|wa\.me/.test(finalCta));
+ok("WA-05 hero official WhatsApp CTA", /WhatsAppHeaderCta/.test(hero) && !/wa\.me/.test(hero));
+ok("WA-06 final CTA official WhatsApp", /WhatsAppHeaderCta/.test(finalCta) && !/wa\.me/.test(finalCta));
 ok("WA-07 mobile bar uses chat", /OpenChatButton/.test(mobileBar) && !/wa\.me|WhatsApp/.test(mobileBar));
 ok("WA-08 no personal number in public home CTAs", !/62594210/.test(hero + finalCta + mobileBar + services + ac + contact));
 ok("WA-09 form error no WhatsApp push", /errorBody: "[^"]*chat o el formulario/.test(es));

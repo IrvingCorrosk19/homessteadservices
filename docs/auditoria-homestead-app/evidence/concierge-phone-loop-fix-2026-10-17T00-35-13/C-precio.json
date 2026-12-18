@@ -1,0 +1,85 @@
+{
+  "label": "C-precio",
+  "cid": "2573677f-12e8-42b5-96f6-6ccd8ed12731",
+  "transcript": [
+    {
+      "user": "Necesito plomería por una fuga en el baño",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Anoto: en el baño. Voy recopilando los datos para coordinar; Para que el equipo pueda contactarte y coordinar la visita, ¿me compartes un teléfono? Si prefieres darlo después, dímelo y seguimos con lo demás.",
+      "turnId": "13e965fd-dc59-4cdb-bde8-2ca541ed4dd9",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "¿Cuánto cuesta? Aún no te doy mi número.",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Anoto: en el baño. Voy recopilando los datos para coordinar; El costo depende del diagnóstico en sitio; no hay una tarifa publicada. El técnico te confirma el alcance antes de trabajar. Cuando quieras seguimos con la coordinación; no hace falta el teléfono en este momento.",
+      "turnId": "c5afc998-cd0c-45c1-971e-b94428e57ab2",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    }
+  ],
+  "state": {
+    "service": "plumbing",
+    "problem": "Necesito plomería por una fuga en el baño",
+    "location": "El Baño",
+    "name": "",
+    "phone": "",
+    "email": "",
+    "propertyType": "",
+    "preferredTime": "",
+    "preferredDate": "",
+    "intent": "",
+    "funnelStage": "DISCOVERY",
+    "leadTemperature": "COLD",
+    "photoCount": 0,
+    "contactStatus": "UNKNOWN",
+    "offeredSlots": [],
+    "pendingSlot": null,
+    "appointmentId": "",
+    "awaitingSlotSelection": false,
+    "slotOfferToken": "",
+    "activeLeadId": "",
+    "historicalSlotLabels": [],
+    "humanRequested": false,
+    "lastAvailabilityAt": "",
+    "detectedServices": [
+      "plumbing"
+    ],
+    "primaryService": "plumbing",
+    "secondaryServices": [],
+    "facts": {
+      "location": "El Baño",
+      "lastUserText": "¿Cuánto cuesta? Aún no te doy mi número.",
+      "turnAckFacts": "",
+      "lastAskBranch": "ops_respect_defer",
+      "lastAskedField": "none",
+      "problemLocation": "en el baño",
+      "contactAskCount": "1",
+      "lastAck": "en el baño|zona El Baño",
+      "catalogInquiry": "1"
+    },
+    "urgency": "normal",
+    "bookingIntent": false,
+    "bookingStrategy": "DIRECT_BOOKING",
+    "bookingSuspended": false,
+    "questionsAsked": 0,
+    "humanHandoffRequested": false,
+    "needsReview": false,
+    "factConfidence": {
+      "location": "EXPLICIT"
+    },
+    "corrections": []
+  },
+  "verdict": {
+    "answers_price": true,
+    "no_invented_price": true,
+    "no_hammer": true
+  }
+}

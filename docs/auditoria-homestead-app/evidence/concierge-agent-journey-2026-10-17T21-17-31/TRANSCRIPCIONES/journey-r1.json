@@ -1,0 +1,134 @@
+[
+  {
+    "user": "hola",
+    "status": 200,
+    "reply": "¡Hola! ¿En qué puedo ayudarte hoy? Si necesitas información sobre nuestros servicios o deseas coordinar una visita, estoy aquí para asistirte.",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "preferredHint": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "44840d0af4c33d7d",
+      "providerRequestId": "req_456f3e63…",
+      "latencyMs": 1036,
+      "promptTokens": 1700,
+      "completionTokens": 30,
+      "toolsProposed": [],
+      "toolsExecuted": [],
+      "exception": ""
+    },
+    "awaitingSlotSelection": false,
+    "chips": []
+  },
+  {
+    "user": "tengo un problema con mi lava manos, parece que se tapa",
+    "status": 200,
+    "reply": "Entiendo que tienes un problema de plomería con tu lavamanos. Para poder ayudarte mejor, ¿podrías decirme en qué zona de Panamá te encuentras? Esto nos ayudará a coordinar una visita si es necesario.",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "preferredHint": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "44840d0af4c33d7d",
+      "providerRequestId": "req_e5f088ad…",
+      "latencyMs": 853,
+      "promptTokens": 1790,
+      "completionTokens": 49,
+      "toolsProposed": [],
+      "toolsExecuted": [],
+      "exception": ""
+    },
+    "awaitingSlotSelection": false,
+    "chips": []
+  },
+  {
+    "user": "como sabes que es obarrio?",
+    "status": 200,
+    "reply": "Pregunto por la zona, barrio, sector o PH para orientar la visita y la cobertura del equipo. No asumo un barrio concreto: puedes decirme el que te quede más claro. \n\n¿Me podrías indicar en qué área de Panamá te encuentras para poder avanzar con tu solicitud?",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "preferredHint": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "44840d0af4c33d7d",
+      "providerRequestId": "req_5dbbc153…",
+      "latencyMs": 1084,
+      "promptTokens": 1910,
+      "completionTokens": 60,
+      "toolsProposed": [],
+      "toolsExecuted": [],
+      "exception": ""
+    },
+    "awaitingSlotSelection": false,
+    "chips": []
+  },
+  {
+    "user": "estoy en san miguelito, me llamo Carlos Prueba, mi celular es 6677-8899",
+    "status": 200,
+    "reply": "Gracias por la información, Carlos. Ya tengo registrado que estás en San Miguelito y que tienes un problema con el lavamanos que parece estar tapado. \n\n¿Tienes alguna fecha y hora preferida para coordinar una visita?",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [],
+    "preferredHint": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "44840d0af4c33d7d",
+      "providerRequestId": "req_05f7cdf4…",
+      "latencyMs": 988,
+      "promptTokens": 1967,
+      "completionTokens": 49,
+      "toolsProposed": [],
+      "toolsExecuted": [],
+      "exception": ""
+    },
+    "awaitingSlotSelection": false,
+    "chips": []
+  },
+  {
+    "user": "te oarece manana a las 3 de la atre",
+    "status": 200,
+    "reply": "Para mañana, tengo disponibles los siguientes horarios:\n\n- 8:00 a. m.\n- 10:00 a. m.\n- 12:00 p. m.\n- 2:00 p. m.\n\nLamentablemente, no hay disponibilidad exactamente a las 3:00 p. m. ¿Te gustaría reservar alguno de estos horarios?",
+    "modelCalled": true,
+    "leadId": null,
+    "tools": [
+      {
+        "name": "check_availability",
+        "ok": true
+      }
+    ],
+    "preferredHint": {
+      "modelCalled": true,
+      "model": "gpt-4o",
+      "promptVersion": "hs-agent-v1.0-2026-10-17",
+      "promptHash": "44840d0af4c33d7d",
+      "providerRequestId": "req_0b92ddfa…",
+      "latencyMs": 1760,
+      "promptTokens": 4639,
+      "completionTokens": 98,
+      "toolsProposed": [
+        "check_availability"
+      ],
+      "toolsExecuted": [
+        {
+          "name": "check_availability",
+          "ok": true
+        }
+      ],
+      "exception": ""
+    },
+    "awaitingSlotSelection": true,
+    "chips": [
+      "domingo, 18 oct, 8:00 a. m.",
+      "domingo, 18 oct, 10:00 a. m.",
+      "domingo, 18 oct, 12:00 p. m.",
+      "domingo, 18 oct, 2:00 p. m."
+    ]
+  }
+]

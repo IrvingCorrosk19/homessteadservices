@@ -1,0 +1,38 @@
+{
+  "appointmentId": "HA-b47860fd",
+  "assigneePath": "setAppointmentAssignee(appointmentId, 'op:2') → syncAppointmentPushReminder",
+  "outbox": [
+    {
+      "event_id": "39939367-98b5-43b0-a663-9f856c070330",
+      "event_type": "control.push.appointment_reminder",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "idempotency_key": "control.push.appointment_reminder:HA-b47860fd:PUSH_REMINDER:2:30m:2026-10-18:14:00",
+      "created_at": "2026-10-18T00:22:19.739Z"
+    },
+    {
+      "event_id": "b54a8a97-5a19-43d7-b75d-de2b979474a0",
+      "event_type": "control.push.appointment_reminder",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "idempotency_key": "control.push.appointment_reminder:HA-b47860fd:PUSH_REMINDER:4:30m:2026-10-18:10:00",
+      "created_at": "2026-10-18T00:22:53.304Z"
+    }
+  ],
+  "reminders": [
+    {
+      "reminder_id": "f0ad727e-ea56-42e0-967e-3e8c502fab9c",
+      "status": "SENT",
+      "revision_key": "HA-b47860fd|2|2026-10-18|14:00|op:2",
+      "fire_at": "2026-10-18 00:20:19",
+      "subject_id": "op:2"
+    },
+    {
+      "reminder_id": "f502e623-b80d-4861-a1e8-4b357809d3a7",
+      "status": "SENT",
+      "revision_key": "HA-b47860fd|4|2026-10-18|10:00|op:2",
+      "fire_at": "2026-10-18 00:20:53",
+      "subject_id": "op:2"
+    }
+  ]
+}

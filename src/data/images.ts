@@ -31,7 +31,7 @@ export const images = {
 } as const;
 
 export const imageAlts: Record<string, string> = {
-  hero: "Interior residencial limpio y luminoso, representativo del tipo de espacios que atendemos",
+  hero: "Técnico realizando un trabajo de mantenimiento en una vivienda",
   cta: "Espacio interior residencial en tonos cálidos",
   contact: "Detalle de un interior residencial ordenado",
   acFeature: "Técnico realizando mantenimiento de un aire acondicionado tipo split",

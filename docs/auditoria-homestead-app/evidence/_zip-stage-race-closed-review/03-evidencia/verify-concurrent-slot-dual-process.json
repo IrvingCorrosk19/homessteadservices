@@ -1,0 +1,51 @@
+{
+  "ok": true,
+  "capacityConfigured": 1,
+  "uniqueIndex": {
+    "name": "idx_rev_appt_open_slot",
+    "sql": "CREATE UNIQUE INDEX idx_rev_appt_open_slot\n      ON revenue_appointments (date, start_time)\n      WHERE status IN ('REQUESTED','PROPOSED','CONFIRMED','RESCHEDULED')"
+  },
+  "slot": {
+    "date": "2027-08-17",
+    "time": "11:15"
+  },
+  "attempts": {
+    "A": {
+      "label": "A",
+      "leadId": "HS-2026-000046",
+      "id": "HA-4780102f",
+      "err": ""
+    },
+    "B": {
+      "label": "B",
+      "leadId": "HS-2026-000047",
+      "id": null,
+      "err": ""
+    }
+  },
+  "openAtSlot": [
+    {
+      "appointment_id": "HA-4780102f",
+      "lead_id": "HS-2026-000046",
+      "status": "CONFIRMED"
+    }
+  ],
+  "bookOk": true,
+  "reschedule": {
+    "homeId": "HA-4b2e51d1",
+    "before": {
+      "date": "2027-02-22",
+      "time": "09:00"
+    },
+    "moved": {
+      "ok": false,
+      "reason": "slot_taken"
+    },
+    "after": {
+      "date": "2027-02-22",
+      "time": "09:00"
+    },
+    "reschedOk": true
+  },
+  "note": "verify-busy-slot-race.json = occupied-after-offer. This file = dual-process simultaneous write."
+}

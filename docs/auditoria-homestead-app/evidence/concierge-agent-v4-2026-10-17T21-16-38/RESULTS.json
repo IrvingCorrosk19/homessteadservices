@@ -1,0 +1,176 @@
+{
+  "base": "http://127.0.0.1:3095",
+  "out": "docs/auditoria-homestead-app/evidence/concierge-agent-v4-2026-10-17T21-16-38",
+  "cases": {
+    "A01": [
+      {
+        "user": "hola",
+        "status": 200,
+        "reply": "¡Hola! ¿En qué puedo ayudarte hoy?",
+        "modelCalled": true,
+        "leadId": null,
+        "agentTrace": {
+          "modelCalled": true,
+          "model": "gpt-4o",
+          "promptVersion": "hs-agent-v1.0-2026-10-17",
+          "promptHash": "1a6fee73d71571e3",
+          "providerRequestId": "req_23083490…",
+          "latencyMs": 1253,
+          "promptTokens": 1609,
+          "completionTokens": 11,
+          "toolsProposed": [],
+          "toolsExecuted": [],
+          "exception": ""
+        },
+        "engine": "n8n",
+        "ok": true
+      }
+    ],
+    "A03": [
+      {
+        "user": "tengo un problema con mi lavamanos",
+        "status": 200,
+        "reply": "Puedo ayudarte con eso. Parece que necesitas asistencia en plomería. ¿Podrías contarme un poco más sobre el problema que estás experimentando con tu lavamanos?",
+        "modelCalled": true,
+        "leadId": null,
+        "agentTrace": {
+          "modelCalled": true,
+          "model": "gpt-4o",
+          "promptVersion": "hs-agent-v1.0-2026-10-17",
+          "promptHash": "1a6fee73d71571e3",
+          "providerRequestId": "req_2be6fe3d…",
+          "latencyMs": 1257,
+          "promptTokens": 1625,
+          "completionTokens": 38,
+          "toolsProposed": [],
+          "toolsExecuted": [],
+          "exception": ""
+        },
+        "engine": "n8n",
+        "ok": true
+      }
+    ],
+    "B01": [
+      {
+        "user": "hola, se me tapa el lavamanos en San Miguelito, mi teléfono es 6000-1111, me llamo Ana Prueba",
+        "status": 200,
+        "reply": "Parece que el número de teléfono proporcionado no es válido. Por favor, verifica el número y vuelve a intentarlo. Si prefieres, podemos continuar sin el teléfono por ahora y coordinar los detalles más adelante. ¿Te gustaría proceder de esa manera?",
+        "modelCalled": true,
+        "leadId": null,
+        "agentTrace": {
+          "modelCalled": true,
+          "model": "gpt-4o",
+          "promptVersion": "hs-agent-v1.0-2026-10-17",
+          "promptHash": "1a6fee73d71571e3",
+          "providerRequestId": "req_1ce25299…",
+          "latencyMs": 2042,
+          "promptTokens": 3471,
+          "completionTokens": 98,
+          "toolsProposed": [
+            "save_facts"
+          ],
+          "toolsExecuted": [
+            {
+              "name": "save_facts",
+              "ok": false,
+              "code": "invalid_phone"
+            }
+          ],
+          "exception": ""
+        },
+        "engine": "n8n",
+        "ok": true
+      },
+      {
+        "user": "te oarece manana a las 3 de la atre",
+        "status": 200,
+        "reply": "Podemos intentar coordinar una cita para mañana a las 3 de la tarde. Antes de avanzar, necesito confirmar algunos detalles:\n\n1. ¿El servicio que necesitas es de plomería para destapar el lavamanos?\n2. ¿Podrías confirmar si la ubicación es San Miguelito?\n\nUna vez que tenga esta información, podré verificar la disponibilidad para la cita.",
+        "modelCalled": true,
+        "leadId": null,
+        "agentTrace": {
+          "modelCalled": true,
+          "model": "gpt-4o",
+          "promptVersion": "hs-agent-v1.0-2026-10-17",
+          "promptHash": "1a6fee73d71571e3",
+          "providerRequestId": "req_0c8667b1…",
+          "latencyMs": 1552,
+          "promptTokens": 1714,
+          "completionTokens": 78,
+          "toolsProposed": [],
+          "toolsExecuted": [],
+          "exception": ""
+        },
+        "engine": "n8n",
+        "ok": true
+      }
+    ],
+    "R141": [
+      {
+        "user": "hola",
+        "status": 200,
+        "reply": "¡Hola! ¿En qué puedo ayudarte hoy con los servicios de Homestead en Panamá?",
+        "modelCalled": true,
+        "leadId": null,
+        "agentTrace": {
+          "modelCalled": true,
+          "model": "gpt-4o",
+          "promptVersion": "hs-agent-v1.0-2026-10-17",
+          "promptHash": "1a6fee73d71571e3",
+          "providerRequestId": "req_6651a57b…",
+          "latencyMs": 714,
+          "promptTokens": 1609,
+          "completionTokens": 19,
+          "toolsProposed": [],
+          "toolsExecuted": [],
+          "exception": ""
+        },
+        "engine": "n8n",
+        "ok": true
+      },
+      {
+        "user": "tengo un problema con mi lava manos",
+        "status": 200,
+        "reply": "Entiendo que tienes un problema con tu lavamanos. Podemos ayudarte con eso. ¿Podrías darme más detalles sobre el problema que estás experimentando?",
+        "modelCalled": true,
+        "leadId": null,
+        "agentTrace": {
+          "modelCalled": true,
+          "model": "gpt-4o",
+          "promptVersion": "hs-agent-v1.0-2026-10-17",
+          "promptHash": "1a6fee73d71571e3",
+          "providerRequestId": "req_a1e48054…",
+          "latencyMs": 923,
+          "promptTokens": 1651,
+          "completionTokens": 34,
+          "toolsProposed": [],
+          "toolsExecuted": [],
+          "exception": ""
+        },
+        "engine": "n8n",
+        "ok": true
+      },
+      {
+        "user": "como sabes que es obarrio?",
+        "status": 200,
+        "reply": "Por el momento, no tengo información sobre tu ubicación específica. Si estás en Obarrio o en cualquier otra área de Panamá, podemos ayudarte. ¿Te gustaría que proceda a registrar una solicitud para el problema de tu lavamanos? Si prefieres, puedes compartir más detalles sobre el problema o tu ubicación cuando estés listo.",
+        "modelCalled": true,
+        "leadId": null,
+        "agentTrace": {
+          "modelCalled": true,
+          "model": "gpt-4o",
+          "promptVersion": "hs-agent-v1.0-2026-10-17",
+          "promptHash": "1a6fee73d71571e3",
+          "providerRequestId": "req_89140591…",
+          "latencyMs": 1013,
+          "promptTokens": 1698,
+          "completionTokens": 67,
+          "toolsProposed": [],
+          "toolsExecuted": [],
+          "exception": ""
+        },
+        "engine": "n8n",
+        "ok": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+USER: Hola, tengo una fuga en el lavamanos
+ASSISTANT: Quedó registrada HS-2026-000001 de plomería. Seguimos con lo que haga falta.
+
+Para poder ayudarte con la fuga en el lavamanos, ¿podrías decirme en qué área de Panamá te encuentras?
+CARD: {"publicId":"HS-2026-000001","serviceLabel":"Plomería","status":"open","when":""}
+USER: Soy Bruno Scope, teléfono 65332339, vivo en El Cangrejo casa
+ASSISTANT: Revisé la agenda. Estos horarios sí están libres: domingo, 18 oct, 8:00 a. m.; domingo, 18 oct, 10:00 a. m.; domingo, 18 oct, 12:00 p. m.; domingo, 18 oct, 2:00 p. m.. ¿Cuál te queda mejor?
+CARD: {"publicId":"HS-2026-000001","serviceLabel":"Plomería","status":"open","when":""}
+USER: ¿Qué horarios tienen disponibles?
+ASSISTANT: Revisé la agenda. Estos horarios sí están libres: domingo, 18 oct, 8:00 a. m.; domingo, 18 oct, 10:00 a. m.; domingo, 18 oct, 12:00 p. m.; domingo, 18 oct, 2:00 p. m.. ¿Cuál te queda mejor?
+CARD: {"publicId":"HS-2026-000001","serviceLabel":"Plomería","status":"open","when":""}
+PASS offer_slots_parsed: 2026-10-18 08:00, 2026-10-18 10:00, 2026-10-18 12:00, 2026-10-18 14:00
+USER: Me sirve el domingo 18 de octubre a las 8:00 a. m.
+ASSISTANT: Listo. Tu solicitud HS-2026-000001 (plomería) quedó agendada para domingo, 18 de octubre a las 8:00 a. m..
+CARD: {"publicId":"HS-2026-000001","serviceLabel":"Plomería","status":"scheduled","when":"2026-10-18 08:00"}
+PASS booked: lead=HS-2026-000001 appt=HA-98ca65ec card.when=2026-10-18 08:00 chose=2026-10-18 08:00 phrase=Me sirve el domingo 18 de octubre a las 8:00 a. m.
+PASS booked_not_unoffered_slot: Listo. Tu solicitud HS-2026-000001 (plomería) quedó agendada para domingo, 18 de octubre a las 8:00 a. m..
+USER: Quiero cancelar solo la cita, no la solicitud
+ASSISTANT: Listo. Cancelé únicamente la visita. Tu solicitud HS-2026-000001 continúa abierta. Cuando quieras puedo ayudarte a elegir otra fecha.
+CARD: {"publicId":"HS-2026-000001","serviceLabel":"Plomería","status":"open","when":"","preferredWhen":"2026-10-18 08:00"}
+PASS A_one_confirm_cancels_appt: appt=CANCELLED req=NEW confirmAsks=0 alreadyOnAsk=true
+PASS A_request_stays_open: req=NEW
+PASS A_card_when_cleared: status=open when= preferredWhen=2026-10-18 08:00
+USER: Hola, necesito electricidad: un tomacorriente no funciona
+ASSISTANT: Quedó registrada HS-2026-000002 de electricidad. Seguimos con lo que haga falta.
+
+Para poder ayudarte con el problema del tomacorriente, necesitaría saber en qué zona de Panamá te encuentras. Además, ¿podrías decirme si 
+CARD: {"publicId":"HS-2026-000002","serviceLabel":"Electricidad","status":"open","when":""}
+USER: Soy Bruno Req, teléfono 65348303, estoy en El Cangrejo
+ASSISTANT: ¿Qué día y hora te quedan mejor?
+CARD: {"publicId":"HS-2026-000002","serviceLabel":"Electricidad","status":"open","when":""}
+USER: Por ahora solo registra la solicitud, todavía no agendo
+ASSISTANT: Gracias, ya tengo lo esencial. ¿Qué día y hora te conviene para la visita?
+CARD: {"publicId":"HS-2026-000002","serviceLabel":"Electricidad","status":"open","when":""}
+USER: Cancela la solicitud completa por favor
+ASSISTANT: ¿Confirmas que quieres cancelar la solicitud de electricidad HS-2026-000002?
+CARD: {"publicId":"HS-2026-000002","serviceLabel":"Electricidad","status":"cancel_pending","when":""}
+USER: sí
+ASSISTANT: Entendido. Cancelé tu solicitud HS-2026-000002.
+PASS B_request_cancelled: lead=HS-2026-000002 status=CANCELLED reply=Entendido. Cancelé tu solicitud HS-2026-000002.
+{
+  "ok": true,
+  "chosen": "2026-10-18 08:00",
+  "failed": []
+}

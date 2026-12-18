@@ -1,0 +1,90 @@
+{
+  "label": "B-tres-detalles",
+  "cid": "bab4acb3-5484-4150-9859-e0a532d89f0d",
+  "transcript": [
+    {
+      "user": "Hay una fuga de plomería debajo del lavamanos",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Anoto: debajo del lavamanos. Voy recopilando los datos para coordinar; Para que el equipo pueda contactarte y coordinar la visita, ¿me compartes un teléfono? Si prefieres darlo después, dímelo y seguimos con lo demás.",
+      "turnId": "5b62621a-0dde-402d-85e7-c4119278e257",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    },
+    {
+      "user": "Es un apartamento, empezó anoche, y está en el baño principal. Todavía no el teléfono.",
+      "statusHttp": 200,
+      "ok": true,
+      "reply": "Anoto apartamento y empezó ayer en la noche. Voy recopilando los datos para coordinar; Sin problema con el teléfono por ahora. Un número solo sirve para confirmar la visita contigo. Si prefieres, retoma más tarde o usa el formulario del sitio.",
+      "turnId": "a1c5755b-34b2-419d-88e4-14c23fdac9cc",
+      "status": "DONE",
+      "leadId": null,
+      "engine": "n8n",
+      "error": ""
+    }
+  ],
+  "state": {
+    "service": "plumbing",
+    "problem": "Hay una fuga de plomería debajo del lavamanos",
+    "location": "El Baño Principal",
+    "name": "",
+    "phone": "",
+    "email": "",
+    "propertyType": "apartment",
+    "preferredTime": "",
+    "preferredDate": "",
+    "intent": "",
+    "funnelStage": "DISCOVERY",
+    "leadTemperature": "COLD",
+    "photoCount": 0,
+    "contactStatus": "UNKNOWN",
+    "offeredSlots": [],
+    "pendingSlot": null,
+    "appointmentId": "",
+    "awaitingSlotSelection": false,
+    "slotOfferToken": "",
+    "activeLeadId": "",
+    "historicalSlotLabels": [],
+    "humanRequested": false,
+    "lastAvailabilityAt": "",
+    "detectedServices": [
+      "plumbing"
+    ],
+    "primaryService": "plumbing",
+    "secondaryServices": [],
+    "facts": {
+      "activeLeak": "reportada",
+      "lastUserText": "Es un apartamento, empezó anoche, y está en el baño principal. Todavía no el teléfono.",
+      "turnAckFacts": "",
+      "problemLocation": "debajo del lavamanos",
+      "lastAskBranch": "defer_phone_soft",
+      "lastAskedField": "none",
+      "contactAskCount": "1",
+      "lastAck": "apartamento|empezó ayer en la noche|zona El Baño Principal",
+      "location": "El Baño Principal",
+      "propertyType": "apartment",
+      "duration": "empezó ayer en la noche",
+      "contactDeferred": "1"
+    },
+    "urgency": "normal",
+    "bookingIntent": false,
+    "bookingStrategy": "DIRECT_BOOKING",
+    "bookingSuspended": false,
+    "questionsAsked": 0,
+    "humanHandoffRequested": false,
+    "needsReview": false,
+    "factConfidence": {
+      "activeLeak": "HIGH_CONFIDENCE",
+      "location": "EXPLICIT",
+      "duration": "EXPLICIT"
+    },
+    "corrections": []
+  },
+  "verdict": {
+    "no_hammer": true,
+    "uses_facts": true,
+    "deferred": true
+  }
+}

@@ -1,0 +1,275 @@
+{
+  "conversationId": "845f7631-6463-41c8-965c-565b4f66f4c6",
+  "requests": [
+    {
+      "publicId": "HS-2026-000013",
+      "service": "plumbing",
+      "status": "NEW",
+      "createdAt": "2026-10-17T23:25:38.990Z"
+    },
+    {
+      "publicId": "HS-2026-000014",
+      "service": "plumbing",
+      "status": "CANCELLED",
+      "createdAt": "2026-10-17T23:49:37.307Z"
+    },
+    {
+      "publicId": "HS-2026-000015",
+      "service": "electrical",
+      "status": "NEW",
+      "createdAt": "2026-10-17T23:51:44.793Z"
+    }
+  ],
+  "appointments": [
+    {
+      "appointment_id": "HA-4507c3ec",
+      "lead_id": "HS-2026-000013",
+      "date": "2026-10-18",
+      "start_time": "10:00",
+      "status": "CANCELLED",
+      "assigned_to": "op:2",
+      "version": 4,
+      "created_at": "2026-10-17T23:33:34.817Z"
+    }
+  ],
+  "reminders": [
+    {
+      "reminder_id": "2d9700d5-bf75-405c-9829-07096cbc64dc",
+      "appointment_id": "HA-4507c3ec",
+      "status": "CANCELLED",
+      "fire_at": "2026-10-17 22:53:14",
+      "offset_label": "30m",
+      "revision_key": "HA-4507c3ec|2|2026-10-18|14:00|op:2",
+      "created_at": "2026-10-17T23:35:38.684Z"
+    },
+    {
+      "reminder_id": "556dd35d-1ddc-4fac-86e2-f34d32e943eb",
+      "appointment_id": "HA-4507c3ec",
+      "status": "CANCELLED",
+      "fire_at": "2026-10-17 22:53:14",
+      "offset_label": "30m",
+      "revision_key": "HA-4507c3ec|3|2026-10-18|10:00|op:2",
+      "created_at": "2026-10-17T23:40:01.835Z"
+    },
+    {
+      "reminder_id": "47f500b7-5683-4fd6-9dde-0849742e0832",
+      "appointment_id": "HA-4507c3ec",
+      "status": "CANCELLED",
+      "fire_at": "2026-10-17 22:53:14",
+      "offset_label": "30m",
+      "revision_key": "HA-4507c3ec|4|2026-10-18|10:00|op:2",
+      "created_at": "2026-10-17T23:45:10.088Z"
+    }
+  ],
+  "outbox": [
+    {
+      "eventId": "fd86ac52-33cf-4bfd-baf6-e0c204c9f1ba",
+      "eventType": "control.push.new_request",
+      "status": "DELIVERED",
+      "attempts": 1,
+      "idempotencyKey": "control.push.new_request:HS-2026-000013:op:2",
+      "createdAt": "2026-10-17T23:25:39.005Z",
+      "deliveredAt": "2026-10-17T23:35:38.748Z",
+      "lastError": "n8n_accepted"
+    },
+    {
+      "eventId": "991cc24f-abeb-471e-a1b9-a2b77cdd3caf",
+      "eventType": "control.push.new_request",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "idempotencyKey": "control.push.new_request:HS-2026-000014:op:2",
+      "createdAt": "2026-10-17T23:49:37.315Z",
+      "deliveredAt": "2026-10-17T23:49:37.328Z",
+      "lastError": "n8n_accepted"
+    },
+    {
+      "eventId": "aefc772a-ff22-43d8-8d88-eb3fa927f4d0",
+      "eventType": "control.push.new_request",
+      "status": "DELIVERED",
+      "attempts": 0,
+      "idempotencyKey": "control.push.new_request:HS-2026-000015:op:2",
+      "createdAt": "2026-10-17T23:51:44.800Z",
+      "deliveredAt": "2026-10-17T23:51:44.811Z",
+      "lastError": "n8n_accepted"
+    }
+  ],
+  "turns": [
+    {
+      "seq": 1,
+      "turnId": "4825ccdf-72bf-419c-83f4-4bd47dd39d0f",
+      "n8nExecutionId": "303",
+      "user": "hola, se me tapa el lavamanos del baño",
+      "leadId": "",
+      "tools": []
+    },
+    {
+      "seq": 2,
+      "turnId": "94708daa-eef4-4572-a14f-112ba5cf6f36",
+      "n8nExecutionId": "304",
+      "user": "¿Atienden en Costa del Este? Es un apartamento y se tapa desde ayer.",
+      "leadId": "",
+      "tools": [
+        "answer_official_faq:ok"
+      ]
+    },
+    {
+      "seq": 3,
+      "turnId": "3ef69da3-fcae-4cc1-81b9-acb1ea9e427f",
+      "n8nExecutionId": "305",
+      "user": "Sí. Me llamo Carlos Pérez, mi teléfono es 6677-8833 y estoy en Costa del Este.",
+      "leadId": "HS-2026-000013",
+      "tools": [
+        "upsert_request:ok"
+      ]
+    },
+    {
+      "seq": 4,
+      "turnId": "7b91e205-f572-49b1-ac0d-2f9954e79f75",
+      "n8nExecutionId": "306",
+      "user": "Perdón, mi nombre es Carlos Ramírez, no Pérez.",
+      "leadId": "HS-2026-000013",
+      "tools": [
+        "save_facts:ok"
+      ]
+    },
+    {
+      "seq": 5,
+      "turnId": "722dfa0a-e31c-4d78-932d-5817a1e49ccd",
+      "n8nExecutionId": "307",
+      "user": "mañana a las 3 de la atre",
+      "leadId": "HS-2026-000013",
+      "tools": [
+        "check_availability:ok"
+      ]
+    },
+    {
+      "seq": 6,
+      "turnId": "81cb0fb2-3990-43fc-9ab9-bdb82d27d36e",
+      "n8nExecutionId": "308",
+      "user": "Me sirve 2:00 p. m.",
+      "leadId": "HS-2026-000013",
+      "tools": [
+        "book_appointment:fail"
+      ]
+    },
+    {
+      "seq": 7,
+      "turnId": "8e3bc0cc-4272-4daf-885f-3498feeb19b9",
+      "n8nExecutionId": "309",
+      "user": "Me sirve 2:00 p. m.",
+      "leadId": "HS-2026-000013",
+      "tools": [
+        "book_appointment:ok"
+      ]
+    },
+    {
+      "seq": 8,
+      "turnId": "8a8bbb14-d8de-40ff-a532-576b35167cc1",
+      "n8nExecutionId": "310",
+      "user": "necesito reprogramar la cita para mañana a las 10 de la mañana",
+      "leadId": "HS-2026-000013",
+      "tools": [
+        "reschedule:fail"
+      ]
+    },
+    {
+      "seq": 9,
+      "turnId": "30c80bc0-673c-48a1-aa88-b33386fbd4df",
+      "n8nExecutionId": "311",
+      "user": "sí, reprograma para mañana a las 10:00 a. m.",
+      "leadId": "HS-2026-000013",
+      "tools": [
+        "reschedule:fail",
+        "reschedule:fail"
+      ]
+    },
+    {
+      "seq": 10,
+      "turnId": "bd1d35c7-66b5-44ab-94d2-2635cf803f76",
+      "n8nExecutionId": "312",
+      "user": "reprograma la cita para mañana a las 10:00 a. m.",
+      "leadId": "HS-2026-000013",
+      "tools": [
+        "reschedule:ok"
+      ]
+    },
+    {
+      "seq": 11,
+      "turnId": "9fdb241e-83a0-467f-a649-7f8deb0a4f80",
+      "n8nExecutionId": "313",
+      "user": "quiero cancelar la cita",
+      "leadId": "HS-2026-000013",
+      "tools": [
+        "prepare_cancel:ok"
+      ]
+    },
+    {
+      "seq": 12,
+      "turnId": "8454a503-e148-4ba8-ad1d-f709ab722d1f",
+      "n8nExecutionId": "314",
+      "user": "sí, pero no canceles",
+      "leadId": "HS-2026-000013",
+      "tools": []
+    },
+    {
+      "seq": 13,
+      "turnId": "03877da9-0f3e-4633-8a14-5e5d44c966b6",
+      "n8nExecutionId": "315",
+      "user": "quiero cancelar la cita",
+      "leadId": "HS-2026-000013",
+      "tools": []
+    },
+    {
+      "seq": 14,
+      "turnId": "bb55b2b8-0972-4c7d-b969-57a2775db3b3",
+      "n8nExecutionId": "316",
+      "user": "sí, cancela la cita",
+      "leadId": "HS-2026-000013",
+      "tools": [
+        "confirm_cancel:ok"
+      ]
+    },
+    {
+      "seq": 15,
+      "turnId": "4d53041e-97df-44da-adcd-353a225b5865",
+      "n8nExecutionId": "317",
+      "user": "También necesito otro servicio: se dañó un tomacorriente en la cocina y no da co",
+      "leadId": "HS-2026-000013",
+      "tools": []
+    },
+    {
+      "seq": 16,
+      "turnId": "280eed17-eb5f-4a4b-89a0-dfb5dcde6ddd",
+      "n8nExecutionId": "318",
+      "user": "Por separado. Usa mis mismos datos (Carlos Ramírez, 6677-8833, Costa del Este) y",
+      "leadId": "HS-2026-000013",
+      "tools": [
+        "save_facts:ok",
+        "upsert_request:fail"
+      ]
+    },
+    {
+      "seq": 17,
+      "turnId": "2a125782-f5c0-4944-93a0-e0f0fdf98586",
+      "n8nExecutionId": "319",
+      "user": "Sí, abre una nueva solicitud de electricidad para el tomacorriente. Mantén HS-20",
+      "leadId": "HS-2026-000014",
+      "tools": [
+        "save_facts:ok",
+        "upsert_request:ok"
+      ]
+    },
+    {
+      "seq": 18,
+      "turnId": "00eaae4a-403e-433d-9946-6b5c4fe09b2c",
+      "n8nExecutionId": "320",
+      "user": "Confirmo: abre solicitud nueva de electricidad para el tomacorriente dañado. Man",
+      "leadId": "HS-2026-000015",
+      "tools": [
+        "second_service:ok",
+        "save_facts:ok",
+        "upsert_request:ok"
+      ]
+    }
+  ]
+}

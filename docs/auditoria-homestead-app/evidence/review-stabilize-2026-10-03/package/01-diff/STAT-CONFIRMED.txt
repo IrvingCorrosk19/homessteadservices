@@ -1,0 +1,18 @@
+﻿ .../lib/api/api_client.dart                        |  76 ++-
+ apps/homestead_control_mobile/lib/api/models.dart  | 216 +++++++
+ apps/homestead_control_mobile/lib/config.dart      |  12 +
+ .../lib/screens/content_create_screen.dart         | 226 ++++++-
+ .../lib/screens/content_detail_screen.dart         | 698 ++++++++++++++++++++-
+ .../lib/screens/shell_screen.dart                  |  31 +-
+ .../lib/state/session_controller.dart              |  28 +
+ apps/homestead_control_mobile/pubspec.yaml         |   5 +-
+ src/app/api/admin/content/intake/route.ts          |   3 +
+ .../admin/content/jobs/[publicId]/action/route.ts  |   7 +
+ src/app/api/admin/content/media/route.ts           |   4 +-
+ src/lib/content-images.ts                          |  11 +-
+ src/lib/content-photo-batch.ts                     |   2 +-
+ src/lib/content-publish.ts                         | 238 +++++--
+ src/lib/content-types.ts                           |   7 +
+ src/lib/control-intake.ts                          | 354 +++++++++--
+ src/lib/control-service.ts                         | 154 ++++-
+ 17 files changed, 1900 insertions(+), 172 deletions(-)

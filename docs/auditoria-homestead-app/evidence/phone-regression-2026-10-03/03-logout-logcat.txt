@@ -1,0 +1,12 @@
+﻿
+10-03 21:16:53.317 15856 15902 W android.youtube: Long monitor contention with owner yt-critical Thread #0 (15901) at 
+void java.lang.Runtime.loadLibrary0(java.lang.ClassLoader, java.lang.Class, java.lang.String)(Runtime.java:1114) 
+waiters=0 in void java.lang.Runtime.loadLibrary0(java.lang.ClassLoader, java.lang.Class, java.lang.String) for 602ms
+10-03 21:16:56.147 16096 16096 D RefBase :   #00 pc 0000000000097cf0  /apex/com.android.runtime/lib64/bionic/libc.so 
+(__cxa_finalize+144) (BuildId: 4f9ec6c2efd8ecb128681ec832af69ad)
+10-03 21:16:56.147 16096 16096 D RefBase :   #01 pc 000000000009c688  /apex/com.android.runtime/lib64/bionic/libc.so 
+(exit+24) (BuildId: 4f9ec6c2efd8ecb128681ec832af69ad)
+10-03 21:16:56.147 16096 16096 D RefBase :   #02 pc 00000000000907c8  /apex/com.android.runtime/lib64/bionic/libc.so 
+(__libc_init+120) (BuildId: 4f9ec6c2efd8ecb128681ec832af69ad)
+
+

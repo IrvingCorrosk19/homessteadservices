@@ -35,6 +35,7 @@ ok("no DELETE FROM service_requests", !/DELETE\s+FROM\s+service_requests/i.test(
 ok("intent kinds distinct", /CANCEL_REQUEST/.test(intent) && /CANCEL_APPOINTMENT_ONLY/.test(intent) && /RESET_CONVERSATION/.test(intent));
 ok("tool cancel_service_request", /cancel_service_request/.test(tools));
 ok("engine intercept", /detectCustomerCancellationIntent/.test(engine));
+ok("existing-request operation gate", /classifyExistingRequestOperation/.test(engine));
 ok("reset does not cancel HS by default", /cancelExistingHs: false/.test(engine) && /cancelExistingHs === true/.test(reset));
 ok("booking eligibility gate", /isRequestEligibleForAppointment/.test(store) && /isRequestEligibleForAppointment/.test(tools));
 ok("telegram cancelled fanout", /fanOutServiceRequestCancelledTelegram/.test(fanout));
@@ -58,6 +59,16 @@ const intentRun = spawnSync("npx", ["tsx", "scripts/customer-cancellation-behavi
 if (intentRun.stdout) process.stdout.write(intentRun.stdout);
 if (intentRun.stderr) process.stderr.write(intentRun.stderr);
 ok("intent behavioral pass", intentRun.status === 0);
+
+const paraRun = spawnSync("npx", ["tsx", "scripts/cancel-ref-paraphrases.ts"], {
+  cwd: root,
+  encoding: "utf8",
+  shell: true,
+  env: childEnv,
+});
+if (paraRun.stdout) process.stdout.write(paraRun.stdout);
+if (paraRun.stderr) process.stderr.write(paraRun.stderr);
+ok("cancel-ref paraphrases pass", paraRun.status === 0);
 
 const dbRun = spawnSync("npx", ["tsx", "scripts/customer-cancellation-db.ts"], {
   cwd: root,

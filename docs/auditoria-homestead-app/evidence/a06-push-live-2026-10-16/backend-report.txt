@@ -1,0 +1,76 @@
+﻿SUBJECT=op:2
+PUSH_ENABLED=true
+n8n:5678/webhook/homestead-control-push
+devices_op:2=3
+=== RUN E2E KEEP_OPEN=1 ===
+{
+  "ok": true,
+  "subjectId": "op:2",
+  "offset": "30m",
+  "timezone": "America/Panama",
+  "solicitud_guardada": {
+    "publicId": "HS-2026-000133",
+    "isTest": 0,
+    "automationScrubbed": 0
+  },
+  "cita_confirmada": {
+    "appointmentId": "HA-A06-E2E-mvbmtc0c",
+    "leadId": "HS-2026-000133",
+    "date": "2026-10-16",
+    "time": "19:46",
+    "assignedTo": "Irvin",
+    "fireAt": "2026-10-17T00:16:51.189Z",
+    "reminderId": "dbf373c5-aa99-4a2a-ae9e-162ec10099c7",
+    "pending": 1
+  },
+  "aviso_recibido_backend": {
+    "outboxEventId": "e7b45117-a8c5-4891-9676-f05d73a31642",
+    "n8n_http": 200,
+    "n8n_ok": true,
+    "fcm_response": {
+      "ok": true,
+      "fcmAccepted": 3,
+      "attempted": 3,
+      "failures": [],
+      "note": "fcm_accept_is_not_phone_delivery"
+    },
+    "physical_reception": "PASS_A06_SHADE_AND_TAP",
+    "note": "FCM accept ≠ physical"
+  },
+  "recordatorio_recibido_backend": {
+    "n8n_http": 200,
+    "n8n_ok": true,
+    "fcm_response": {
+      "ok": true,
+      "fcmAccepted": 3,
+      "attempted": 3,
+      "failures": [],
+      "note": "fcm_accept_is_not_phone_delivery"
+    },
+    "physical_reception": "PASS_A06_SHADE_AND_TAP",
+    "note": "FCM accept ≠ physical"
+  },
+  "cancel_reprog": {
+    "pendingAfterCancel": 0,
+    "cancelledAfterCancel": 1,
+    "reschedule": {
+      "date": "2026-10-16",
+      "time": "20:01",
+      "pending": 1
+    }
+  },
+  "physical_note": "FCM accept ≠ recepción física A06",
+  "cleanup": {
+    "keepOpen": true,
+    "tap_solicitud": "/solicitudes/HS-2026-000133",
+    "tap_cita": "/citas/HA-A06-E2E-mvbmtc0c"
+  }
+}
+
+=== PHYSICAL A06 2026-10-16 ===
+solicitud_shade=PASS
+solicitud_tap_detail=PASS (HS-2026-000133)
+reminder_shade=PASS
+reminder_tap_agenda=PASS (HA-A06-E2E-mvbmtc0c 20:01)
+informe=INFORME-A06-PUSH-LIVE.md
+cleanup={"ok":true,"requestId":"HS-2026-000133","appointmentId":"HA-A06-E2E-mvbmtc0c","remindersCancelled":0,"appointmentsCancelled":1,"requestsCancelled":1,"automationOutboxCancelled":0}
